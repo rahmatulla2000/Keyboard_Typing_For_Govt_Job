@@ -1,0 +1,159 @@
+'use client';
+import { useEffect, useState } from 'react';
+import DashboardLayout from '@/components/layout/DashboardLayout';
+import { useAuthStore } from '@/store/auth-store';
+import { generateCertificatePdf } from '@/lib/certificate-pdf';
+import { Award, Download, Search, CheckCircle, XCircle } from 'lucide-react';
+import toast from 'react-hot-toast';
+
+interface Cert {
+  id: string;
+  title: string;
+  recipientName?: string | null;
+  type: string;
+  mode?: string | null;
+  durationMinutes?: number | null;
+  wpm: number | null;
+  accuracy: number | null;
+  uniqueCode: string;
+  issuedAt: string;
+  user?: { name: string; email: string } | null;
+}
+
+export default function CertificatesPage() {
+  const { user, token } = useAuthStore();
+  const [certs, setCerts] = useState<Cert[]>([]);
+  const [verifyCode, setVerifyCode] = useState('');
+  const [verifiedCert, setVerifiedCert] = useState<Cert | null>(null);
+  const [notFound, setNotFound] = useState(false);
+
+  useEffect(() => {
+    if (!token) return;
+    fetch('/api/certificates', {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then(r => r.json())
+      .then(json => {
+        if (json.success) setCerts(json.data);
+      });
+  }, [token]);
+
+  const downloadPdf = (cert: Cert) => {
+    generateCertificatePdf({
+      recipientName: cert.recipientName || cert.user?.name || user?.name || 'Bangla Typing Candidate',
+      testTitle: cert.title,
+      mode: (cert.mode === 'AVRO' ? 'AVRO' : 'BIJOY'),
+      wpm: Math.round(cert.wpm ?? 0),
+      accuracy: cert.accuracy ?? 0,
+      durationMinutes: cert.durationMinutes ?? 1,
+      certificateCode: cert.uniqueCode,
+      issuedDate: new Date(cert.issuedAt),
+    });
+  };
+
+  const handleVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!verifyCode.trim()) return;
+    setNotFound(false);
+    const res = await fetch(`/api/certificates?code=${encodeURIComponent(verifyCode.trim())}`);
+    const json = await res.json();
+    if (json.success) {
+      setVerifiedCert(json.data);
+      setNotFound(false);
+      toast.success('সার্টিফিকেট যাচাই সফল!');
+    } else {
+      setVerifiedCert(null);
+      setNotFound(true);
+      toast.error('সার্টিফিকেট পাওয়া যায়নি');
+    }
+  };
+
+  return (
+    <DashboardLayout>
+      <div className="p-6 max-w-5xl mx-auto space-y-8">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-bangla">সার্টিফিকেট ও যাচাইকরণ</h1>
+          <p className="text-gray-500 text-sm font-bangla mt-1">ডাটাবেস থেকে আপনার সার্টিফিকেট কোড যাচাই বা PDF ডাউনলোড করুন</p>
+        </div>
+
+        {/* Verification Box */}
+        <form onSubmit={handleVerify} className="stat-card flex flex-wrap gap-3 items-center">
+          <div className="relative flex-1 min-w-60">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <input
+              value={verifyCode}
+              onChange={e => setVerifyCode(e.target.value)}
+              placeholder="সার্টিফিকেট কোড লিখুন (যেমন: BT-...)"
+              className="input-field pl-10 font-mono"
+            />
+          </div>
+          <button type="submit" className="btn-primary font-bangla">যাচাই করুন</button>
+        </form>
+
+        {verifiedCert && (
+          <div className="p-5 rounded-2xl bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-start gap-4">
+              <CheckCircle size={28} className="text-green-600 flex-shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <div className="font-bold text-green-800 dark:text-green-300 font-bangla">
+                  ✓ বৈধ সার্টিফিকেট (Verified in Database)
+                </div>
+                <div className="text-sm font-semibold text-gray-900 dark:text-white">
+                  {verifiedCert.recipientName || verifiedCert.user?.name} — {verifiedCert.title}
+                </div>
+                <div className="text-xs text-green-700 dark:text-green-400 flex flex-wrap gap-3">
+                  <span className="font-mono">ID: {verifiedCert.uniqueCode}</span>
+                  {verifiedCert.wpm != null && <span>Speed: {verifiedCert.wpm} WPM</span>}
+                  {verifiedCert.accuracy != null && <span>Accuracy: {verifiedCert.accuracy}%</span>}
+                  {verifiedCert.mode && <span>Mode: {verifiedCert.mode}</span>}
+                  <span>Issued: {new Date(verifiedCert.issuedAt).toLocaleDateString()}</span>
+                </div>
+              </div>
+            </div>
+
+            <button onClick={() => downloadPdf(verifiedCert)} className="btn-secondary text-xs py-2 px-3 flex items-center gap-1">
+              <Download size={14} /> PDF
+            </button>
+          </div>
+        )}
+
+        {notFound && (
+          <div className="p-4 rounded-2xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 flex items-center gap-3 text-red-700 dark:text-red-300 font-bangla text-sm">
+            <XCircle size={20} /> এই কোডের কোনো সার্টিফিকেট ডাটাবেসে পাওয়া যায়নি।
+          </div>
+        )}
+
+        {/* User Certificates */}
+        <div className="grid md:grid-cols-2 gap-4">
+          {certs.length === 0 ? (
+            <div className="stat-card md:col-span-2 text-center py-12 text-gray-500 font-bangla">
+              {token
+                ? 'এখনো কোনো সার্টিফিকেট অর্জিত হয়নি। টাইপিং টেস্ট সম্পন্ন করুন!'
+                : 'আপনার সংরক্ষিত সার্টিফিকেট দেখতে লগইন করুন, অথবা উপরে যেকোনো সার্টিফিকেট কোড যাচাই করুন।'}
+            </div>
+          ) : certs.map(cert => (
+            <div key={cert.id} className="stat-card flex items-start justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="w-11 h-11 bg-amber-100 dark:bg-amber-900/30 rounded-xl flex items-center justify-center text-amber-600">
+                  <Award size={22} />
+                </div>
+                <div>
+                  <h3 className="font-bold text-gray-900 dark:text-white font-bangla">{cert.title}</h3>
+                  <div className="text-xs text-gray-400 font-mono mt-1">{cert.uniqueCode}</div>
+                  {cert.wpm != null && (
+                    <div className="text-xs text-indigo-600 font-semibold mt-1">
+                      {cert.wpm} WPM · {cert.accuracy}% নির্ভুলতা
+                    </div>
+                  )}
+                </div>
+              </div>
+              <button onClick={() => downloadPdf(cert)} className="btn-secondary text-xs py-2 px-3 flex items-center gap-1">
+                <Download size={14} /> PDF
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+}

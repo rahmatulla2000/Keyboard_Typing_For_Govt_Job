@@ -1,26 +1,228 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
+/* ─── Bengali Fonts ─────────────────────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --font-bangla: 'Hind Siliguri', 'Noto Sans Bengali', 'SolaimanLipi', sans-serif;
+  --font-latin: 'Inter', system-ui, sans-serif;
+
+  /* Brand colors */
+  --color-primary: #4f46e5;
+  --color-primary-dark: #3730a3;
+  --color-secondary: #06b6d4;
+  --color-accent: #f59e0b;
+  --color-success: #10b981;
+  --color-danger: #ef4444;
+  --color-warning: #f97316;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  body {
+    font-family: var(--font-bangla);
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* Smooth scrolling */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Bengali text renders with proper font */
+  .bn {
+    font-family: var(--font-bangla);
+  }
+
+  .latin {
+    font-family: var(--font-latin);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* ─── Typing Display Area ─────────────────────────────────────── */
+  .typing-area {
+    @apply font-mono text-xl leading-relaxed tracking-wide;
+    font-family: var(--font-bangla);
+  }
+
+  .char-correct {
+    @apply text-green-600 dark:text-green-400;
+  }
+
+  .char-incorrect {
+    @apply text-red-500 dark:text-red-400 bg-red-50 dark:bg-red-900/20 underline;
+  }
+
+  .char-current {
+    @apply border-b-2 border-indigo-500 text-indigo-700 dark:text-indigo-300;
+    animation: cursor-blink 1s step-end infinite;
+  }
+
+  .char-pending {
+    @apply text-gray-400 dark:text-gray-500;
+  }
+
+  @keyframes cursor-blink {
+    0%, 100% { border-color: transparent; }
+    50% { border-color: #4f46e5; }
+  }
+
+  /* ─── Keyboard Keys ───────────────────────────────────────────── */
+  .key-normal {
+    @apply bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700
+           rounded-lg shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300
+           flex items-center justify-center cursor-default select-none
+           transition-all duration-75;
+  }
+
+  .key-pressed {
+    @apply bg-indigo-500 text-white border-indigo-600 shadow-inner scale-95;
+  }
+
+  .key-next {
+    @apply bg-amber-100 dark:bg-amber-900 border-amber-400 dark:border-amber-500
+           text-amber-700 dark:text-amber-300 ring-2 ring-amber-400;
+    animation: pulse-key 1s ease-in-out infinite;
+  }
+
+  @keyframes pulse-key {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+    50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+  }
+
+  /* ─── Dashboard Cards ─────────────────────────────────────────── */
+  .stat-card {
+    @apply bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm
+           border border-gray-100 dark:border-gray-700
+           hover:shadow-md transition-shadow duration-200;
+  }
+
+  .gradient-card {
+    @apply rounded-2xl p-6 text-white;
+  }
+
+  /* ─── Navigation ──────────────────────────────────────────────── */
+  .nav-link {
+    @apply flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium
+           text-gray-600 dark:text-gray-400
+           hover:bg-gray-100 dark:hover:bg-gray-800
+           hover:text-gray-900 dark:hover:text-gray-100
+           transition-colors duration-150;
+  }
+
+  .nav-link-active {
+    @apply bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400;
+  }
+
+  /* ─── Buttons ─────────────────────────────────────────────────── */
+  .btn-primary {
+    @apply bg-indigo-600 hover:bg-indigo-700 text-white
+           px-6 py-2.5 rounded-xl font-medium text-sm
+           transition-colors duration-150
+           focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200
+           border border-gray-200 dark:border-gray-700
+           px-6 py-2.5 rounded-xl font-medium text-sm
+           hover:bg-gray-50 dark:hover:bg-gray-700
+           transition-colors duration-150
+           focus:outline-none focus:ring-2 focus:ring-gray-300;
+  }
+
+  .btn-danger {
+    @apply bg-red-500 hover:bg-red-600 text-white
+           px-6 py-2.5 rounded-xl font-medium text-sm
+           transition-colors duration-150;
+  }
+
+  /* ─── Form Inputs ─────────────────────────────────────────────── */
+  .input-field {
+    @apply w-full px-4 py-2.5 rounded-xl
+           border border-gray-200 dark:border-gray-700
+           bg-white dark:bg-gray-800
+           text-gray-900 dark:text-gray-100
+           placeholder-gray-400 dark:placeholder-gray-500
+           focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500
+           transition-colors duration-150 text-sm;
+  }
+
+  /* ─── Progress Bars ───────────────────────────────────────────── */
+  .progress-bar {
+    @apply h-2 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden;
+  }
+
+  .progress-fill {
+    @apply h-full bg-indigo-500 rounded-full transition-all duration-500 ease-out;
+  }
+
+  /* ─── XP Badge ────────────────────────────────────────────────── */
+  .xp-badge {
+    @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-full
+           bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400
+           text-xs font-semibold;
+  }
+
+  /* ─── Achievement Badge ───────────────────────────────────────── */
+  .achievement-badge {
+    @apply inline-flex flex-col items-center gap-1 p-3 rounded-2xl
+           bg-gradient-to-b from-white to-gray-50
+           dark:from-gray-800 dark:to-gray-800
+           border border-gray-100 dark:border-gray-700
+           shadow-sm hover:shadow-md transition-shadow;
+  }
+
+  /* ─── Game elements ───────────────────────────────────────────── */
+  .game-word {
+    @apply inline-block px-3 py-1.5 m-1 rounded-lg
+           bg-white dark:bg-gray-800
+           border-2 border-gray-200 dark:border-gray-700
+           text-gray-700 dark:text-gray-200
+           font-medium text-lg cursor-pointer
+           hover:border-indigo-400 transition-colors;
+  }
+
+  .game-word-falling {
+    @apply game-word;
+    animation: fall-down linear forwards;
+  }
+
+  @keyframes fall-down {
+    from { transform: translateY(-100px); opacity: 1; }
+    to { transform: translateY(calc(100vh + 50px)); opacity: 0.3; }
+  }
+}
+
+/* ─── Scrollbar styling ──────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ─── Dark mode scrollbar ─────────────────────────────────────────────────── */
+.dark ::-webkit-scrollbar-thumb {
+  background: #475569;
+}
+
+/* ─── Smooth transitions ─────────────────────────────────────────────────── */
+* {
+  transition-property: color, background-color, border-color;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ─── Selection ──────────────────────────────────────────────────────────── */
+::selection {
+  background: #c7d2fe;
+  color: #1e1b4b;
 }

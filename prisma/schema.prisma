@@ -1,5 +1,6 @@
 // Prisma Schema for Bangla Typing Platform
-// Compatible with SQLite (dev) and MySQL (production)
+// SQLite-compatible (enums replaced with String + comments)
+// Switch to mysql provider for production
 
 generator client {
   provider = "prisma-client-js"
@@ -10,54 +11,24 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ─── ENUMS ───────────────────────────────────────────────────────────────────
-
-enum UserRole {
-  SUPER_ADMIN
-  INSTITUTION_ADMIN
-  TEACHER
-  STUDENT
-}
-
-enum TypingMode {
-  AVRO
-  BIJOY
-}
-
-enum LessonDifficulty {
-  BEGINNER
-  INTERMEDIATE
-  ADVANCED
-}
-
-enum AssignmentStatus {
-  PENDING
-  SUBMITTED
-  GRADED
-}
-
-enum NotificationType {
-  INFO
-  SUCCESS
-  WARNING
-  ERROR
-}
-
 // ─── USERS ───────────────────────────────────────────────────────────────────
 
 model User {
   id                String    @id @default(cuid())
+  deviceId          String?   @unique
   name              String
   email             String    @unique
   emailVerified     DateTime?
   passwordHash      String
-  role              UserRole  @default(STUDENT)
+  /// SUPER_ADMIN | INSTITUTION_ADMIN | TEACHER | STUDENT
+  role              String    @default("STUDENT")
   avatar            String?
   bio               String?
   phone             String?
   isActive          Boolean   @default(true)
-  preferredMode     TypingMode @default(AVRO)
-  preferredLanguage String    @default("bn") // bn or en
+  /// AVRO | BIJOY
+  preferredMode     String    @default("AVRO")
+  preferredLanguage String    @default("bn")
   darkMode          Boolean   @default(false)
   xpPoints          Int       @default(0)
   level             Int       @default(1)
@@ -66,7 +37,6 @@ model User {
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
-  // Relations
   institution       Institution?           @relation("InstitutionOwner")
   institutionMember InstitutionMember?
   teacherClasses    Class[]                @relation("ClassTeacher")
@@ -140,7 +110,8 @@ model InstitutionMember {
   id            String   @id @default(cuid())
   userId        String   @unique
   institutionId String
-  role          UserRole
+  /// INSTITUTION_ADMIN | TEACHER | STUDENT
+  role          String
   enrollCode    String?
   joinedAt      DateTime @default(now())
 
@@ -191,17 +162,18 @@ model ClassStudent {
 // ─── COURSES & LESSONS ────────────────────────────────────────────────────────
 
 model Course {
-  id          String           @id @default(cuid())
+  id          String   @id @default(cuid())
   title       String
   titleBn     String?
-  slug        String           @unique
+  slug        String   @unique
   description String?
-  difficulty  LessonDifficulty
+  /// BEGINNER | INTERMEDIATE | ADVANCED
+  difficulty  String
   coverImage  String?
-  isPublished Boolean          @default(false)
-  order       Int              @default(0)
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  isPublished Boolean  @default(false)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   lessons Lesson[]
 
@@ -210,24 +182,26 @@ model Course {
 }
 
 model Lesson {
-  id           String           @id @default(cuid())
-  courseId     String
-  title        String
-  titleBn      String?
-  slug         String           @unique
-  instructions String?
-  content      String           // The text to type (Bengali)
-  contentType  String           @default("paragraph") // word, sentence, paragraph
-  typingMode   TypingMode       @default(AVRO)
-  difficulty   LessonDifficulty
-  timeLimit    Int?             // seconds
-  targetWpm    Int?
+  id             String   @id @default(cuid())
+  courseId       String
+  title          String
+  titleBn        String?
+  slug           String   @unique
+  instructions   String?
+  content        String
+  contentType    String   @default("paragraph")
+  /// AVRO | BIJOY
+  typingMode     String   @default("AVRO")
+  /// BEGINNER | INTERMEDIATE | ADVANCED
+  difficulty     String
+  timeLimit      Int?
+  targetWpm      Int?
   targetAccuracy Float?
-  order        Int              @default(0)
-  xpReward     Int              @default(10)
-  isPublished  Boolean          @default(false)
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
+  order          Int      @default(0)
+  xpReward       Int      @default(10)
+  isPublished    Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   course      Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
   progress    LessonProgress[]
@@ -238,17 +212,18 @@ model Lesson {
 }
 
 model LessonProgress {
-  id              String    @id @default(cuid())
-  userId          String
-  lessonId        String
-  completed       Boolean   @default(false)
-  bestWpm         Float?
-  bestAccuracy    Float?
-  attempts        Int       @default(0)
-  timeSpent       Int       @default(0) // seconds
-  completedAt     DateTime?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  id               String    @id @default(cuid())
+  userId           String
+  lessonId         String
+  completed        Boolean   @default(false)
+  completedScreens String?   // JSON array of completed sub-module indices
+  bestWpm          Float?
+  bestAccuracy     Float?
+  attempts         Int       @default(0)
+  timeSpent        Int       @default(0)
+  completedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
@@ -261,16 +236,18 @@ model LessonProgress {
 // ─── TYPING SESSIONS & RESULTS ────────────────────────────────────────────────
 
 model TypingPassage {
-  id         String     @id @default(cuid())
+  id         String   @id @default(cuid())
   title      String?
-  content    String     // Bengali text
-  source     String?    // source attribution
-  difficulty LessonDifficulty
-  typingMode TypingMode
-  isActive   Boolean    @default(true)
+  content    String
+  source     String?
+  /// BEGINNER | INTERMEDIATE | ADVANCED
+  difficulty String
+  /// AVRO | BIJOY
+  typingMode String
+  isActive   Boolean  @default(true)
   wordCount  Int
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   sessions TypingSession[]
 
@@ -279,23 +256,24 @@ model TypingPassage {
 }
 
 model TypingSession {
-  id         String     @id @default(cuid())
+  id         String   @id @default(cuid())
   userId     String
   passageId  String?
   lessonId   String?
-  mode       TypingMode
-  duration   Int        // seconds (test duration setting)
-  timeSpent  Int        // actual seconds spent
+  /// AVRO | BIJOY
+  mode       String
+  duration   Int
+  timeSpent  Int
   wpm        Float
   cpm        Float
   accuracy   Float
   correct    Int
   incorrect  Int
-  backspaces Int        @default(0)
+  backspaces Int      @default(0)
   rawWpm     Float?
-  isTest     Boolean    @default(false)
-  isComplete Boolean    @default(false)
-  createdAt  DateTime   @default(now())
+  isTest     Boolean  @default(false)
+  isComplete Boolean  @default(false)
+  createdAt  DateTime @default(now())
 
   user    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   passage TypingPassage? @relation(fields: [passageId], references: [id])
@@ -306,15 +284,15 @@ model TypingSession {
 }
 
 model TypingResult {
-  id        String   @id @default(cuid())
-  sessionId String   @unique
-  userId    String
-  wpm       Float
-  accuracy  Float
-  rank      Int?     // leaderboard rank at time of test
-  xpEarned  Int      @default(0)
-  isPersonalBest Boolean @default(false)
-  createdAt DateTime @default(now())
+  id              String   @id @default(cuid())
+  sessionId       String   @unique
+  userId          String
+  wpm             Float
+  accuracy        Float
+  rank            Int?
+  xpEarned        Int      @default(0)
+  isPersonalBest  Boolean  @default(false)
+  createdAt       DateTime @default(now())
 
   session TypingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -326,18 +304,18 @@ model TypingResult {
 // ─── ASSIGNMENTS ──────────────────────────────────────────────────────────────
 
 model Assignment {
-  id          String   @id @default(cuid())
-  classId     String
-  lessonId    String?
-  createdById String
-  title       String
-  description String?
-  dueDate     DateTime?
-  targetWpm   Int?
+  id             String    @id @default(cuid())
+  classId        String
+  lessonId       String?
+  createdById    String
+  title          String
+  description    String?
+  dueDate        DateTime?
+  targetWpm      Int?
   targetAccuracy Float?
-  duration    Int?     // test duration in seconds
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  duration       Int?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   class       Class                  @relation(fields: [classId], references: [id], onDelete: Cascade)
   lesson      Lesson?                @relation(fields: [lessonId], references: [id])
@@ -349,16 +327,17 @@ model Assignment {
 }
 
 model AssignmentSubmission {
-  id           String           @id @default(cuid())
+  id           String    @id @default(cuid())
   assignmentId String
   studentId    String
   wpm          Float?
   accuracy     Float?
-  status       AssignmentStatus @default(PENDING)
+  /// PENDING | SUBMITTED | GRADED
+  status       String    @default("PENDING")
   submittedAt  DateTime?
   gradedAt     DateTime?
   feedback     String?
-  createdAt    DateTime         @default(now())
+  createdAt    DateTime  @default(now())
 
   assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
   student    User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
@@ -377,7 +356,7 @@ model Achievement {
   description String?
   icon        String?
   xpReward    Int      @default(0)
-  condition   String   // JSON condition string
+  condition   String
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
 
@@ -400,18 +379,21 @@ model StudentAchievement {
 // ─── CERTIFICATES ─────────────────────────────────────────────────────────────
 
 model Certificate {
-  id           String   @id @default(cuid())
-  userId       String
-  courseId     String?
-  type         String   // course_completion, speed_test, etc.
-  title        String
-  wpm          Float?
-  accuracy     Float?
-  uniqueCode   String   @unique
-  issuedAt     DateTime @default(now())
-  pdfUrl       String?
+  id              String   @id @default(cuid())
+  userId          String?
+  recipientName   String?
+  courseId        String?
+  type            String
+  title           String
+  mode            String?
+  durationMinutes Int?
+  wpm             Float?
+  accuracy        Float?
+  uniqueCode      String   @unique
+  issuedAt        DateTime @default(now())
+  pdfUrl          String?
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([uniqueCode])
@@ -420,14 +402,15 @@ model Certificate {
 // ─── NOTIFICATIONS ────────────────────────────────────────────────────────────
 
 model Notification {
-  id        String           @id @default(cuid())
+  id        String   @id @default(cuid())
   userId    String
-  type      NotificationType @default(INFO)
+  /// INFO | SUCCESS | WARNING | ERROR
+  type      String   @default("INFO")
   title     String
   message   String
   link      String?
-  isRead    Boolean          @default(false)
-  createdAt DateTime         @default(now())
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -456,7 +439,7 @@ model AuditLog {
   action    String
   entity    String?
   entityId  String?
-  details   String?  // JSON
+  details   String?
   ip        String?
   userAgent String?
   createdAt DateTime @default(now())
