@@ -94,6 +94,7 @@ export async function GET(req: NextRequest) {
     return successResponse(enriched);
   } catch (error) {
     console.error('Courses fetch error:', error);
-    return errorResponse('Failed to load courses', 500);
+    const msg = error instanceof Error ? error.message : 'Failed to load courses';
+    return errorResponse(`Failed to load courses: ${msg}`, 500);
   }
 }

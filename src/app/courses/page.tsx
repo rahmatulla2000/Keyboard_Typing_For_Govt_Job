@@ -144,7 +144,9 @@ export default function CoursesPage() {
         },
       });
       const json = await res.json();
-      if (json.success) {
+      if (!json.success) {
+        toast.error(json.error || 'লেসন লোড করতে সমস্যা হয়েছে');
+      } else {
         setCourses(json.data);
         // Merge DB-saved completedScreens into local state
         const dbScreens: Record<string, number[]> = {};
@@ -217,7 +219,9 @@ export default function CoursesPage() {
         }),
       });
       const json = await res.json();
-      if (json.success) {
+      if (!json.success) {
+        toast.error(json.error || 'লেসন লোড করতে সমস্যা হয়েছে');
+      } else {
         toast.success(`ধাপ সম্পন্ন! +${json.data.xpEarned} XP (সেভ হয়েছে)`);
         loadCourses();
       }
