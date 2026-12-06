@@ -1,5 +1,5 @@
 'use client';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import TypingEngine, { type KeyGuidanceState, type VirtualKeyInput } from '@/components/typing/TypingEngine';
 import VirtualKeyboard from '@/components/typing/VirtualKeyboard';
@@ -86,10 +86,12 @@ export default function TypingTestPage() {
   const [minutes, setMinutes] = useState<number>(1);
   const [customMinInput, setCustomMinInput] = useState<string>('2');
   const [selectedTopicId, setSelectedTopicId] = useState<string>('random');
-  const [activeTopic, setActiveTopic] = useState<GovtTopic>(() => {
+  const [activeTopic, setActiveTopic] = useState<GovtTopic>(GOVT_JOB_TOPICS[0]);
+
+  useEffect(() => {
     const idx = Math.floor(Math.random() * GOVT_JOB_TOPICS.length);
-    return GOVT_JOB_TOPICS[idx];
-  });
+    setActiveTopic(GOVT_JOB_TOPICS[idx]);
+  }, []);
   const [testKey, setTestKey] = useState(0);
   const [result, setResult] = useState<TypingStats | null>(null);
   const [showKeyboard, setShowKeyboard] = useState(false);
