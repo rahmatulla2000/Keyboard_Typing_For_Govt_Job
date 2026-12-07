@@ -344,10 +344,9 @@ export default function TypingEngine({
               <span
                 key={i}
                 className={clsx(
-                  'inline-block',
                   cr.status === 'correct' && 'char-correct',
                   cr.status === 'incorrect' && 'char-incorrect',
-                  cr.status === 'current' && 'bg-sky-500 text-white px-1 rounded-md shadow-sm',
+                  cr.status === 'current' && 'bg-sky-500 text-white px-0.5 rounded shadow-sm',
                   cr.status === 'pending' && 'char-pending',
                 )}
               >
