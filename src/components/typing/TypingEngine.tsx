@@ -261,7 +261,7 @@ export default function TypingEngine({
     processInput(e.code, keyChar, e.shiftKey);
   }, [disabled, finished, processInput]);
 
-  const charResults = compareTyped(typedText, targetText, isComposingBijoy);
+  const charResults = compareTyped(typedText, targetText, isComposingBijoy, finished);
 
   return (
     <div className="select-none">

@@ -117,7 +117,7 @@ export default function BijoyGuide({ compact = false }: { compact?: boolean }) {
                 <strong>অ</strong> = <code className="font-mono font-bold">Shift + F</code> · <strong>আ</strong> = <code className="font-mono font-bold">G + F</code> · <strong>ই</strong> = <code className="font-mono font-bold">G + D</code> · <strong>ঈ</strong> = <code className="font-mono font-bold">G + Shift+D</code> · <strong>উ</strong> = <code className="font-mono font-bold">G + S</code> · <strong>ঊ</strong> = <code className="font-mono font-bold">G + Shift+S</code>
               </div>
               <div>
-                <strong>ঋ</strong> = <code className="font-mono font-bold">G + A</code> · <strong>এ</strong> = <code className="font-mono font-bold">G + C</code> · <strong>ঐ</strong> = <code className="font-mono font-bold">G + Shift+C</code> · <strong>ও</strong> = <code className="font-mono font-bold">X</code> · <strong>ঔ</strong> = <code className="font-mono font-bold">Shift + X</code> · <strong>ো-কার</strong> = <code className="font-mono font-bold">C + F</code>
+                <strong>ঋ</strong> = <code className="font-mono font-bold">G + A</code> · <strong>এ</strong> = <code className="font-mono font-bold">G + C</code> · <strong>ঐ</strong> = <code className="font-mono font-bold">G + Shift+C</code> · <strong>ও</strong> = <code className="font-mono font-bold">X</code> · <strong>ঔ</strong> = <code className="font-mono font-bold">G + Shift+X</code> · <strong>ো-কার</strong> = <code className="font-mono font-bold">C + F</code> · <strong>ৌ-কার</strong> = <code className="font-mono font-bold">Shift+X</code>
               </div>
             </div>
 

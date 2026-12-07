@@ -99,30 +99,64 @@ export interface CharResult {
   status: CharStatus;
 }
 
+/**
+ * Split Bengali text into grapheme clusters (syllables like কা, কি, ক্ষ)
+ * so partial keystrokes (like typing only ক for কি) stay in 'current' instead of turning green early.
+ */
+function splitGraphemes(text: string): string[] {
+  if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
+    const seg = new Intl.Segmenter('bn', { granularity: 'grapheme' });
+    return Array.from(seg.segment(text), s => s.segment);
+  }
+  return [...text];
+}
+
 export function compareTyped(
   typed: string,
   target: string,
-  isComposingLastChar = false
+  isComposingLastChar = false,
+  isFinished = false
 ): CharResult[] {
   const typedChars = [...typed];
-  const targetChars = [...target];
+  const targetGraphemes = splitGraphemes(target);
   const result: CharResult[] = [];
 
-  for (let i = 0; i < targetChars.length; i++) {
-    if (i < typedChars.length) {
-      const isLastTyped = i === typedChars.length - 1;
-      if (isLastTyped && isComposingLastChar && typedChars[i] !== targetChars[i]) {
-        result.push({ char: targetChars[i], status: 'current' });
+  let offset = 0;
+  for (let gIdx = 0; gIdx < targetGraphemes.length; gIdx++) {
+    const grapheme = targetGraphemes[gIdx];
+    const gLen = [...grapheme].length;
+    const gStart = offset;
+    const gEnd = offset + gLen;
+    offset = gEnd;
+
+    if (typedChars.length >= gEnd) {
+      // Entire grapheme has been typed
+      const typedSlice = typedChars.slice(gStart, gEnd).join('');
+      const isLastCompleted = gEnd === typedChars.length;
+      if (!isFinished && isLastCompleted && isComposingLastChar && typedSlice !== grapheme) {
+        result.push({ char: grapheme, status: 'current' });
       } else {
         result.push({
-          char: targetChars[i],
-          status: typedChars[i] === targetChars[i] ? 'correct' : 'incorrect',
+          char: grapheme,
+          status: typedSlice === grapheme ? 'correct' : 'incorrect',
         });
       }
-    } else if (i === typedChars.length) {
-      result.push({ char: targetChars[i], status: isComposingLastChar ? 'pending' : 'current' });
+    } else if (typedChars.length > gStart) {
+      // Partially inside this grapheme (e.g. typed ক for কি):
+      // If the typed prefix matches target prefix, keep it 'current' (blue), otherwise 'incorrect' (red)
+      const typedPrefix = typedChars.slice(gStart).join('');
+      const targetPrefix = [...grapheme].slice(0, typedChars.length - gStart).join('');
+      result.push({
+        char: grapheme,
+        status: !isFinished && typedPrefix === targetPrefix ? 'current' : 'incorrect',
+      });
+    } else if (!isFinished && typedChars.length === gStart) {
+      result.push({
+        char: grapheme,
+        status: isComposingLastChar ? 'pending' : 'current',
+      });
     } else {
-      result.push({ char: targetChars[i], status: 'pending' });
+      result.push({ char: grapheme, status: 'pending' });
     }
   }
 

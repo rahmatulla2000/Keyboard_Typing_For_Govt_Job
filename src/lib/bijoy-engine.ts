@@ -67,7 +67,7 @@ export const BIJOY_LAYOUT: Record<string, BijoyKey> = {
 
   // ── ZXCV row (Bottom Row) ───────────────────────────────────────────────────
   KeyZ:         { normal: '্র', shifted: '্য', normalLabel: '্র', shiftLabel: '্য' },
-  KeyX:         { normal: 'ও', shifted: 'ঔ', normalLabel: 'ও', shiftLabel: 'ঔ' },
+  KeyX:         { normal: 'ও', shifted: 'ৌ', normalLabel: 'ও', shiftLabel: 'ৌ' },
   KeyC:         { normal: 'ে', shifted: 'ৈ', normalLabel: 'ে', shiftLabel: 'ৈ' },
   KeyV:         { normal: 'র', shifted: 'ল', normalLabel: 'র', shiftLabel: 'ল' },
   KeyB:         { normal: 'ন', shifted: 'ণ', normalLabel: 'ন', shiftLabel: 'ণ' },
@@ -123,6 +123,7 @@ const BIJOY_COMPOSED_CHARS: Record<string, { sequence: [string, string]; shiftSe
   'ঋ': { sequence: ['KeyG', 'KeyA'], shiftSecond: false, triggerChar: '্' },
   'এ': { sequence: ['KeyG', 'KeyC'], shiftSecond: false, triggerChar: '্' },
   'ঐ': { sequence: ['KeyG', 'KeyC'], shiftSecond: true, triggerChar: '্' },
+  'ঔ': { sequence: ['KeyG', 'KeyX'], shiftSecond: true, triggerChar: '্' },
   'ো': { sequence: ['KeyC', 'KeyF'], shiftSecond: false, triggerChar: 'ে' },
 };
 
