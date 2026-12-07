@@ -320,20 +320,41 @@ export default function TypingEngine({
           </div>
         )}
 
-        <div className="break-words">
-          {charResults.map((cr, i) => (
-            <span
-              key={i}
-              className={clsx(
-                cr.status === 'correct' && 'char-correct',
-                cr.status === 'incorrect' && 'char-incorrect',
-                cr.status === 'current' && 'bg-sky-500 text-white px-1 rounded-md shadow-sm',
-                cr.status === 'pending' && 'char-pending',
-              )}
-            >
-              {cr.char}
-            </span>
-          ))}
+        <div className="break-words leading-[2.4] tracking-wide">
+          {charResults.map((cr, i) => {
+            const isSpace = cr.char === ' ';
+            if (isSpace) {
+              return (
+                <span
+                  key={i}
+                  className={clsx(
+                    'inline-flex items-center justify-center min-w-[1rem] mx-0.5 rounded-md font-mono text-sm align-middle transition-colors',
+                    cr.status === 'correct' && 'text-emerald-500/70',
+                    cr.status === 'incorrect' && 'bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 px-1',
+                    cr.status === 'current' && 'bg-sky-500 text-white px-1.5 py-0.5 shadow-sm font-bold',
+                    cr.status === 'pending' && 'text-gray-300 dark:text-gray-600',
+                  )}
+                  aria-label="space"
+                >
+                  {cr.status === 'current' || cr.status === 'incorrect' ? '␣' : '·'}
+                </span>
+              );
+            }
+            return (
+              <span
+                key={i}
+                className={clsx(
+                  'inline-block',
+                  cr.status === 'correct' && 'char-correct',
+                  cr.status === 'incorrect' && 'char-incorrect',
+                  cr.status === 'current' && 'bg-sky-500 text-white px-1 rounded-md shadow-sm',
+                  cr.status === 'pending' && 'char-pending',
+                )}
+              >
+                {cr.char}
+              </span>
+            );
+          })}
         </div>
 
         {mode === 'AVRO' && avroBuffer && (
