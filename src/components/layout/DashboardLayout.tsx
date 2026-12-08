@@ -10,6 +10,7 @@ import {
 import { useAuthStore } from '@/store/auth-store';
 import { clsx } from 'clsx';
 import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
 
 interface NavItem {
   href: string;
@@ -98,11 +99,15 @@ function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => 
           {!collapsed && <span className="font-bangla">{darkMode ? 'লাইট মোড' : 'ডার্ক মোড'}</span>}
         </button>
 
-        {/* Settings */}
-        <Link href="/settings" className={clsx('nav-link', collapsed && 'justify-center px-2')}>
+        {/* Profile Edit Button */}
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event('bt-open-profile-modal'))}
+          className={clsx('nav-link w-full', collapsed && 'justify-center px-2')}
+        >
           <Settings size={18} />
-          {!collapsed && <span className="font-bangla">সেটিংস</span>}
-        </Link>
+          {!collapsed && <span className="font-bangla">প্রোফাইল ও নাম</span>}
+        </button>
 
         {/* User profile */}
         {!collapsed && user && (
@@ -131,65 +136,200 @@ function TopBar({ onMenuToggle }: { onMenuToggle: () => void }) {
   const { user, token } = useAuthStore();
   const [liveXp, setLiveXp] = useState<number>(user?.xpPoints ?? 0);
   const [liveUsername, setLiveUsername] = useState<string>('');
+  const [liveFullName, setLiveFullName] = useState<string>(user?.name ?? '');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editUsername, setEditUsername] = useState('');
+  const [editFullName, setEditFullName] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const fetchProfile = () => {
+    let deviceId = '';
+    try {
+      deviceId = localStorage.getItem('bt_device_id') ?? '';
+    } catch {
+      deviceId = '';
+    }
+    fetch('/api/user/username', {
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(deviceId ? { 'x-device-id': deviceId } : {}),
+      },
+    })
+      .then(r => r.json())
+      .then(json => {
+        if (json.success && json.data) {
+          if (typeof json.data.xpPoints === 'number') setLiveXp(json.data.xpPoints);
+          if (json.data.username) {
+            setLiveUsername(json.data.username);
+            setEditUsername(json.data.username);
+          }
+          if (json.data.name) {
+            setLiveFullName(json.data.name);
+            setEditFullName(json.data.name);
+          }
+        }
+      })
+      .catch(() => {});
+  };
 
   useEffect(() => {
-    const fetchProfile = () => {
+    fetchProfile();
+    const openModal = () => setModalOpen(true);
+    window.addEventListener('bt-xp-updated', fetchProfile);
+    window.addEventListener('bt-open-profile-modal', openModal);
+    return () => {
+      window.removeEventListener('bt-xp-updated', fetchProfile);
+      window.removeEventListener('bt-open-profile-modal', openModal);
+    };
+  }, [token]);
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = editUsername.trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,24}$/.test(clean)) {
+      toast.error('ইউজারনেম ৩–২৪ অক্ষরের হতে হবে (a-z, 0-9, _)');
+      return;
+    }
+    setSaving(true);
+    try {
       let deviceId = '';
       try {
         deviceId = localStorage.getItem('bt_device_id') ?? '';
       } catch {
         deviceId = '';
       }
-      fetch('/api/user/username', {
+      const res = await fetch('/api/user/username', {
+        method: 'POST',
         headers: {
+          'Content-Type': 'application/json',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
           ...(deviceId ? { 'x-device-id': deviceId } : {}),
         },
-      })
-        .then(r => r.json())
-        .then(json => {
-          if (json.success && json.data) {
-            if (typeof json.data.xpPoints === 'number') setLiveXp(json.data.xpPoints);
-            if (json.data.username) setLiveUsername(json.data.username);
-          }
-        })
-        .catch(() => {});
-    };
-
-    fetchProfile();
-    window.addEventListener('bt-xp-updated', fetchProfile);
-    return () => window.removeEventListener('bt-xp-updated', fetchProfile);
-  }, [token]);
+        body: JSON.stringify({
+          username: clean,
+          name: editFullName.trim() || clean,
+        }),
+      });
+      const json = await res.json();
+      if (!json.success) {
+        toast.error(json.error || 'আপডেট ব্যর্থ হয়েছে');
+        return;
+      }
+      try {
+        localStorage.setItem('bt_username', json.data.username);
+      } catch {
+        // ignore
+      }
+      setModalOpen(false);
+      window.dispatchEvent(new Event('bt-xp-updated'));
+      toast.success('ইউজারনেম ও পূর্ণ নাম আপডেট হয়েছে!');
+    } catch {
+      toast.error('সার্ভারে সমস্যা হয়েছে');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
-    <header className="h-16 bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between px-4 md:px-6">
-      <button onClick={onMenuToggle} className="md:hidden p-2 rounded-lg text-gray-500 hover:bg-gray-100">
-        <Menu size={20} />
-      </button>
-
-      <div className="flex items-center gap-3 ml-auto">
-        {/* Notifications */}
-        <button className="relative p-2 rounded-xl text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800">
-          <Bell size={18} />
-          <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
+    <>
+      <header className="h-16 bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between px-4 md:px-6">
+        <button onClick={onMenuToggle} className="md:hidden p-2 rounded-lg text-gray-500 hover:bg-gray-100">
+          <Menu size={20} />
         </button>
 
-        {/* User menu */}
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-indigo-100 dark:bg-indigo-900 rounded-full flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-bold text-sm">
-            {(user?.name?.[0] ?? liveUsername?.[0])?.toUpperCase() ?? <User size={16} />}
-          </div>
-          <div className="flex items-center gap-2">
-            {(user?.name || liveUsername) && (
-              <div className="hidden md:block text-sm font-medium text-gray-900 dark:text-white font-bangla">
-                {liveUsername ? `@${liveUsername}` : user?.name}
+        <div className="flex items-center gap-3 ml-auto">
+          {/* Notifications */}
+          <button className="relative p-2 rounded-xl text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800">
+            <Bell size={18} />
+            <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
+          </button>
+
+          {/* Clickable User menu to edit Username & Full Name */}
+          <button
+            type="button"
+            onClick={() => setModalOpen(true)}
+            title="ইউজারনেম ও সার্টিফিকেটের পূর্ণ নাম পরিবর্তন করুন"
+            className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+          >
+            <div className="w-8 h-8 bg-indigo-100 dark:bg-indigo-900 rounded-full flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-bold text-sm">
+              {(liveFullName?.[0] ?? liveUsername?.[0])?.toUpperCase() ?? <User size={16} />}
+            </div>
+            <div className="flex items-center gap-2">
+              {(liveFullName || liveUsername) && (
+                <div className="hidden md:block text-left">
+                  <div className="text-xs font-semibold text-gray-900 dark:text-white font-bangla leading-tight">
+                    {liveFullName || liveUsername}
+                  </div>
+                  {liveUsername && (
+                    <div className="text-[11px] text-indigo-600 dark:text-indigo-400 font-mono leading-tight">
+                      @{liveUsername} · এডিট
+                    </div>
+                  )}
+                </div>
+              )}
+              <div className="xp-badge text-xs">⚡ {liveXp} XP</div>
+            </div>
+          </button>
+        </div>
+      </header>
+
+      {/* Edit Username & Full Name Modal */}
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-md border border-gray-100 dark:border-gray-700 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white font-bangla">
+                প্রোফাইল ও সার্টিফিকেটের নাম এডিট করুন
+              </h3>
+              <button type="button" onClick={() => setModalOpen(false)} className="p-1 text-gray-400 hover:text-gray-600">
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveProfile} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 font-bangla">
+                  ইউনিক ইউজারনেম
+                </label>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-mono text-sm">@</span>
+                  <input
+                    value={editUsername}
+                    onChange={e => setEditUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
+                    className="input-field pl-8 font-mono"
+                    minLength={3}
+                    maxLength={24}
+                    required
+                  />
+                </div>
               </div>
-            )}
-            <div className="xp-badge text-xs">⚡ {liveXp} XP</div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 font-bangla">
+                  সার্টিফিকেটের জন্য পূর্ণ নাম (Full Name in English)
+                </label>
+                <input
+                  value={editFullName}
+                  onChange={e => setEditFullName(e.target.value)}
+                  placeholder="e.g. Md. Rahmatulla"
+                  className="input-field"
+                  required
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setModalOpen(false)} className="btn-secondary text-sm py-2 px-4 font-bangla">
+                  বাতিল
+                </button>
+                <button type="submit" disabled={saving} className="btn-primary text-sm py-2 px-5 font-bangla">
+                  {saving ? 'সেভ হচ্ছে...' : 'সেভ করুন'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
-      </div>
-    </header>
+      )}
+    </>
   );
 }
 

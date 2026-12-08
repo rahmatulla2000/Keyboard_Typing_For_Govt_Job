@@ -47,6 +47,14 @@ export async function POST(req: NextRequest) {
 
     if (!title) return errorResponse('Certificate title is required');
 
+    if (type !== 'speed_test') {
+      return errorResponse('সার্টিফিকেট শুধুমাত্র টাইপিং টেস্টের জন্য প্রদান করা হয়', 400);
+    }
+
+    if (typeof wpm !== 'number' || wpm < 20) {
+      return errorResponse('সার্টিফিকেট পেতে টাইপিং টেস্টে কমপক্ষে ২০ WPM গতি থাকতে হবে', 400);
+    }
+
     const uniqueCode =
       'BT-' +
       Date.now().toString(36).toUpperCase() +

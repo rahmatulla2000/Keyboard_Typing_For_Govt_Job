@@ -92,7 +92,28 @@ export default function TypingTestPage() {
   useEffect(() => {
     const idx = Math.floor(Math.random() * GOVT_JOB_TOPICS.length);
     setActiveTopic(GOVT_JOB_TOPICS[idx]);
-  }, []);
+
+    // Pre-fill full name from user profile / device profile
+    let deviceId = '';
+    try {
+      deviceId = localStorage.getItem('bt_device_id') ?? '';
+    } catch {
+      deviceId = '';
+    }
+    fetch('/api/user/username', {
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(deviceId ? { 'x-device-id': deviceId } : {}),
+      },
+    })
+      .then(r => r.json())
+      .then(json => {
+        if (json.success && json.data?.name && !candidateName) {
+          setCandidateName(json.data.name);
+        }
+      })
+      .catch(() => {});
+  }, [token]);
   const [testKey, setTestKey] = useState(0);
   const [result, setResult] = useState<TypingStats | null>(null);
   const [showKeyboard, setShowKeyboard] = useState(false);
@@ -200,27 +221,31 @@ export default function TypingTestPage() {
         window.dispatchEvent(new Event('bt-xp-updated'));
       }
 
-      // Always persist certificate in DB so it can be validated on /certificates
-      const certRes = await fetch('/api/certificates', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          title: `BD Govt Job Typing Test - ${activeTopic.titleEn}`,
-          type: 'speed_test',
-          recipientName: (candidateName || user?.name || 'Bangla Typing Candidate').trim(),
-          mode,
-          durationMinutes: minutes,
-          wpm: stats.wpm,
-          accuracy: stats.accuracy,
-        }),
-      });
-      const certJson = await certRes.json();
-      if (certJson.success && certJson.data?.uniqueCode) {
-        setIssuedCode(certJson.data.uniqueCode);
-        toast.success(`সার্টিফিকেট ডাটাবেসে সংরক্ষিত হয়েছে (${certJson.data.uniqueCode})`);
+      // Only issue & persist certificate for Typing Test when WPM >= 20
+      if (stats.wpm >= 20) {
+        const certRes = await fetch('/api/certificates', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({
+            title: `BD Govt Job Typing Test - ${activeTopic.titleEn}`,
+            type: 'speed_test',
+            recipientName: (candidateName || user?.name || 'Bangla Typing Candidate').trim(),
+            mode,
+            durationMinutes: minutes,
+            wpm: stats.wpm,
+            accuracy: stats.accuracy,
+          }),
+        });
+        const certJson = await certRes.json();
+        if (certJson.success && certJson.data?.uniqueCode) {
+          setIssuedCode(certJson.data.uniqueCode);
+          toast.success(`সার্টিফিকেট ডাটাবেসে সংরক্ষিত হয়েছে (${certJson.data.uniqueCode})`);
+        }
+      } else {
+        toast('সার্টিফিকেট পেতে কমপক্ষে ২০ WPM গতি প্রয়োজন!', { icon: 'ℹ️' });
       }
     } catch {
       toast.error('ফলাফল সংরক্ষণে সমস্যা হয়েছে');
@@ -228,7 +253,10 @@ export default function TypingTestPage() {
   }, [mode, durationSeconds, minutes, user, token, candidateName, activeTopic.titleEn]);
 
   const handleDownloadCertificate = async () => {
-    if (!result) return;
+    if (!result || result.wpm < 20) {
+      toast.error('সার্টিফিকেট ডাউনলোড করতে কমপক্ষে ২০ WPM অর্জন করতে হবে!');
+      return;
+    }
     let code = issuedCode;
     const finalName = (candidateName || user?.name || 'Bangla Typing Candidate').trim();
 
@@ -453,30 +481,45 @@ export default function TypingTestPage() {
               ))}
             </div>
 
-            {/* Candidate Name Input + Download PDF Certificate */}
-            <div className="bg-white/10 rounded-2xl p-4 flex flex-wrap items-center justify-center gap-3">
-              <input
-                type="text"
-                value={candidateName}
-                onChange={e => setCandidateName(e.target.value)}
-                placeholder="সার্টিফিকেটে আপনার নাম লিখুন (English)"
-                className="px-4 py-2.5 rounded-xl bg-white text-gray-900 text-sm w-72 outline-none"
-              />
-              <button
-                type="button"
-                onClick={handleDownloadCertificate}
-                className="flex items-center gap-2 bg-amber-400 hover:bg-amber-500 text-gray-900 px-6 py-2.5 rounded-xl font-bold text-sm transition-colors font-bangla shadow"
-              >
-                <Download size={16} /> সার্টিফিকেট PDF ডাউনলোড
-              </button>
-              <button
-                type="button"
-                onClick={restartTest}
-                className="flex items-center gap-2 bg-white/20 hover:bg-white/30 px-5 py-2.5 rounded-xl font-medium text-sm transition-colors font-bangla"
-              >
-                <RotateCcw size={16} /> আবার টেস্ট দিন
-              </button>
-            </div>
+            {/* Candidate Name Input + Download PDF Certificate (Only if WPM >= 20) */}
+            {result.wpm >= 20 ? (
+              <div className="bg-white/10 rounded-2xl p-4 flex flex-wrap items-center justify-center gap-3">
+                <input
+                  type="text"
+                  value={candidateName}
+                  onChange={e => setCandidateName(e.target.value)}
+                  placeholder="সার্টিফিকেটের জন্য পূর্ণ নাম (Full Name)"
+                  className="px-4 py-2.5 rounded-xl bg-white text-gray-900 text-sm w-72 outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleDownloadCertificate}
+                  className="flex items-center gap-2 bg-amber-400 hover:bg-amber-500 text-gray-900 px-6 py-2.5 rounded-xl font-bold text-sm transition-colors font-bangla shadow"
+                >
+                  <Download size={16} /> সার্টিফিকেট PDF ডাউনলোড
+                </button>
+                <button
+                  type="button"
+                  onClick={restartTest}
+                  className="flex items-center gap-2 bg-white/20 hover:bg-white/30 px-5 py-2.5 rounded-xl font-medium text-sm transition-colors font-bangla"
+                >
+                  <RotateCcw size={16} /> আবার টেস্ট দিন
+                </button>
+              </div>
+            ) : (
+              <div className="bg-white/10 rounded-2xl p-5 text-center space-y-3">
+                <p className="text-amber-200 text-sm font-bangla font-semibold">
+                  ⚠️ সার্টিফিকেট পেতে কমপক্ষে ২০ WPM গতি প্রয়োজন (আপনার গতি: {result.wpm} WPM)।
+                </p>
+                <button
+                  type="button"
+                  onClick={restartTest}
+                  className="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-500 text-gray-900 px-6 py-2.5 rounded-xl font-bold text-sm transition-colors font-bangla"
+                >
+                  <RotateCcw size={16} /> আবার চেষ্টা করুন
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>
