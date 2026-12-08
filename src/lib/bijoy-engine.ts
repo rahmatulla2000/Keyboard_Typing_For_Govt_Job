@@ -130,12 +130,20 @@ const BIJOY_COMPOSED_CHARS: Record<string, { sequence: [string, string]; shiftSe
 /**
  * Find which physical key(s) (and whether Shift is needed) produce a given Bengali character in Bijoy.
  */
+function normalizeBnChar(text: string): string {
+  return text
+    .normalize('NFC')
+    .replace(/\u09A1\u09BC/g, '\u09DC')
+    .replace(/\u09A2\u09BC/g, '\u09DD')
+    .replace(/\u09AF\u09BC/g, '\u09DF');
+}
+
 export function findBijoyKeyForChar(
   char: string,
   prevTypedChar?: string
 ): { code: string; shift: boolean; sequence?: string[] } | null {
   if (!char) return null;
-  const nChar = char.normalize('NFC');
+  const nChar = normalizeBnChar(char);
   if (nChar === ' ') return { code: 'Space', shift: false };
 
   const comp = BIJOY_COMPOSED_CHARS[nChar];
@@ -147,8 +155,8 @@ export function findBijoyKeyForChar(
   }
 
   for (const [code, key] of Object.entries(BIJOY_LAYOUT)) {
-    if (key.normal.normalize('NFC') === nChar) return { code, shift: false };
-    if (key.shifted.normalize('NFC') === nChar) return { code, shift: true };
+    if (normalizeBnChar(key.normal) === nChar) return { code, shift: false };
+    if (normalizeBnChar(key.shifted) === nChar) return { code, shift: true };
   }
   return null;
 }

@@ -22,6 +22,20 @@ export interface TypingStats {
 }
 
 /**
+ * Normalize Bengali Unicode:
+ * Standard NFC decomposes ড় (U+09DC), ঢ় (U+09DD), য় (U+09DF) into base+nukta
+ * because they are in Unicode Full_Composition_Exclusion. Re-compose them so
+ * each maps 1-to-1 to its Bijoy/Avro key (P, Shift+P, Shift+W).
+ */
+export function normalizeBengali(text: string): string {
+  return text
+    .normalize('NFC')
+    .replace(/\u09A1\u09BC/g, '\u09DC')
+    .replace(/\u09A2\u09BC/g, '\u09DD')
+    .replace(/\u09AF\u09BC/g, '\u09DF');
+}
+
+/**
  * Calculate typing statistics.
  *
  * @param typed - The characters the user has typed (Bengali Unicode output)
@@ -44,9 +58,9 @@ export function calculateStats(
   let correct = 0;
   let incorrect = 0;
 
-  // Convert strings to arrays of NFC-normalized Unicode code points
-  const typedChars = [...typed.normalize('NFC')];
-  const targetChars = [...target.normalize('NFC')];
+  // Convert strings to arrays of normalized Bengali code points
+  const typedChars = [...normalizeBengali(typed)];
+  const targetChars = [...normalizeBengali(target)];
 
   for (let i = 0; i < typedChars.length; i++) {
     if (typedChars[i] === targetChars[i]) {
@@ -117,8 +131,8 @@ export function compareTyped(
   isComposingLastChar = false,
   isFinished = false
 ): CharResult[] {
-  const typedChars = [...typed.normalize('NFC')];
-  const targetGraphemes = splitGraphemes(target.normalize('NFC'));
+  const typedChars = [...normalizeBengali(typed)];
+  const targetGraphemes = splitGraphemes(normalizeBengali(target));
   const result: CharResult[] = [];
 
   let offset = 0;
