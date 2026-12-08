@@ -7,6 +7,7 @@ import { useAuthStore } from '@/store/auth-store';
 import { formatTime, type TypingStats } from '@/lib/typing-utils';
 import { generateLessonScreens } from '@/lib/lesson-screens';
 import StreakCalendar from '@/components/dashboard/StreakCalendar';
+import UsernameGate from '@/components/auth/UsernameGate';
 import { Trophy, Play, RotateCcw, Keyboard, ArrowLeft, ArrowRight, Award, CheckCircle } from 'lucide-react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
@@ -221,11 +222,13 @@ export default function CoursesPage() {
         }),
       });
       const json = await res.json();
-      if (!json.success) {
-        toast.error(json.error || 'লেসন লোড করতে সমস্যা হয়েছে');
-      } else {
-        toast.success(`ধাপ সম্পন্ন! +${json.data.xpEarned} XP (সেভ হয়েছে)`);
+      if (json.success) {
+        toast.success(`ধাপ সম্পন্ন! +${json.data.xpEarned} XP অর্জিত (মোট: ${json.data.totalXp ?? ''} XP)`);
+        setStreakRefresh(r => r + 1);
+        window.dispatchEvent(new Event('bt-xp-updated'));
         loadCourses();
+      } else {
+        toast.error(json.error || 'অগ্রগতি সেভ করতে সমস্যা হয়েছে');
       }
     } catch {
       toast.success(`ধাপ সম্পন্ন! ${stats.wpm} WPM, ${stats.accuracy}% নির্ভুলতা`);
@@ -263,6 +266,7 @@ export default function CoursesPage() {
 
     return (
       <DashboardLayout>
+        <UsernameGate>
         <div className="p-6 max-w-5xl mx-auto space-y-5">
           {/* Top navigation & mode bar */}
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -394,6 +398,7 @@ export default function CoursesPage() {
             />
           )}
         </div>
+        </UsernameGate>
       </DashboardLayout>
     );
   }

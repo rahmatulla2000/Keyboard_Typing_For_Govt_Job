@@ -6,6 +6,7 @@ import VirtualKeyboard from '@/components/typing/VirtualKeyboard';
 import { useAuthStore } from '@/store/auth-store';
 import { type TypingStats } from '@/lib/typing-utils';
 import { generateCertificatePdf } from '@/lib/certificate-pdf';
+import UsernameGate from '@/components/auth/UsernameGate';
 import { RotateCcw, Download, Keyboard, Shuffle, Clock, Award, Briefcase } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { clsx } from 'clsx';
@@ -196,6 +197,7 @@ export default function TypingTestPage() {
             isTest: true,
           }),
         });
+        window.dispatchEvent(new Event('bt-xp-updated'));
       }
 
       // Always persist certificate in DB so it can be validated on /certificates
@@ -273,6 +275,7 @@ export default function TypingTestPage() {
 
   return (
     <DashboardLayout>
+      <UsernameGate>
       <div className="p-6 max-w-5xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -477,6 +480,7 @@ export default function TypingTestPage() {
           </div>
         )}
       </div>
+      </UsernameGate>
     </DashboardLayout>
   );
 }

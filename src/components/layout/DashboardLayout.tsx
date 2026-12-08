@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -128,7 +128,39 @@ function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => 
 }
 
 function TopBar({ onMenuToggle }: { onMenuToggle: () => void }) {
-  const { user } = useAuthStore();
+  const { user, token } = useAuthStore();
+  const [liveXp, setLiveXp] = useState<number>(user?.xpPoints ?? 0);
+  const [liveUsername, setLiveUsername] = useState<string>('');
+
+  useEffect(() => {
+    const fetchProfile = () => {
+      let deviceId = '';
+      try {
+        deviceId = localStorage.getItem('bt_device_id') ?? '';
+      } catch {
+        deviceId = '';
+      }
+      fetch('/api/user/username', {
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(deviceId ? { 'x-device-id': deviceId } : {}),
+        },
+      })
+        .then(r => r.json())
+        .then(json => {
+          if (json.success && json.data) {
+            if (typeof json.data.xpPoints === 'number') setLiveXp(json.data.xpPoints);
+            if (json.data.username) setLiveUsername(json.data.username);
+          }
+        })
+        .catch(() => {});
+    };
+
+    fetchProfile();
+    window.addEventListener('bt-xp-updated', fetchProfile);
+    return () => window.removeEventListener('bt-xp-updated', fetchProfile);
+  }, [token]);
+
   return (
     <header className="h-16 bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between px-4 md:px-6">
       <button onClick={onMenuToggle} className="md:hidden p-2 rounded-lg text-gray-500 hover:bg-gray-100">
@@ -145,11 +177,15 @@ function TopBar({ onMenuToggle }: { onMenuToggle: () => void }) {
         {/* User menu */}
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 bg-indigo-100 dark:bg-indigo-900 rounded-full flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-bold text-sm">
-            {user?.name?.[0] ?? <User size={16} />}
+            {(user?.name?.[0] ?? liveUsername?.[0])?.toUpperCase() ?? <User size={16} />}
           </div>
-          <div className="hidden md:block">
-            <div className="text-sm font-medium text-gray-900 dark:text-white font-bangla">{user?.name}</div>
-            <div className="xp-badge text-xs">⚡ {user?.xpPoints ?? 0} XP</div>
+          <div className="flex items-center gap-2">
+            {(user?.name || liveUsername) && (
+              <div className="hidden md:block text-sm font-medium text-gray-900 dark:text-white font-bangla">
+                {liveUsername ? `@${liveUsername}` : user?.name}
+              </div>
+            )}
+            <div className="xp-badge text-xs">⚡ {liveXp} XP</div>
           </div>
         </div>
       </div>

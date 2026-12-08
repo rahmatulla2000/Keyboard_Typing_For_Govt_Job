@@ -1,0 +1,98 @@
+import { NextRequest } from 'next/server';
+import { prisma } from '@/lib/prisma';
+import { getUserFromRequest, getDeviceIdFromRequest, successResponse, errorResponse } from '@/lib/api';
+
+// GET /api/user/username - Check if current user or deviceId has a unique username
+export async function GET(req: NextRequest) {
+  try {
+    const authUser = getUserFromRequest(req);
+    if (authUser) {
+      const dbUser = await prisma.user.findUnique({
+        where: { id: authUser.userId },
+        select: { id: true, name: true, username: true, xpPoints: true, level: true },
+      });
+      return successResponse(dbUser);
+    }
+
+    const deviceId = getDeviceIdFromRequest(req);
+    if (!deviceId) return successResponse(null);
+
+    const guest = await prisma.user.findUnique({
+      where: { deviceId },
+      select: { id: true, name: true, username: true, xpPoints: true, level: true },
+    });
+    return successResponse(guest);
+  } catch (error) {
+    console.error('Username check error:', error);
+    return errorResponse('Failed to check username', 500);
+  }
+}
+
+// POST /api/user/username - Set or claim a unique username for the current user or deviceId
+export async function POST(req: NextRequest) {
+  try {
+    const { username, name } = await req.json();
+    const cleanUsername = String(username ?? '').trim().toLowerCase();
+
+    if (!/^[a-z0-9_]{3,24}$/.test(cleanUsername)) {
+      return errorResponse('ইউজারনেম ৩-২৪ অক্ষরের হতে হবে (শুধু ইংরেজি ছোট হাতের অক্ষর, সংখ্যা ও _)');
+    }
+
+    const authUser = getUserFromRequest(req);
+    const deviceId = getDeviceIdFromRequest(req);
+
+    if (!authUser && !deviceId) {
+      return errorResponse('Device ID is required', 400);
+    }
+
+    // Resolve current user id (if any)
+    let currentUserId: string | null = authUser?.userId ?? null;
+    if (!currentUserId && deviceId) {
+      const existingByDevice = await prisma.user.findUnique({
+        where: { deviceId },
+        select: { id: true },
+      });
+      currentUserId = existingByDevice?.id ?? null;
+    }
+
+    // Check uniqueness
+    const taken = await prisma.user.findUnique({
+      where: { username: cleanUsername },
+      select: { id: true },
+    });
+
+    if (taken && taken.id !== currentUserId) {
+      return errorResponse('এই ইউজারনেমটি ইতিমধ্যে ব্যবহৃত হয়েছে। অন্য একটি ইউনিক ইউজারনেম দিন।', 409);
+    }
+
+    if (currentUserId) {
+      const updated = await prisma.user.update({
+        where: { id: currentUserId },
+        data: {
+          username: cleanUsername,
+          ...(name && String(name).trim() ? { name: String(name).trim() } : {}),
+        },
+        select: { id: true, name: true, username: true, xpPoints: true, level: true },
+      });
+      return successResponse(updated);
+    }
+
+    // Create new guest user bound to this deviceId with unique username
+    const created = await prisma.user.create({
+      data: {
+        deviceId: deviceId!,
+        username: cleanUsername,
+        name: (name && String(name).trim()) || cleanUsername,
+        email: `user_${cleanUsername}_${Date.now()}@device.local`,
+        passwordHash: 'DEVICE_GUEST',
+        role: 'STUDENT',
+      },
+      select: { id: true, name: true, username: true, xpPoints: true, level: true },
+    });
+
+    return successResponse(created, 201);
+  } catch (error) {
+    console.error('Set username error:', error);
+    return errorResponse('ইউজারনেম সেভ করতে সমস্যা হয়েছে', 500);
+  }
+}

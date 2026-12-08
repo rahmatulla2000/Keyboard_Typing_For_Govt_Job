@@ -72,12 +72,13 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    await prisma.user.update({
+    const updatedUser = await prisma.user.update({
       where: { id: userId },
       data: {
         xpPoints: { increment: xpEarned },
         lastActiveAt: new Date(),
       },
+      select: { xpPoints: true },
     });
 
     // Track daily practice time & streak in DailyActivity
@@ -163,7 +164,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    return successResponse({ session, result, xpEarned, isPersonalBest }, 201);
+    return successResponse({ session, result, xpEarned, totalXp: updatedUser.xpPoints, isPersonalBest }, 201);
   } catch (error) {
     console.error('Session save error:', error);
     return errorResponse('Failed to save session', 500);

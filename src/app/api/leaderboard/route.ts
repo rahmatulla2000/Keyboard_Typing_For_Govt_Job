@@ -28,7 +28,11 @@ export async function GET(req: NextRequest) {
     }
 
     const topUsers = await prisma.user.findMany({
-      where: { role: 'STUDENT', isActive: true, deviceId: null },
+      where: {
+        role: 'STUDENT',
+        isActive: true,
+        OR: [{ deviceId: null }, { username: { not: null } }],
+      },
       orderBy: { xpPoints: 'desc' },
       take: 25,
       select: {

@@ -7,6 +7,9 @@ import { useSearchParams } from 'next/navigation';
 import { type TypingStats } from '@/lib/typing-utils';
 import { Keyboard, RefreshCw } from 'lucide-react';
 import { clsx } from 'clsx';
+import UsernameGate from '@/components/auth/UsernameGate';
+import { useAuthStore } from '@/store/auth-store';
+import toast from 'react-hot-toast';
 
 const LETTER_DRILLS_AVRO = [
   'অ অ অ আ আ আ ই ই ই ঈ ঈ ঈ উ উ উ ঊ ঊ ঊ',
@@ -41,6 +44,7 @@ const PRACTICE_TEXTS = {
 };
 
 function PracticeContent() {
+  const { token } = useAuthStore();
   const params = useSearchParams();
   const urlMode = params.get('mode') as 'AVRO' | 'BIJOY' | null;
 
@@ -119,7 +123,39 @@ function PracticeContent() {
           targetText={currentText}
           mode={mode}
           duration={0}
-          onComplete={(stats) => { setLastStats(stats); }}
+          onComplete={async (stats) => {
+            setLastStats(stats);
+            try {
+              const deviceId = localStorage.getItem('bt_device_id') ?? '';
+              const res = await fetch('/api/typing/session', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                  ...(deviceId ? { 'x-device-id': deviceId } : {}),
+                },
+                body: JSON.stringify({
+                  mode,
+                  duration: 0,
+                  timeSpent: stats.timeSpent,
+                  wpm: stats.wpm,
+                  cpm: stats.cpm,
+                  accuracy: stats.accuracy,
+                  correct: stats.correct,
+                  incorrect: stats.incorrect,
+                  backspaces: stats.backspaces,
+                  isTest: false,
+                }),
+              });
+              const json = await res.json();
+              if (json.success) {
+                window.dispatchEvent(new Event('bt-xp-updated'));
+                toast.success(`অনুশীলন সম্পন্ন! +${json.data.xpEarned} XP`);
+              }
+            } catch {
+              // ignore
+            }
+          }}
           onKeyStateChange={setKeyGuidance}
           virtualKeyInput={virtualKeyInput}
           showTimer
@@ -155,9 +191,11 @@ function PracticeContent() {
 export default function PracticePage() {
   return (
     <DashboardLayout>
-      <Suspense fallback={<div className="p-6 text-center font-bangla">লোড হচ্ছে...</div>}>
-        <PracticeContent />
-      </Suspense>
+      <UsernameGate>
+        <Suspense fallback={<div className="p-6 text-center font-bangla">লোড হচ্ছে...</div>}>
+          <PracticeContent />
+        </Suspense>
+      </UsernameGate>
     </DashboardLayout>
   );
 }
