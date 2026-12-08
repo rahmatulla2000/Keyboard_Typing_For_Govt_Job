@@ -17,7 +17,7 @@ interface WpmEntry {
   id: string;
   wpm: number;
   accuracy: number;
-  user: { id: string; name: string; level: number; xpPoints: number };
+  user: { id: string; name: string; username?: string | null; level: number; xpPoints: number };
   session: { mode: string; duration: number };
 }
 
@@ -46,7 +46,9 @@ export default function LeaderboardPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-bangla">লিডারবোর্ড</h1>
-            <p className="text-gray-500 text-sm font-bangla mt-1">সেরা বাংলা টাইপিস্টদের র‍্যাংকিং</p>
+            <p className="text-gray-500 text-sm font-bangla mt-1">
+              {tab === 'wpm' ? 'শুধুমাত্র টাইপিং টেস্টের সেরা WPM র‍্যাংকিং' : 'সেরা বাংলা টাইপিস্টদের র‍্যাংকিং'}
+            </p>
           </div>
 
           <div className="flex gap-2">

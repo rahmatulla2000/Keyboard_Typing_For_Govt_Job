@@ -51,6 +51,7 @@ export default function TypingEngine({
   showTimer = true,
   disabled = false,
 }: TypingEngineProps) {
+  const normalizedTarget = targetText.normalize('NFC');
   const [typedText, setTypedText] = useState('');
   const [avroBuffer, setAvroBuffer] = useState('');
   const [started, setStarted] = useState(!autoStart);
@@ -79,8 +80,8 @@ export default function TypingEngine({
       return;
     }
 
-    const typedChars = [...typedText];
-    const targetChars = [...targetText];
+    const typedChars = [...typedText.normalize('NFC')];
+    const targetChars = [...normalizedTarget];
     const nextChar = targetChars[typedChars.length];
     const lookaheadChar = targetChars[typedChars.length + 1];
 
@@ -165,8 +166,8 @@ export default function TypingEngine({
     onComplete?.(finalStats, finalTyped);
   }, [finished, targetText, backspaces, onComplete]);
 
-  const typedCharsArr = [...typedText];
-  const targetCharsArr = [...targetText];
+  const typedCharsArr = [...typedText.normalize('NFC')];
+  const targetCharsArr = [...normalizedTarget];
   const lastTypedChar = typedCharsArr[typedCharsArr.length - 1];
   const targetAtLastTyped = typedCharsArr.length > 0 ? targetCharsArr[typedCharsArr.length - 1] : undefined;
 
@@ -261,7 +262,7 @@ export default function TypingEngine({
     processInput(e.code, keyChar, e.shiftKey);
   }, [disabled, finished, processInput]);
 
-  const charResults = compareTyped(typedText, targetText, isComposingBijoy, finished);
+  const charResults = compareTyped(typedText, normalizedTarget, isComposingBijoy, finished);
 
   return (
     <div className="select-none">

@@ -164,12 +164,24 @@ export default function TypingTestPage() {
     setResult(stats);
 
     try {
-      if (user && token) {
+      let deviceId = '';
+      try {
+        deviceId = localStorage.getItem('bt_device_id') ?? '';
+        if (!deviceId) {
+          deviceId = 'dev-' + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
+          localStorage.setItem('bt_device_id', deviceId);
+        }
+      } catch {
+        deviceId = '';
+      }
+
+      if (token || deviceId) {
         await fetch('/api/typing/session', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...(deviceId ? { 'x-device-id': deviceId } : {}),
           },
           body: JSON.stringify({
             mode,

@@ -6,11 +6,17 @@ import { successResponse, errorResponse } from '@/lib/api';
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { name, email, password, role = 'STUDENT' } = body;
+    const { name, username, email, password, role = 'STUDENT' } = body;
 
-    if (!name || !email || !password) {
-      return errorResponse('Name, email and password are required');
+    if (!name || !username || !email || !password) {
+      return errorResponse('Name, username, email and password are required');
     }
+
+    const cleanUsername = String(username).trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,24}$/.test(cleanUsername)) {
+      return errorResponse('Username must be 3-24 characters (lowercase letters, numbers, underscores only)');
+    }
+
     if (password.length < 6) {
       return errorResponse('Password must be at least 6 characters');
     }
@@ -18,23 +24,32 @@ export async function POST(req: NextRequest) {
       return errorResponse('Invalid role');
     }
 
-    const existing = await prisma.user.findUnique({ where: { email } });
-    if (existing) {
+    const [existingEmail, existingUsername] = await Promise.all([
+      prisma.user.findUnique({ where: { email } }),
+      prisma.user.findUnique({ where: { username: cleanUsername } }),
+    ]);
+
+    if (existingEmail) {
       return errorResponse('Email already registered', 409);
+    }
+    if (existingUsername) {
+      return errorResponse('Username is already taken. Please choose another unique username.', 409);
     }
 
     const passwordHash = await hashPassword(password);
     const user = await prisma.user.create({
-      data: { name, email, passwordHash, role },
-      select: { id: true, name: true, email: true, role: true },
+      data: { name, username: cleanUsername, email, passwordHash, role },
+      select: { id: true, name: true, username: true, email: true, role: true },
     });
 
     if (role === 'INSTITUTION_ADMIN' && body.institutionName) {
-      const slug = body.institutionName
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '')
-        + '-' + Date.now();
+      const slug =
+        body.institutionName
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') +
+        '-' +
+        Date.now();
 
       const inst = await prisma.institution.create({
         data: { name: body.institutionName, nameBn: body.institutionNameBn, slug, ownerId: user.id },
@@ -45,7 +60,12 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const token = signToken({ userId: user.id, email: user.email, role: user.role as 'STUDENT' | 'TEACHER' | 'INSTITUTION_ADMIN' | 'SUPER_ADMIN', name: user.name });
+    const token = signToken({
+      userId: user.id,
+      email: user.email,
+      role: user.role as 'STUDENT' | 'TEACHER' | 'INSTITUTION_ADMIN' | 'SUPER_ADMIN',
+      name: user.name,
+    });
     return successResponse({ user, token }, 201);
   } catch (error) {
     console.error('Register error:', error);

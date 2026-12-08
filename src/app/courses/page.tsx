@@ -6,6 +6,7 @@ import VirtualKeyboard from '@/components/typing/VirtualKeyboard';
 import { useAuthStore } from '@/store/auth-store';
 import { formatTime, type TypingStats } from '@/lib/typing-utils';
 import { generateLessonScreens } from '@/lib/lesson-screens';
+import StreakCalendar from '@/components/dashboard/StreakCalendar';
 import { Trophy, Play, RotateCcw, Keyboard, ArrowLeft, ArrowRight, Award, CheckCircle } from 'lucide-react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
@@ -87,6 +88,7 @@ export default function CoursesPage() {
   const [keyGuidance, setKeyGuidance] = useState<KeyGuidanceState>({});
   const [virtualKeyInput, setVirtualKeyInput] = useState<VirtualKeyInput | null>(null);
   const [lessonKey, setLessonKey] = useState(0);
+  const [streakRefresh, setStreakRefresh] = useState(0);
 
   // Load saved screen completions and local stats from localStorage
   useEffect(() => {
@@ -433,6 +435,8 @@ export default function CoursesPage() {
             ))}
           </div>
         </div>
+
+        <StreakCalendar refreshTrigger={streakRefresh} />
 
         {loading ? (
           <div className="stat-card text-center py-12 text-gray-500 font-bangla">লেসন লোড হচ্ছে...</div>

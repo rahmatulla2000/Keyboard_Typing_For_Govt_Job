@@ -80,6 +80,42 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    // Track daily practice time & streak in DailyActivity
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const addedSeconds = Math.max(1, Number(timeSpent) || 0);
+    await prisma.dailyActivity.upsert({
+      where: { userId_date: { userId, date: todayStr } },
+      update: {
+        practiceSeconds: { increment: addedSeconds },
+        sessionsCount: { increment: 1 },
+      },
+      create: {
+        userId,
+        date: todayStr,
+        practiceSeconds: addedSeconds,
+        sessionsCount: 1,
+      },
+    });
+
+    // Recalculate consecutive streak ending today
+    const recentDays = await prisma.dailyActivity.findMany({
+      where: { userId },
+      orderBy: { date: 'desc' },
+      take: 60,
+      select: { date: true },
+    });
+    const dateSet = new Set(recentDays.map(d => d.date));
+    let currentStreak = 0;
+    const cursor = new Date();
+    while (dateSet.has(cursor.toISOString().slice(0, 10))) {
+      currentStreak++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    await prisma.user.update({
+      where: { id: userId },
+      data: { streak: currentStreak },
+    });
+
     if (lessonId) {
       const existing = await prisma.lessonProgress.findUnique({
         where: { userId_lessonId: { userId, lessonId } },

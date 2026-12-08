@@ -15,7 +15,7 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<Role>('STUDENT');
   const [form, setForm] = useState({
-    name: '', email: '', password: '',
+    name: '', username: '', email: '', password: '',
     institutionName: '', institutionNameBn: '',
   });
 
@@ -25,7 +25,7 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name || !form.email || !form.password) {
+    if (!form.name || !form.username || !form.email || !form.password) {
       toast.error('সকল তথ্য পূরণ করুন');
       return;
     }
@@ -110,6 +110,26 @@ export default function RegisterPage() {
                   onChange={handleChange}
                   className="input-field pl-10"
                   placeholder="আপনার নাম"
+                  required
+                />
+              </div>
+            </div>
+
+            {/* Unique Username */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5 font-bangla">
+                ইউনিক ইউজারনেম (Unique Username)
+              </label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-mono">@</span>
+                <input
+                  name="username"
+                  value={form.username}
+                  onChange={e => setForm(p => ({ ...p, username: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') }))}
+                  className="input-field pl-8 font-mono"
+                  placeholder="rahim_2026"
+                  minLength={3}
+                  maxLength={24}
                   required
                 />
               </div>

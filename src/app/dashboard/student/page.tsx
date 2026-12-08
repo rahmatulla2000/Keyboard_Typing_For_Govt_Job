@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useAuthStore } from '@/store/auth-store';
 import { getTypingLevel } from '@/lib/typing-utils';
 import DashboardLayout from '@/components/layout/DashboardLayout';
+import StreakCalendar from '@/components/dashboard/StreakCalendar';
 
 // ─── STAT CARDS ───────────────────────────────────────────────────────────────
 function StatCard({ icon, title, value, subtitle, color }: {
@@ -223,6 +224,7 @@ export default function StudentDashboard() {
             </div>
 
             <RecentResults />
+            <StreakCalendar />
           </div>
 
           {/* Right col */}

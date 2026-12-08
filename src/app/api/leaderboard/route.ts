@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { successResponse, errorResponse } from '@/lib/api';
 
-// GET /api/leaderboard - Global rankings by XP and best WPM
+// GET /api/leaderboard - Global rankings by XP and best WPM (Typing Tests ONLY for WPM)
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
@@ -10,11 +10,14 @@ export async function GET(req: NextRequest) {
 
     if (type === 'wpm') {
       const topResults = await prisma.typingResult.findMany({
+        where: {
+          session: { isTest: true },
+        },
         orderBy: { wpm: 'desc' },
         take: 25,
         include: {
           user: {
-            select: { id: true, name: true, level: true, xpPoints: true },
+            select: { id: true, name: true, username: true, level: true, xpPoints: true },
           },
           session: {
             select: { mode: true, duration: true },
@@ -25,12 +28,13 @@ export async function GET(req: NextRequest) {
     }
 
     const topUsers = await prisma.user.findMany({
-      where: { role: 'STUDENT', isActive: true },
+      where: { role: 'STUDENT', isActive: true, deviceId: null },
       orderBy: { xpPoints: 'desc' },
       take: 25,
       select: {
         id: true,
         name: true,
+        username: true,
         xpPoints: true,
         level: true,
         streak: true,

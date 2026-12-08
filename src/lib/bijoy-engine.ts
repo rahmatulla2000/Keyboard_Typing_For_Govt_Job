@@ -39,7 +39,7 @@ export const BIJOY_LAYOUT: Record<string, BijoyKey> = {
 
   // ── QWERTY row ──────────────────────────────────────────────────────────────
   KeyQ:         { normal: 'ঙ', shifted: 'ং', normalLabel: 'ঙ', shiftLabel: 'ং' },
-  KeyW:         { normal: 'য', shifted: 'য়', normalLabel: 'য', shiftLabel: 'য়' },
+  KeyW:         { normal: 'য', shifted: '\u09DF', normalLabel: 'য', shiftLabel: '\u09DF' },
   KeyE:         { normal: 'ড', shifted: 'ঢ', normalLabel: 'ড', shiftLabel: 'ঢ' },
   KeyR:         { normal: 'প', shifted: 'ফ', normalLabel: 'প', shiftLabel: 'ফ' },
   KeyT:         { normal: 'ট', shifted: 'ঠ', normalLabel: 'ট', shiftLabel: 'ঠ' },
@@ -47,7 +47,7 @@ export const BIJOY_LAYOUT: Record<string, BijoyKey> = {
   KeyU:         { normal: 'জ', shifted: 'ঝ', normalLabel: 'জ', shiftLabel: 'ঝ' },
   KeyI:         { normal: 'হ', shifted: 'ঞ', normalLabel: 'হ', shiftLabel: 'ঞ' },
   KeyO:         { normal: 'গ', shifted: 'ঘ', normalLabel: 'গ', shiftLabel: 'ঘ' },
-  KeyP:         { normal: 'ড়', shifted: 'ঢ়', normalLabel: 'ড়', shiftLabel: 'ঢ়' },
+  KeyP:         { normal: '\u09DC', shifted: '\u09DD', normalLabel: '\u09DC', shiftLabel: '\u09DD' },
   BracketLeft:  { normal: '[', shifted: '{', normalLabel: '[', shiftLabel: '{' },
   BracketRight: { normal: ']', shifted: '}', normalLabel: ']', shiftLabel: '}' },
   Backslash:    { normal: 'ৎ', shifted: 'ঃ', normalLabel: 'ৎ', shiftLabel: 'ঃ' },
@@ -135,9 +135,10 @@ export function findBijoyKeyForChar(
   prevTypedChar?: string
 ): { code: string; shift: boolean; sequence?: string[] } | null {
   if (!char) return null;
-  if (char === ' ') return { code: 'Space', shift: false };
+  const nChar = char.normalize('NFC');
+  if (nChar === ' ') return { code: 'Space', shift: false };
 
-  const comp = BIJOY_COMPOSED_CHARS[char];
+  const comp = BIJOY_COMPOSED_CHARS[nChar];
   if (comp) {
     if (prevTypedChar === comp.triggerChar) {
       return { code: comp.sequence[1], shift: comp.shiftSecond, sequence: [comp.sequence[1]] };
@@ -146,8 +147,8 @@ export function findBijoyKeyForChar(
   }
 
   for (const [code, key] of Object.entries(BIJOY_LAYOUT)) {
-    if (key.normal === char) return { code, shift: false };
-    if (key.shifted === char) return { code, shift: true };
+    if (key.normal.normalize('NFC') === nChar) return { code, shift: false };
+    if (key.shifted.normalize('NFC') === nChar) return { code, shift: true };
   }
   return null;
 }

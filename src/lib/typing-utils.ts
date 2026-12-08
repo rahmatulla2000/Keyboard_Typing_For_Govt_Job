@@ -44,9 +44,9 @@ export function calculateStats(
   let correct = 0;
   let incorrect = 0;
 
-  // Convert strings to arrays of Unicode code points (handles multi-byte Bengali chars correctly)
-  const typedChars = [...typed];
-  const targetChars = [...target];
+  // Convert strings to arrays of NFC-normalized Unicode code points
+  const typedChars = [...typed.normalize('NFC')];
+  const targetChars = [...target.normalize('NFC')];
 
   for (let i = 0; i < typedChars.length; i++) {
     if (typedChars[i] === targetChars[i]) {
@@ -117,8 +117,8 @@ export function compareTyped(
   isComposingLastChar = false,
   isFinished = false
 ): CharResult[] {
-  const typedChars = [...typed];
-  const targetGraphemes = splitGraphemes(target);
+  const typedChars = [...typed.normalize('NFC')];
+  const targetGraphemes = splitGraphemes(target.normalize('NFC'));
   const result: CharResult[] = [];
 
   let offset = 0;

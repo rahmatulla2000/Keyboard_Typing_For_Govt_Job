@@ -17,6 +17,7 @@ datasource db {
 model User {
   id                String    @id @default(cuid())
   deviceId          String?   @unique
+  username          String?   @unique
   name              String
   email             String    @unique
   emailVerified     DateTime?
@@ -51,10 +52,27 @@ model User {
   certificates      Certificate[]
   notifications     Notification[]
   sessions          Session[]
+  dailyActivities   DailyActivity[]
   auditLogs         AuditLog[]
 
   @@index([email])
+  @@index([username])
   @@index([role])
+}
+
+model DailyActivity {
+  id              String   @id @default(cuid())
+  userId          String
+  date            String   // YYYY-MM-DD
+  practiceSeconds Int      @default(0)
+  sessionsCount   Int      @default(0)
+  updatedAt       DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId])
+  @@index([date])
 }
 
 model Session {
