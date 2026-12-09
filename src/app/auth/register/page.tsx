@@ -29,6 +29,16 @@ export default function RegisterPage() {
       toast.error('সকল তথ্য পূরণ করুন');
       return;
     }
+    const cleanUser = form.username.trim().toLowerCase();
+    if (!/^[a-z0-9]{3,24}$/.test(cleanUser) || !/[a-z]/.test(cleanUser)) {
+      toast.error('ইউজারনেম ৩-২৪ অক্ষরের হতে হবে (শুধু ইংরেজি অক্ষর ও সংখ্যা)');
+      return;
+    }
+    const cleanEmail = form.email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
+      toast.error('সঠিক ইমেইল ঠিকানা দিন');
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch('/api/auth/register', {

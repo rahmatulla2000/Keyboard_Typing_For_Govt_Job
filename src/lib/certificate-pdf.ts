@@ -8,7 +8,7 @@ import jsPDF from 'jspdf';
 export interface CertificatePdfParams {
   recipientName: string;
   testTitle: string;
-  mode: 'AVRO' | 'BIJOY';
+  mode: 'AVRO' | 'BIJOY' | 'ENGLISH';
   wpm: number;
   accuracy: number;
   durationMinutes: number;
@@ -77,7 +77,7 @@ export function generateCertificatePdf({
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
-  doc.text('BANGLA', sealX, sealY - 3, { align: 'center' });
+  doc.text(mode === 'ENGLISH' ? 'ENGLISH' : 'BANGLA', sealX, sealY - 3, { align: 'center' });
   doc.text('TYPING', sealX, sealY + 4, { align: 'center' });
   doc.setFontSize(7.5);
   doc.setTextColor(253, 230, 138);
@@ -89,7 +89,7 @@ export function generateCertificatePdf({
   doc.setTextColor(67, 56, 202);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(12);
-  doc.text('BANGLA TYPING ASSESSMENT BOARD', contentX, 34, { align: 'center' });
+  doc.text('TYPING BANGLA & ENGLISH ASSESSMENT BOARD', contentX, 34, { align: 'center' });
 
   doc.setTextColor(17, 24, 39);
   doc.setFontSize(28);
@@ -187,7 +187,7 @@ export function generateCertificatePdf({
   doc.setDrawColor(107, 114, 128);
   doc.line(210, 170, 262, 170);
   doc.setFontSize(9.5);
-  doc.text('Bangla Typing Platform', 236, 176, { align: 'center' });
+  doc.text('Typing Bangla and English', 236, 176, { align: 'center' });
 
   doc.save(`${certificateCode}.pdf`);
 }

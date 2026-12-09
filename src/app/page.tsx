@@ -1,95 +1,219 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
-import { Menu, X, Keyboard, ChevronRight, BookOpen, Zap, Trophy, Users, Star, ArrowRight, Play, CheckCircle, BarChart3, Shield, Globe, GraduationCap } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useTrackStore } from '@/store/track-store';
+import { Menu, X, Keyboard, ChevronRight, BookOpen, Zap, Trophy, Users, Star, ArrowRight, Play, CheckCircle, BarChart3, Shield, Globe, GraduationCap, Moon, Sun } from 'lucide-react';
 
 // ─── HERO SECTION ─────────────────────────────────────────────────────────────
 function HeroSection() {
+  const router = useRouter();
+  const { track, setTrack } = useTrackStore();
+
+  const startTrack = (chosen: 'BN' | 'EN', dest: string) => {
+    setTrack(chosen);
+    router.push(dest);
+  };
+
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-indigo-950 via-indigo-900 to-purple-900 text-white">
+    <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-purple-950 text-white">
       {/* Decorative circles */}
-      <div className="absolute top-20 right-10 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl" />
-      <div className="absolute bottom-10 left-10 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl" />
+      <div className="absolute top-16 right-10 w-96 h-96 bg-indigo-500/15 rounded-full blur-3xl" />
+      <div className="absolute bottom-10 left-10 w-80 h-80 bg-emerald-500/15 rounded-full blur-3xl" />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          <div>
-            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur px-4 py-2 rounded-full text-sm font-medium mb-6">
-              <Zap size={16} className="text-amber-400" />
-              <span>বাংলাদেশের #১ বাংলা টাইপিং প্ল্যাটফর্ম</span>
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 space-y-10">
+        {/* Top Heading */}
+        <div className="text-center max-w-3xl mx-auto space-y-3">
+          <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium">
+            <Zap size={15} className="text-amber-400" />
+            <span>Typing Bangla and English — All-in-One Govt Job Typing Platform</span>
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-bold leading-tight">
+            Learn <span className="text-emerald-300">English</span> &amp;{' '}
+            <span className="font-bangla text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-orange-400">
+              বাংলা টাইপিং
+            </span>{' '}
+            Together
+          </h1>
+          <p className="text-indigo-200 text-sm sm:text-base font-bangla">
+            একটি প্ল্যাটফর্মেই ইংরেজি ও বাংলা টাইপিং শিখুন — নিচের যেকোনো একটি সেকশন সিলেক্ট করে শুরু করুন
+          </p>
+        </div>
+
+        {/* Two Equal Sections: Left = English, Right = Bangla */}
+        <div className="grid md:grid-cols-2 gap-6 lg:gap-8 items-stretch">
+          {/* LEFT SECTION: ENGLISH TYPING */}
+          <div
+            onClick={() => startTrack('EN', '/courses')}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') startTrack('EN', '/courses'); }}
+            className={`group cursor-pointer rounded-3xl p-6 sm:p-8 border-2 transition-all flex flex-col justify-between bg-gradient-to-br from-emerald-950/90 via-teal-900/50 to-slate-900/80 backdrop-blur-xl shadow-2xl hover:-translate-y-1 ${
+              track === 'EN'
+                ? 'border-emerald-400 ring-4 ring-emerald-400/20'
+                : 'border-white/20 hover:border-emerald-400/70'
+            }`}
+          >
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold uppercase tracking-wider">
+                  🇬🇧 English Typing
+                </span>
+                <span className="text-xs text-emerald-300 font-semibold">QWERTY Standard</span>
+              </div>
+
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-bold text-white mb-1.5">
+                  Start English Typing
+                </h2>
+                <p className="text-emerald-100/80 text-sm leading-relaxed">
+                  Complete English touch typing workflow — every page, lesson, test &amp; certificate in English.
+                </p>
+              </div>
+
+              <ul className="space-y-1.5 text-xs sm:text-sm text-emerald-100/90">
+                <li className="flex items-center gap-2"><CheckCircle size={15} className="text-emerald-400 flex-shrink-0" /> Structured QWERTY Lessons (Home Row to Govt Passages)</li>
+                <li className="flex items-center gap-2"><CheckCircle size={15} className="text-emerald-400 flex-shrink-0" /> Free Practice Drills &amp; English Notepad</li>
+                <li className="flex items-center gap-2"><CheckCircle size={15} className="text-emerald-400 flex-shrink-0" /> Govt Job English Speed Test + Verified PDF Certificate</li>
+              </ul>
+
+              {/* Mini English Preview */}
+              <div className="bg-black/35 rounded-2xl p-3.5 border border-white/10 font-mono text-xs sm:text-sm">
+                <span className="text-emerald-400">The quick brown fox</span>{' '}
+                <span className="border-b-2 border-amber-400 text-white">jumps</span>{' '}
+                <span className="text-slate-400">over the lazy dog.</span>
+              </div>
             </div>
 
-            <h1 className="text-5xl lg:text-6xl font-bold leading-tight mb-6">
-              <span className="font-bangla">বাংলা টাইপিং</span>
-              <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-400">
-                শিখুন সহজে
-              </span>
-            </h1>
-
-            <p className="text-xl text-indigo-200 mb-8 leading-relaxed font-bangla">
-              Avro ও Bijoy উভয় পদ্ধতিতে বাংলা টাইপিং শিখুন। ইন্টারেক্টিভ লেসন, গেমস এবং রিয়েল-টাইম প্র্যাকটিস দিয়ে দ্রুত দক্ষতা অর্জন করুন।
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Link href="/auth/register" className="btn-primary text-base px-8 py-3 inline-flex items-center gap-2 justify-center bg-amber-500 hover:bg-amber-600">
-                <Play size={20} />
-                বিনামূল্যে শুরু করুন
-              </Link>
-              <Link href="/practice" className="btn-secondary text-base px-8 py-3 inline-flex items-center gap-2 justify-center bg-white/10 border-white/20 text-white hover:bg-white/20">
-                <Keyboard size={20} />
-                টাইপিং টেস্ট দিন
-              </Link>
-            </div>
-
-            <div className="flex gap-8 mt-10">
-              {[
-                { label: '৫০,০০০+', sublabel: 'শিক্ষার্থী' },
-                { label: '১,২০০+', sublabel: 'প্রতিষ্ঠান' },
-                { label: '৯৮%', sublabel: 'সন্তুষ্টি' },
-              ].map((stat) => (
-                <div key={stat.label}>
-                  <div className="text-2xl font-bold font-bangla">{stat.label}</div>
-                  <div className="text-indigo-300 text-sm font-bangla">{stat.sublabel}</div>
-                </div>
-              ))}
+            <div className="mt-5 pt-4 border-t border-white/10 grid grid-cols-3 gap-2" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                onClick={() => startTrack('EN', '/courses')}
+                className="col-span-3 py-3 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition-colors shadow-lg"
+              >
+                <Play size={17} /> Start English Lessons <ArrowRight size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => startTrack('EN', '/practice')}
+                className="py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs flex items-center justify-center gap-1 transition-colors"
+              >
+                <Keyboard size={14} /> Practice
+              </button>
+              <button
+                type="button"
+                onClick={() => startTrack('EN', '/test')}
+                className="py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs flex items-center justify-center gap-1 transition-colors"
+              >
+                <Zap size={14} /> Speed Test
+              </button>
+              <button
+                type="button"
+                onClick={() => startTrack('EN', '/leaderboard')}
+                className="py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs flex items-center justify-center gap-1 transition-colors"
+              >
+                <Trophy size={14} /> Ranking
+              </button>
             </div>
           </div>
 
-          {/* Typing Demo Card */}
-          <div className="relative">
-            <div className="bg-white/10 backdrop-blur-xl rounded-3xl p-8 border border-white/20 shadow-2xl">
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-3 h-3 rounded-full bg-red-400" />
-                <div className="w-3 h-3 rounded-full bg-yellow-400" />
-                <div className="w-3 h-3 rounded-full bg-green-400" />
-                <span className="ml-2 text-indigo-300 text-sm">Avro Phonetic</span>
+          {/* RIGHT SECTION: BANGLA TYPING */}
+          <div
+            onClick={() => startTrack('BN', '/courses')}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') startTrack('BN', '/courses'); }}
+            className={`group cursor-pointer rounded-3xl p-6 sm:p-8 border-2 transition-all flex flex-col justify-between bg-gradient-to-br from-indigo-950/90 via-purple-900/50 to-slate-900/80 backdrop-blur-xl shadow-2xl hover:-translate-y-1 ${
+              track === 'BN'
+                ? 'border-amber-400 ring-4 ring-amber-400/20'
+                : 'border-white/20 hover:border-amber-400/70'
+            }`}
+          >
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold font-bangla">
+                  🇧🇩 বাংলা টাইপিং
+                </span>
+                <span className="text-xs text-indigo-200 font-bangla font-semibold">বিজয় ও Avro ফোনেটিক</span>
               </div>
 
-              <div className="font-bangla text-2xl leading-relaxed mb-4">
-                <span className="text-green-400">আমার সোনার বাংলা</span>
-                <span className="border-b-2 border-amber-400 text-white"> আমি</span>
-                <span className="text-indigo-300"> তোমায় ভালোবাসি</span>
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-bold text-white mb-1.5 font-bangla">
+                  বাংলা টাইপিং শুরু করুন
+                </h2>
+                <p className="text-indigo-100/80 text-sm leading-relaxed font-bangla">
+                  সম্পূর্ণ বাংলা ইন্টারফেস — বিজয় ও Avro ফোনেটিক লেসন, নোটপ্যাড, টেস্ট এবং বাংলা সার্টিফিকেট।
+                </p>
               </div>
 
-              <div className="font-mono text-indigo-300 text-sm mb-6">
-                amar sonar bangla ami tomay bhalobashi
-              </div>
+              <ul className="space-y-1.5 text-xs sm:text-sm text-indigo-100/90 font-bangla">
+                <li className="flex items-center gap-2"><CheckCircle size={15} className="text-amber-400 flex-shrink-0" /> স্বরবর্ণ, ব্যঞ্জনবর্ণ, কার-ফলা ও সম্পূর্ণ যুক্তবর্ণ লেসন</li>
+                <li className="flex items-center gap-2"><CheckCircle size={15} className="text-amber-400 flex-shrink-0" /> ফ্রি বাংলা নোটপ্যাড, বিজয় ও যুক্তবর্ণ নির্দেশিকা</li>
+                <li className="flex items-center gap-2"><CheckCircle size={15} className="text-amber-400 flex-shrink-0" /> সরকারি চাকরির বাংলা টাইপিং টেস্ট + PDF সার্টিফিকেট</li>
+              </ul>
 
-              <div className="grid grid-cols-3 gap-4">
-                {[
-                  { label: 'WPM', value: '৩৫', color: 'text-green-400' },
-                  { label: 'নির্ভুলতা', value: '৯৮%', color: 'text-amber-400' },
-                  { label: 'সময়', value: '০১:৩০', color: 'text-blue-400' },
-                ].map((m) => (
-                  <div key={m.label} className="bg-white/10 rounded-xl p-3 text-center">
-                    <div className={`text-xl font-bold font-bangla ${m.color}`}>{m.value}</div>
-                    <div className="text-xs text-indigo-300 font-bangla">{m.label}</div>
-                  </div>
-                ))}
+              {/* Mini Bangla Preview */}
+              <div className="bg-black/35 rounded-2xl p-3.5 border border-white/10 font-bangla text-sm sm:text-base">
+                <span className="text-green-400">আমার সোনার বাংলা</span>{' '}
+                <span className="border-b-2 border-amber-400 text-white">আমি</span>{' '}
+                <span className="text-indigo-300">তোমায় ভালোবাসি</span>
+              </div>
+            </div>
+
+            <div className="mt-5 pt-4 border-t border-white/10 grid grid-cols-3 gap-2" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                onClick={() => startTrack('BN', '/courses')}
+                className="col-span-3 py-3 px-5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition-colors font-bangla shadow-lg"
+              >
+                <Play size={17} /> বাংলা লেসন শুরু করুন <ArrowRight size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => startTrack('BN', '/practice')}
+                className="py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs flex items-center justify-center gap-1 transition-colors font-bangla"
+              >
+                <Keyboard size={14} /> অনুশীলন
+              </button>
+              <button
+                type="button"
+                onClick={() => startTrack('BN', '/test')}
+                className="py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs flex items-center justify-center gap-1 transition-colors font-bangla"
+              >
+                <Zap size={14} /> টেস্ট
+              </button>
+              <button
+                type="button"
+                onClick={() => startTrack('BN', '/leaderboard')}
+                className="py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs flex items-center justify-center gap-1 transition-colors font-bangla"
+              >
+                <Trophy size={14} /> লিডারবোর্ড
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Combined Global Leaderboard Banner */}
+        <div className="flex flex-wrap items-center justify-between gap-4 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-6 py-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300">
+              <Globe size={20} />
+            </div>
+            <div>
+              <div className="font-bold text-sm sm:text-base text-white font-bangla">
+                🌐 Global Leaderboard · বাংলা + English Combined Rankings
+              </div>
+              <div className="text-xs text-indigo-200 font-bangla">
+                বাংলা লিডারবোর্ড, English Leaderboard এবং গ্লোবাল র‍্যাংকিং একসাথে দেখুন
               </div>
             </div>
           </div>
+          <Link
+            href="/leaderboard"
+            className="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm inline-flex items-center gap-2 transition-colors"
+          >
+            <Trophy size={15} /> View Global Leaderboard
+          </Link>
         </div>
       </div>
     </section>
@@ -148,7 +272,7 @@ function FeaturesSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-14">
           <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-4 font-bangla">
-            কেন <span className="text-indigo-600">বাংলা টাইপিং</span>?
+            কেন <span className="text-indigo-600">Typing Bangla and English</span>?
           </h2>
           <p className="text-lg text-gray-500 dark:text-gray-400 font-bangla max-w-2xl mx-auto">
             আমাদের প্ল্যাটফর্ম ব্যবহার করে হাজার হাজার শিক্ষার্থী দ্রুত বাংলা টাইপিং শিখেছেন
@@ -287,26 +411,50 @@ function TestimonialsSection() {
 // ─── NAVBAR ───────────────────────────────────────────────────────────────────
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(false);
+  const { track, setTrack } = useTrackStore();
+  const isEn = track === 'EN';
+
+  useEffect(() => {
+    try {
+      const isDark = localStorage.getItem('bt_theme') === 'dark' || document.documentElement.classList.contains('dark');
+      setDarkMode(isDark);
+      document.documentElement.classList.toggle('dark', isDark);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const toggleDarkMode = () => {
+    const next = !darkMode;
+    setDarkMode(next);
+    document.documentElement.classList.toggle('dark', next);
+    try {
+      localStorage.setItem('bt_theme', next ? 'dark' : 'light');
+    } catch {
+      // ignore
+    }
+  };
 
   return (
     <nav className="sticky top-0 z-50 bg-white/90 dark:bg-gray-950/90 backdrop-blur border-b border-gray-100 dark:border-gray-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 font-bold text-xl">
+          <Link href="/" className="flex items-center gap-2 font-bold text-lg sm:text-xl">
             <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
               <Keyboard size={18} className="text-white" />
             </div>
-            <span className="text-gray-900 dark:text-white font-bangla">বাংলা টাইপিং</span>
+            <span className="text-gray-900 dark:text-white">Typing Bangla and English</span>
           </Link>
 
           {/* Desktop nav */}
           <div className="hidden md:flex items-center gap-6 text-sm font-medium">
             {[
-              { href: '/courses', label: 'লেসন' },
-              { href: '/practice', label: 'প্র্যাকটিস' },
-              { href: '/test', label: 'টাইপিং টেস্ট' },
-              { href: '/leaderboard', label: 'লিডারবোর্ড' },
+              { href: '/courses', label: isEn ? 'Lessons' : 'লেসন' },
+              { href: '/practice', label: isEn ? 'Practice' : 'প্র্যাকটিস' },
+              { href: '/test', label: isEn ? 'Typing Test' : 'টাইপিং টেস্ট' },
+              { href: '/leaderboard', label: isEn ? 'Leaderboard' : 'লিডারবোর্ড' },
             ].map((link) => (
               <Link key={link.href} href={link.href}
                 className="text-gray-600 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 font-bangla transition-colors">
@@ -315,13 +463,37 @@ function Navbar() {
             ))}
           </div>
 
-          {/* Auth buttons */}
+          {/* Track Switcher + Auth buttons */}
           <div className="hidden md:flex items-center gap-3">
+            <div className="flex items-center bg-gray-100 dark:bg-gray-800 p-0.5 rounded-xl border border-gray-200 dark:border-gray-700">
+              <button
+                type="button"
+                onClick={() => setTrack('EN')}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${track === 'EN' ? 'bg-emerald-600 text-white' : 'text-gray-600 dark:text-gray-300'}`}
+              >
+                🇬🇧 EN
+              </button>
+              <button
+                type="button"
+                onClick={() => setTrack('BN')}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold font-bangla transition-colors ${track === 'BN' ? 'bg-indigo-600 text-white' : 'text-gray-600 dark:text-gray-300'}`}
+              >
+                🇧🇩 বাংলা
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={toggleDarkMode}
+              title={darkMode ? 'Light Mode' : 'Dark Mode'}
+              className="p-2 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            >
+              {darkMode ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
             <Link href="/auth/login" className="btn-secondary text-sm py-2 px-4">
-              লগইন
+              {isEn ? 'Login' : 'লগইন'}
             </Link>
-            <Link href="/auth/register" className="btn-primary text-sm py-2 px-4">
-              বিনামূল্যে শুরু করুন
+            <Link href="/courses" className="btn-primary text-sm py-2 px-4">
+              {isEn ? 'Start Free' : 'বিনামূল্যে শুরু করুন'}
             </Link>
           </div>
 
@@ -356,46 +528,35 @@ function Navbar() {
 // ─── FOOTER ───────────────────────────────────────────────────────────────────
 function Footer() {
   return (
-    <footer className="bg-gray-900 text-gray-300 py-16">
+    <footer className="bg-slate-950 text-gray-300 py-12 border-t border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid md:grid-cols-4 gap-10 mb-10">
-          <div className="md:col-span-2">
-            <div className="flex items-center gap-2 font-bold text-xl text-white mb-4">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-gray-800">
+          <div>
+            <div className="flex items-center gap-2 font-bold text-lg text-white mb-2">
               <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
                 <Keyboard size={18} className="text-white" />
               </div>
-              <span className="font-bangla">বাংলা টাইপিং</span>
+              <span>Typing Bangla and English</span>
             </div>
-            <p className="text-sm leading-relaxed text-gray-400 font-bangla max-w-sm">
-              বাংলাদেশের সেরা অনলাইন বাংলা টাইপিং শেখার প্ল্যাটফর্ম। Avro এবং Bijoy উভয় পদ্ধতিতে দক্ষ হয়ে উঠুন।
+            <p className="text-xs sm:text-sm text-gray-400 font-bangla">
+              Avro, Bijoy &amp; English QWERTY — Govt Job Ready Typing Platform
             </p>
           </div>
 
-          <div>
-            <h4 className="font-semibold text-white mb-4 font-bangla">শেখা</h4>
-            <ul className="space-y-2 text-sm font-bangla">
-              {['কোর্সসমূহ', 'প্র্যাকটিস', 'টাইপিং টেস্ট', 'গেমস', 'লিডারবোর্ড'].map(l => (
-                <li key={l}><a href="#" className="hover:text-white transition-colors">{l}</a></li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="font-semibold text-white mb-4 font-bangla">প্রতিষ্ঠান</h4>
-            <ul className="space-y-2 text-sm font-bangla">
-              {['প্রতিষ্ঠান নিবন্ধন', 'শিক্ষক পোর্টাল', 'ক্লাস ম্যানেজমেন্ট', 'রিপোর্ট', 'সার্টিফিকেট'].map(l => (
-                <li key={l}><a href="#" className="hover:text-white transition-colors">{l}</a></li>
-              ))}
-            </ul>
+          <div className="flex flex-wrap gap-5 text-xs sm:text-sm font-bangla">
+            <Link href="/courses" className="hover:text-white transition-colors">লেসন / Lessons</Link>
+            <Link href="/practice" className="hover:text-white transition-colors">প্র্যাকটিস / Practice</Link>
+            <Link href="/test" className="hover:text-white transition-colors">টেস্ট / Test</Link>
+            <Link href="/progress" className="hover:text-white transition-colors">অগ্রগতি / Progress</Link>
+            <Link href="/leaderboard" className="hover:text-white transition-colors">লিডারবোর্ড / Leaderboard</Link>
+            <Link href="/certificates" className="hover:text-white transition-colors">সার্টিফিকেট / Certificates</Link>
           </div>
         </div>
 
-        <div className="border-t border-gray-800 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
-          <p className="text-sm text-gray-500 font-bangla">
-            © ২০২৫ বাংলা টাইপিং। সকল স্বত্ব সংরক্ষিত।
-          </p>
-          <div className="flex items-center gap-2 text-sm text-gray-500">
-            <Globe size={14} /> <span>বাংলাদেশ</span>
+        <div className="pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-gray-500">
+          <p className="font-bangla">© ২০২৬ Typing Bangla and English. All rights reserved.</p>
+          <div className="flex items-center gap-1.5">
+            <Globe size={13} /> <span>Bangladesh</span>
           </div>
         </div>
       </div>
@@ -406,26 +567,11 @@ function Footer() {
 // ─── HOMEPAGE ─────────────────────────────────────────────────────────────────
 export default function HomePage() {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen flex flex-col bg-white dark:bg-gray-950">
       <Navbar />
-      <main>
+      <main className="flex-1">
         <HeroSection />
-        <FeaturesSection />
         <TypingModesSection />
-        <TestimonialsSection />
-
-        {/* CTA */}
-        <section className="py-20 bg-gradient-to-r from-indigo-600 to-purple-600 text-white">
-          <div className="max-w-4xl mx-auto px-4 text-center">
-            <h2 className="text-3xl font-bold mb-4 font-bangla">আজই শুরু করুন</h2>
-            <p className="text-indigo-200 mb-8 text-lg font-bangla">
-              সম্পূর্ণ বিনামূল্যে নিবন্ধন করুন এবং বাংলা টাইপিং শেখা শুরু করুন।
-            </p>
-            <Link href="/auth/register" className="inline-flex items-center gap-2 bg-white text-indigo-700 hover:bg-indigo-50 px-8 py-3 rounded-xl font-semibold text-base transition-colors font-bangla">
-              <Play size={20} /> এখনই শুরু করুন <ChevronRight size={16} />
-            </Link>
-          </div>
-        </section>
       </main>
       <Footer />
     </div>

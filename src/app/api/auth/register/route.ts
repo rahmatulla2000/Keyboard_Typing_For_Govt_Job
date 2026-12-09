@@ -13,8 +13,13 @@ export async function POST(req: NextRequest) {
     }
 
     const cleanUsername = String(username).trim().toLowerCase();
-    if (!/^[a-z0-9_]{3,24}$/.test(cleanUsername)) {
-      return errorResponse('Username must be 3-24 characters (lowercase letters, numbers, underscores only)');
+    if (!/^[a-z0-9]{3,24}$/.test(cleanUsername) || !/[a-z]/.test(cleanUsername)) {
+      return errorResponse('Username must be 3-24 characters (English letters and numbers only)');
+    }
+
+    const cleanEmail = String(email).trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail) || cleanEmail.endsWith('.local')) {
+      return errorResponse('Please enter a valid email address');
     }
 
     if (password.length < 6) {
@@ -25,7 +30,7 @@ export async function POST(req: NextRequest) {
     }
 
     const [existingEmail, existingUsername] = await Promise.all([
-      prisma.user.findUnique({ where: { email } }),
+      prisma.user.findUnique({ where: { email: cleanEmail } }),
       prisma.user.findUnique({ where: { username: cleanUsername } }),
     ]);
 
@@ -38,7 +43,7 @@ export async function POST(req: NextRequest) {
 
     const passwordHash = await hashPassword(password);
     const user = await prisma.user.create({
-      data: { name, username: cleanUsername, email, passwordHash, role },
+      data: { name, username: cleanUsername, email: cleanEmail, passwordHash, role },
       select: { id: true, name: true, username: true, email: true, role: true },
     });
 

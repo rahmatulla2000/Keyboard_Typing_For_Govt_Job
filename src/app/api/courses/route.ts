@@ -2,14 +2,18 @@ import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { resolveUserIdOrDevice, successResponse, errorResponse } from '@/lib/api';
 
-// GET /api/courses - List all published courses with lessons, progress (user or deviceId), and avg WPM/accuracy/totalTime
+// GET /api/courses - List published courses filtered by ?track=bn|en
 export async function GET(req: NextRequest) {
   try {
+    const { searchParams } = new URL(req.url);
+    const track = searchParams.get('track')?.toLowerCase();
+    const languageFilter = track === 'en' ? { language: 'en' } : track === 'bn' ? { language: 'bn' } : {};
+
     const userId = await resolveUserIdOrDevice(req, false);
 
     if (!userId) {
       const courses = await prisma.course.findMany({
-        where: { isPublished: true },
+        where: { isPublished: true, ...languageFilter },
         orderBy: { order: 'asc' },
         include: {
           lessons: {
@@ -23,7 +27,7 @@ export async function GET(req: NextRequest) {
 
     const [courses, sessionAggs] = await Promise.all([
       prisma.course.findMany({
-        where: { isPublished: true },
+        where: { isPublished: true, ...languageFilter },
         orderBy: { order: 'asc' },
         include: {
           lessons: {

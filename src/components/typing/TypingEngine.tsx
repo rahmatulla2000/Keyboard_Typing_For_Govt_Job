@@ -6,7 +6,8 @@
  * - Emits nextKey, nextShift, nextChar, hint, pressedKey for VirtualKeyboard guidance
  */
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { calculateStats, compareTyped, formatTime, normalizeBengali, type TypingStats } from '@/lib/typing-utils';
+import { calculateStats, compareTyped, formatTime, normalizeBengali, findEnglishKeyForChar, getEnglishCharFromCode, type TypingStats } from '@/lib/typing-utils';
+import { recordKeyAttempt, recordBanglaCharAttempt } from '@/lib/problem-keys';
 import { convertAvroToUnicode, findAvroKeyForChar } from '@/lib/avro-engine';
 import { getBijoyChar, findBijoyKeyForChar, composeBijoyInput } from '@/lib/bijoy-engine';
 import { clsx } from 'clsx';
@@ -28,7 +29,7 @@ export interface VirtualKeyInput {
 
 interface TypingEngineProps {
   targetText: string;
-  mode: 'AVRO' | 'BIJOY';
+  mode: 'AVRO' | 'BIJOY' | 'ENGLISH';
   duration?: number;
   onComplete?: (stats: TypingStats, typed: string) => void;
   onProgress?: (stats: TypingStats) => void;
@@ -65,8 +66,14 @@ export default function TypingEngine({
   });
 
   const inputRef = useRef<HTMLDivElement>(null);
+  const currentCharRef = useRef<HTMLSpanElement>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const startTimeRef = useRef<number>(0);
+  const typedTextRef = useRef<string>(typedText);
+  const backspacesRef = useRef<number>(backspaces);
+
+  typedTextRef.current = typedText;
+  backspacesRef.current = backspaces;
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -90,7 +97,17 @@ export default function TypingEngine({
       return;
     }
 
-    if (mode === 'BIJOY') {
+    if (mode === 'ENGLISH') {
+      const found = findEnglishKeyForChar(nextChar);
+      const next2 = lookaheadChar ? findEnglishKeyForChar(lookaheadChar) : null;
+      onKeyStateChange({
+        nextKey: found?.code,
+        upcomingKeys: next2?.code ? [next2.code] : [],
+        nextShift: found?.shift ?? false,
+        nextChar,
+        pressedKey,
+      });
+    } else if (mode === 'BIJOY') {
       const prevChar = typedChars[typedChars.length - 1];
       // If user just typed '্' (G) or 'ে' (C) to compose a standalone vowel or 'ো', keep guiding on the same target char
       const targetAtPrev = targetChars[typedChars.length - 1];
@@ -141,7 +158,7 @@ export default function TypingEngine({
         const left = Math.max(0, duration - elapsed);
         setTimeLeft(left);
         if (left <= 0) {
-          handleFinish(typedText, elapsed);
+          handleFinishRef.current(typedTextRef.current, elapsed);
         }
       }
     }, 500);
@@ -161,10 +178,13 @@ export default function TypingEngine({
     if (finished) return;
     setFinished(true);
     if (timerRef.current) clearInterval(timerRef.current);
-    const finalStats = calculateStats(finalTyped, targetText, Math.max(elapsed, 1), backspaces);
+    const finalStats = calculateStats(finalTyped, targetText, Math.max(elapsed, 1), backspacesRef.current);
     setStats(finalStats);
     onComplete?.(finalStats, finalTyped);
-  }, [finished, targetText, backspaces, onComplete]);
+  }, [finished, targetText, onComplete]);
+
+  const handleFinishRef = useRef(handleFinish);
+  handleFinishRef.current = handleFinish;
 
   const typedCharsArr = [...normalizeBengali(typedText)];
   const targetCharsArr = [...normalizedTarget];
@@ -197,7 +217,9 @@ export default function TypingEngine({
 
     if (code === 'Backspace' || keyChar === 'Backspace') {
       setBackspaces(b => b + 1);
-      if (mode === 'AVRO') {
+      if (mode === 'ENGLISH') {
+        setTypedText(prev => prev.slice(0, -1));
+      } else if (mode === 'AVRO') {
         setAvroBuffer(prev => {
           const newBuf = prev.slice(0, -1);
           const newBn = convertAvroToUnicode(newBuf);
@@ -214,7 +236,21 @@ export default function TypingEngine({
       return;
     }
 
-    if (mode === 'AVRO') {
+    if (mode === 'ENGLISH') {
+      const idx = [...typedTextRef.current].length;
+      const expected = [...normalizedTarget][idx];
+      if (expected) recordKeyAttempt(code, keyChar === expected, 'EN', expected);
+      setTypedText(prev => prev + keyChar);
+    } else if (mode === 'AVRO') {
+      const charsBefore = [...normalizeBengali(typedTextRef.current)];
+      const expected = [...normalizedTarget][charsBefore.length];
+      if (expected) {
+        const expectedInfo = findAvroKeyForChar(expected);
+        const isCorrect = expectedInfo ? code === expectedInfo.code : false;
+        recordKeyAttempt(code, isCorrect, 'BN', expected);
+        const hint = expectedInfo ? expectedInfo.code.replace(/^Key|^Digit/, '') : undefined;
+        recordBanglaCharAttempt(expected, isCorrect, hint);
+      }
       setAvroBuffer(prev => {
         const newBuf = prev + keyChar;
         const newBn = convertAvroToUnicode(newBuf);
@@ -224,6 +260,26 @@ export default function TypingEngine({
     } else {
       const bn = getBijoyChar(code, shiftKey);
       if (bn) {
+        const charsBefore = [...normalizeBengali(typedTextRef.current)];
+        const prevChar = charsBefore[charsBefore.length - 1];
+        const idx = (prevChar === '্' || prevChar === 'ে') && charsBefore.length > 0
+          ? charsBefore.length - 1
+          : charsBefore.length;
+        const expected = [...normalizedTarget][idx] ?? [...normalizedTarget][charsBefore.length];
+        if (expected) {
+          const expectedInfo = findBijoyKeyForChar(expected, prevChar);
+          const isCorrect = expectedInfo
+            ? code === expectedInfo.code && shiftKey === expectedInfo.shift
+            : bn === expected;
+          recordKeyAttempt(code, isCorrect, 'BN', expected);
+          const isFirstHalfOfMultiStroke = isCorrect && ['আ', 'ই', 'ঈ', 'উ', 'ঊ', 'ঋ', 'এ', 'ঐ', 'ঔ', 'ো'].includes(expected) && prevChar !== '্' && prevChar !== 'ে';
+          if (!isFirstHalfOfMultiStroke) {
+            const keyLabel = expectedInfo
+              ? `${expectedInfo.shift ? 'Shift+' : ''}${expectedInfo.code.replace(/^Key|^Digit/, '')}`
+              : undefined;
+            recordBanglaCharAttempt(expected, isCorrect, keyLabel);
+          }
+        }
         setTypedText(prev => composeBijoyInput(prev, bn));
       }
     }
@@ -233,18 +289,7 @@ export default function TypingEngine({
   useEffect(() => {
     if (!virtualKeyInput) return;
     const { code, shift } = virtualKeyInput;
-    let keyChar = '';
-    if (code === 'Backspace') keyChar = 'Backspace';
-    else if (code === 'Space') keyChar = ' ';
-    else if (code === 'Period') keyChar = '.';
-    else if (code === 'Comma') keyChar = ',';
-    else if (code === 'Slash') keyChar = shift ? '?' : '/';
-    else if (code.startsWith('Key')) {
-      const letter = code.slice(3);
-      keyChar = shift ? letter.toUpperCase() : letter.toLowerCase();
-    } else if (code.startsWith('Digit')) {
-      keyChar = shift && code === 'Digit1' ? '!' : code.slice(5);
-    }
+    const keyChar = getEnglishCharFromCode(code, shift);
     if (keyChar || mode === 'BIJOY') {
       processInput(code, keyChar, shift);
     }
@@ -264,6 +309,26 @@ export default function TypingEngine({
 
   const charResults = compareTyped(typedText, normalizedTarget, isComposingBijoy, finished);
 
+  useEffect(() => {
+    currentCharRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [typedText]);
+
+  // Group characters into words so lines never break mid-word
+  const wordGroups: Array<{ items: Array<{ cr: (typeof charResults)[number]; idx: number }>; isSpace: boolean }> = [];
+  for (let i = 0; i < charResults.length; i++) {
+    const cr = charResults[i];
+    if (cr.char === ' ') {
+      wordGroups.push({ items: [{ cr, idx: i }], isSpace: true });
+    } else {
+      const last = wordGroups[wordGroups.length - 1];
+      if (last && !last.isSpace) {
+        last.items.push({ cr, idx: i });
+      } else {
+        wordGroups.push({ items: [{ cr, idx: i }], isSpace: false });
+      }
+    }
+  }
+
   return (
     <div className="select-none">
       {showTimer && (
@@ -275,13 +340,13 @@ export default function TypingEngine({
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-green-600 dark:text-green-400 latin">{stats.accuracy}%</div>
-              <div className="text-xs text-gray-400 font-bangla">নির্ভুলতা</div>
+              <div className="text-xs text-gray-400 font-bangla">{mode === 'ENGLISH' ? 'Accuracy' : 'নির্ভুলতা'}</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-gray-700 dark:text-gray-300 latin">
                 {[...typedText].length}/{[...targetText].length}
               </div>
-              <div className="text-xs text-gray-400 font-bangla">অক্ষর</div>
+              <div className="text-xs text-gray-400 font-bangla">{mode === 'ENGLISH' ? 'Chars' : 'অক্ষর'}</div>
             </div>
           </div>
 
@@ -306,30 +371,33 @@ export default function TypingEngine({
         tabIndex={0}
         onKeyDown={handleKeyDown}
         className={clsx(
-          'relative bg-gray-50 dark:bg-gray-900 rounded-2xl p-6 border-2 outline-none cursor-text',
-          'text-2xl leading-loose font-bangla',
+          'relative bg-gray-50 dark:bg-gray-900 rounded-2xl p-6 border-2 outline-none cursor-text max-h-64 overflow-y-auto',
+          'text-xl sm:text-2xl leading-relaxed font-bangla',
           finished ? 'border-green-400 dark:border-green-600' :
-          started ? 'border-indigo-400 dark:border-indigo-600' :
-          'border-gray-200 dark:border-gray-700 hover:border-indigo-300',
+            started ? 'border-indigo-400 dark:border-indigo-600' :
+              'border-gray-200 dark:border-gray-700 hover:border-indigo-300',
           'transition-colors duration-200'
         )}
-        aria-label="টাইপিং এলাকা - এখানে ক্লিক করে টাইপ করুন"
+        aria-label={mode === 'ENGLISH' ? 'Typing area - click here to type' : 'টাইপিং এলাকা - এখানে ক্লিক করে টাইপ করুন'}
       >
         {!started && !finished && (
           <div className="mb-3 inline-flex items-center gap-2 bg-gray-800 text-white text-xs px-3 py-1.5 rounded-lg font-bangla shadow">
-            ⌨️ এখানে ক্লিক করে টাইপ শুরু করুন ({mode === 'AVRO' ? 'Avro' : 'বিজয়'})
+            {mode === 'ENGLISH'
+              ? '⌨️ Click here and start typing (English)'
+              : `⌨️ এখানে ক্লিক করে টাইপ শুরু করুন (${mode === 'AVRO' ? 'Avro' : 'বিজয়'})`}
           </div>
         )}
 
-        <div className="break-words leading-[2.4] tracking-wide">
-          {charResults.map((cr, i) => {
-            const isSpace = cr.char === ' ';
-            if (isSpace) {
+        <div className="leading-[2.1] tracking-wide">
+          {wordGroups.map((group, gIdx) => {
+            if (group.isSpace) {
+              const { cr, idx } = group.items[0];
               return (
                 <span
-                  key={i}
+                  key={`sp-${idx}`}
+                  ref={cr.status === 'current' ? currentCharRef : undefined}
                   className={clsx(
-                    'inline-flex items-center justify-center min-w-[1rem] mx-0.5 rounded-md font-mono text-sm align-middle transition-colors',
+                    'inline-flex items-center justify-center min-w-[0.85rem] mx-0.5 rounded-md font-mono text-sm align-middle transition-colors',
                     cr.status === 'correct' && 'text-emerald-500/70',
                     cr.status === 'incorrect' && 'bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 px-1',
                     cr.status === 'current' && 'bg-sky-500 text-white px-1.5 py-0.5 shadow-sm font-bold',
@@ -342,16 +410,21 @@ export default function TypingEngine({
               );
             }
             return (
-              <span
-                key={i}
-                className={clsx(
-                  cr.status === 'correct' && 'char-correct',
-                  cr.status === 'incorrect' && 'char-incorrect',
-                  cr.status === 'current' && 'bg-sky-500 text-white px-0.5 rounded shadow-sm',
-                  cr.status === 'pending' && 'char-pending',
-                )}
-              >
-                {cr.char}
+              <span key={`w-${gIdx}`} className="inline-block whitespace-nowrap">
+                {group.items.map(({ cr, idx }) => (
+                  <span
+                    key={idx}
+                    ref={cr.status === 'current' ? currentCharRef : undefined}
+                    className={clsx(
+                      cr.status === 'correct' && 'char-correct',
+                      cr.status === 'incorrect' && 'char-incorrect',
+                      cr.status === 'current' && 'bg-sky-500 text-white px-0.5 rounded shadow-sm',
+                      cr.status === 'pending' && 'char-pending',
+                    )}
+                  >
+                    {cr.char}
+                  </span>
+                ))}
               </span>
             );
           })}
@@ -366,7 +439,7 @@ export default function TypingEngine({
 
       <div className="flex items-center justify-between mt-3 px-1 text-xs text-gray-400">
         <span className="font-bangla">
-          {mode === 'AVRO' ? '📝 Avro ফোনেটিক মোড' : '⌨️ বিজয় কীবোর্ড মোড'}
+          {mode === 'ENGLISH' ? '🇬🇧 English Typing Mode' : mode === 'AVRO' ? '📝 Avro ফোনেটিক মোড' : '⌨️ বিজয় কীবোর্ড মোড'}
         </span>
         <span>Backspace: {backspaces}</span>
       </div>
@@ -374,14 +447,14 @@ export default function TypingEngine({
       {finished && (
         <div className="mt-4 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl">
           <div className="flex items-center gap-2 text-green-700 dark:text-green-400 font-semibold font-bangla mb-2">
-            ✓ সম্পন্ন হয়েছে!
+            {mode === 'ENGLISH' ? '✓ Completed!' : '✓ সম্পন্ন হয়েছে!'}
           </div>
           <div className="grid grid-cols-4 gap-3 text-center">
             {[
               { label: 'WPM', value: stats.wpm },
-              { label: 'নির্ভুলতা', value: `${stats.accuracy}%` },
-              { label: 'সঠিক', value: stats.correct },
-              { label: 'ভুল', value: stats.incorrect },
+              { label: mode === 'ENGLISH' ? 'Accuracy' : 'নির্ভুলতা', value: `${stats.accuracy}%` },
+              { label: mode === 'ENGLISH' ? 'Correct' : 'সঠিক', value: stats.correct },
+              { label: mode === 'ENGLISH' ? 'Errors' : 'ভুল', value: stats.incorrect },
             ].map(s => (
               <div key={s.label} className="bg-white dark:bg-gray-800 rounded-lg p-2">
                 <div className="font-bold text-gray-900 dark:text-white">{s.value}</div>

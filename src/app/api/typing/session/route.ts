@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
       isTest,
     } = body;
 
-    if (!mode || !['AVRO', 'BIJOY'].includes(mode)) {
+    if (!mode || !['AVRO', 'BIJOY', 'ENGLISH'].includes(mode)) {
       return errorResponse('Invalid typing mode');
     }
     if (typeof wpm !== 'number' || typeof accuracy !== 'number') {
@@ -179,7 +179,7 @@ export async function GET(req: NextRequest) {
   const sessions = await prisma.typingSession.findMany({
     where: { userId },
     orderBy: { createdAt: 'desc' },
-    take: 20,
+    take: 5,
     include: { result: true },
   });
 

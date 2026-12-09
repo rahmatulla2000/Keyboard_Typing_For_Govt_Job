@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useAuthStore } from '@/store/auth-store';
+import { useTrackStore } from '@/store/track-store';
 import { UserCheck, Sparkles } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -24,6 +25,8 @@ function ensureDeviceId(): string {
 
 export default function UsernameGate({ children }: { children: React.ReactNode }) {
   const { token } = useAuthStore();
+  const { track } = useTrackStore();
+  const isEn = track === 'EN';
   const [checking, setChecking] = useState(true);
   const [hasUsername, setHasUsername] = useState(false);
   const [usernameInput, setUsernameInput] = useState('');
@@ -68,8 +71,12 @@ export default function UsernameGate({ children }: { children: React.ReactNode }
     e.preventDefault();
     setErrorMsg('');
     const clean = usernameInput.trim().toLowerCase();
-    if (!/^[a-z0-9_]{3,24}$/.test(clean)) {
-      setErrorMsg('ইউজারনেম ৩–২৪ অক্ষরের হতে হবে (শুধু ইংরেজি ছোট হাতের অক্ষর, সংখ্যা এবং _)');
+    if (!/^[a-z0-9]{3,24}$/.test(clean) || !/[a-z]/.test(clean)) {
+      setErrorMsg(
+        isEn
+          ? 'Username must be 3–24 characters using English letters and numbers only (at least 1 letter)'
+          : 'ইউজারনেম ৩–২৪ অক্ষরের হতে হবে (শুধু ইংরেজি অক্ষর a-z এবং সংখ্যা 0-9)'
+      );
       return;
     }
 
@@ -90,7 +97,7 @@ export default function UsernameGate({ children }: { children: React.ReactNode }
       });
       const json = await res.json();
       if (!json.success) {
-        setErrorMsg(json.error || 'ইউজারনেমটি ব্যবহার করা যাচ্ছে না');
+        setErrorMsg(json.error || (isEn ? 'This username is not available' : 'ইউজারনেমটি ব্যবহার করা যাচ্ছে না'));
         return;
       }
 
@@ -101,9 +108,9 @@ export default function UsernameGate({ children }: { children: React.ReactNode }
       }
       setHasUsername(true);
       window.dispatchEvent(new Event('bt-xp-updated'));
-      toast.success(`স্বাগতম @${json.data.username}! এখন টাইপিং শুরু করুন।`);
+      toast.success(isEn ? `Welcome @${json.data.username}! Start typing now.` : `স্বাগতম @${json.data.username}! এখন টাইপিং শুরু করুন।`);
     } catch {
-      setErrorMsg('সার্ভারে সংযোগ করতে সমস্যা হয়েছে');
+      setErrorMsg(isEn ? 'Failed to connect to server' : 'সার্ভারে সংযোগ করতে সমস্যা হয়েছে');
     } finally {
       setSubmitting(false);
     }
@@ -112,7 +119,7 @@ export default function UsernameGate({ children }: { children: React.ReactNode }
   if (checking) {
     return (
       <div className="p-12 text-center text-gray-500 font-bangla">
-        অ্যাকাউন্ট তথ্য যাচাই হচ্ছে...
+        {isEn ? 'Verifying account info...' : 'অ্যাকাউন্ট তথ্য যাচাই হচ্ছে...'}
       </div>
     );
   }
@@ -126,25 +133,27 @@ export default function UsernameGate({ children }: { children: React.ReactNode }
               <UserCheck size={28} />
             </div>
             <h2 className="text-xl font-bold text-gray-900 dark:text-white font-bangla">
-              টাইপিং শুরু করতে ইউনিক ইউজারনেম দিন
+              {isEn ? 'Enter a Unique Username to Start Typing' : 'টাইপিং শুরু করতে ইউনিক ইউজারনেম দিন'}
             </h2>
             <p className="text-sm text-gray-500 dark:text-gray-400 font-bangla">
-              ইউজারনেম না দিলে টাইপিং করা যাবে না। আপনার সকল XP, স্ট্রিক ও প্রোগ্রেস এই ইউজারনেমে সংরক্ষিত থাকবে।
+              {isEn
+                ? 'A username is required before typing. All your XP, streaks, and progress will be saved under this username.'
+                : 'ইউজারনেম না দিলে টাইপিং করা যাবে না। আপনার সকল XP, স্ট্রিক ও প্রোগ্রেস এই ইউজারনেমে সংরক্ষিত থাকবে।'}
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5 font-bangla">
-                ইউনিক ইউজারনেম (অবশ্যই দিতে হবে) *
+                {isEn ? 'Unique Username (Required) *' : 'ইউনিক ইউজারনেম (অবশ্যই দিতে হবে) *'}
               </label>
               <div className="relative">
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 font-mono text-sm">@</span>
                 <input
                   type="text"
                   value={usernameInput}
-                  onChange={e => setUsernameInput(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
-                  placeholder="example: rahim_bd"
+                  onChange={e => setUsernameInput(e.target.value.toLowerCase().replace(/[^a-z0-9]/g, ''))}
+                  placeholder="example: rahim2026"
                   className="input-field pl-8 font-mono"
                   minLength={3}
                   maxLength={24}
@@ -153,19 +162,21 @@ export default function UsernameGate({ children }: { children: React.ReactNode }
                 />
               </div>
               <p className="text-[11px] text-gray-400 mt-1 font-bangla">
-                শুধু ইংরেজি ছোট হাতের অক্ষর (a-z), সংখ্যা (0-9) এবং আন্ডারস্কোর (_)
+                {isEn
+                  ? 'Only lowercase English letters (a-z) and numbers (0-9)'
+                  : 'শুধু ইংরেজি অক্ষর (a-z) এবং সংখ্যা (0-9)'}
               </p>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5 font-bangla">
-                আপনার নাম (ঐচ্ছিক)
+                {isEn ? 'Your Full Name (Optional, for Certificates)' : 'আপনার নাম (ঐচ্ছিক)'}
               </label>
               <input
                 type="text"
                 value={nameInput}
                 onChange={e => setNameInput(e.target.value)}
-                placeholder="যেমন: রহিম উদ্দিন"
+                placeholder={isEn ? 'e.g. Rahim Uddin' : 'যেমন: রহিম উদ্দিন'}
                 className="input-field font-bangla"
               />
             </div>
@@ -182,7 +193,9 @@ export default function UsernameGate({ children }: { children: React.ReactNode }
               className="btn-primary w-full py-3 text-base font-bangla flex items-center justify-center gap-2"
             >
               <Sparkles size={18} />
-              {submitting ? 'যাচাই হচ্ছে...' : 'ইউজারনেম সেভ করে টাইপিং শুরু করুন'}
+              {submitting
+                ? (isEn ? 'Verifying...' : 'যাচাই হচ্ছে...')
+                : (isEn ? 'Save Username & Start Typing' : 'ইউজারনেম সেভ করে টাইপিং শুরু করুন')}
             </button>
           </form>
         </div>

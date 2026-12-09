@@ -27,6 +27,8 @@ model User {
   avatar            String?
   bio               String?
   phone             String?
+  country           String?
+  countryCode       String?
   isActive          Boolean   @default(true)
   /// AVRO | BIJOY
   preferredMode     String    @default("AVRO")
@@ -54,6 +56,7 @@ model User {
   sessions          Session[]
   dailyActivities   DailyActivity[]
   auditLogs         AuditLog[]
+  supportMessages   SupportMessage[]
 
   @@index([email])
   @@index([username])
@@ -186,6 +189,8 @@ model Course {
   titleBn     String?
   slug        String   @unique
   description String?
+  /// bn | en
+  language    String   @default("bn")
   /// BEGINNER | INTERMEDIATE | ADVANCED
   difficulty  String
   coverImage  String?
@@ -208,6 +213,7 @@ model Lesson {
   slug           String   @unique
   instructions   String?
   content        String
+  screensJson    String?  // Optional JSON array of custom sub-modules [{ label, text }]
   contentType    String   @default("paragraph")
   /// AVRO | BIJOY
   typingMode     String   @default("AVRO")
@@ -467,5 +473,28 @@ model AuditLog {
 
   @@index([userId])
   @@index([action])
+  @@index([createdAt])
+}
+
+// ─── SUPPORT MESSAGES ─────────────────────────────────────────────────────────
+
+model SupportMessage {
+  id          String    @id @default(cuid())
+  userId      String?
+  senderName  String
+  senderEmail String?
+  subject     String
+  message     String
+  /// OPEN | REPLIED | CLOSED
+  status      String    @default("OPEN")
+  adminReply  String?
+  repliedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([status])
   @@index([createdAt])
 }

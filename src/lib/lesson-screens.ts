@@ -139,7 +139,27 @@ const CUSTOM_LESSON_SCREENS: Record<string, Array<{ label: string; text: string 
   ],
 };
 
-export function generateLessonScreens(content: string, slug?: string): LessonScreen[] {
+export function generateLessonScreens(
+  content: string,
+  slug?: string,
+  isEn = false,
+  screensJson?: string | null
+): LessonScreen[] {
+  if (screensJson) {
+    try {
+      const parsed = JSON.parse(screensJson);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed.map((item, index) => ({
+          index,
+          label: String(item.label || (isEn ? `Step ${index + 1}` : `ধাপ ${index + 1}`)),
+          text: String(item.text || ''),
+        }));
+      }
+    } catch {
+      // fall through to default
+    }
+  }
+
   if (slug && CUSTOM_LESSON_SCREENS[slug]) {
     return CUSTOM_LESSON_SCREENS[slug].map((item, index) => ({
       index,
@@ -154,9 +174,9 @@ export function generateLessonScreens(content: string, slug?: string): LessonScr
   if (unique.length <= 1) {
     const t = unique[0] ?? content.trim();
     return [
-      { index: 0, label: `ধাপ ১: ${t} পরিচিতি`, text: `${t} ${t} ${t} ${t}` },
-      { index: 1, label: `ধাপ ২: ${t} গতি অনুশীলন`, text: `${t} ${t} ${t} ${t} ${t} ${t}` },
-      { index: 2, label: `ধাপ ৩: পূর্ণ অনুশীলন`, text: content.trim() },
+      { index: 0, label: isEn ? `Step 1: Intro to ${t}` : `ধাপ ১: ${t} পরিচিতি`, text: `${t} ${t} ${t} ${t}` },
+      { index: 1, label: isEn ? `Step 2: ${t} Speed Drill` : `ধাপ ২: ${t} গতি অনুশীলন`, text: `${t} ${t} ${t} ${t} ${t} ${t}` },
+      { index: 2, label: isEn ? 'Step 3: Full Practice' : 'ধাপ ৩: পূর্ণ অনুশীলন', text: content.trim() },
     ];
   }
 
@@ -168,7 +188,7 @@ export function generateLessonScreens(content: string, slug?: string): LessonScr
     const count = idx === 0 ? 5 : 6;
     screens.push({
       index: idx,
-      label: `ধাপ ${idx + 1}: "${tok}" অনুশীলন`,
+      label: isEn ? `Step ${idx + 1}: Practice "${tok}"` : `ধাপ ${idx + 1}: "${tok}" অনুশীলন`,
       text: Array(count).fill(tok).join(' '),
     });
   });
@@ -177,7 +197,7 @@ export function generateLessonScreens(content: string, slug?: string): LessonScr
   const [a, b, c] = unique;
   screens.push({
     index: screens.length,
-    label: `ধাপ ${screens.length + 1}: ${a} ও ${b} পালাক্রমে`,
+    label: isEn ? `Step ${screens.length + 1}: ${a} & ${b} Alternating` : `ধাপ ${screens.length + 1}: ${a} ও ${b} পালাক্রমে`,
     text: `${a} ${b} ${a} ${b} ${a} ${b} ${a} ${b}`,
   });
 
@@ -185,13 +205,13 @@ export function generateLessonScreens(content: string, slug?: string): LessonScr
   if (c) {
     screens.push({
       index: screens.length,
-      label: `ধাপ ${screens.length + 1}: ${a}, ${b}, ${c} মিক্স`,
+      label: isEn ? `Step ${screens.length + 1}: ${a}, ${b}, ${c} Mix` : `ধাপ ${screens.length + 1}: ${a}, ${b}, ${c} মিক্স`,
       text: `${c} ${b} ${a} ${a} ${c} ${b} ${b} ${a} ${c} ${a}`,
     });
   } else {
     screens.push({
       index: screens.length,
-      label: `ধাপ ${screens.length + 1}: ${b} ও ${a} ছন্দ`,
+      label: isEn ? `Step ${screens.length + 1}: ${b} & ${a} Rhythm` : `ধাপ ${screens.length + 1}: ${b} ও ${a} ছন্দ`,
       text: `${b} ${b} ${a} ${a} ${b} ${a} ${b} ${a} ${b} ${b}`,
     });
   }
@@ -201,7 +221,7 @@ export function generateLessonScreens(content: string, slug?: string): LessonScr
     const rest = unique.slice(3, 8);
     screens.push({
       index: screens.length,
-      label: `ধাপ ${screens.length + 1}: বাকি অংশ অনুশীলন`,
+      label: isEn ? `Step ${screens.length + 1}: Remaining Practice` : `ধাপ ${screens.length + 1}: বাকি অংশ অনুশীলন`,
       text: rest.map(t => `${t} ${t}`).join(' '),
     });
   }
@@ -209,7 +229,7 @@ export function generateLessonScreens(content: string, slug?: string): LessonScr
   // 5. Final full lesson review (longer)
   screens.push({
     index: screens.length,
-    label: `ধাপ ${screens.length + 1}: চূড়ান্ত পরীক্ষা`,
+    label: isEn ? `Step ${screens.length + 1}: Final Test` : `ধাপ ${screens.length + 1}: চূড়ান্ত পরীক্ষা`,
     text: content.trim(),
   });
 

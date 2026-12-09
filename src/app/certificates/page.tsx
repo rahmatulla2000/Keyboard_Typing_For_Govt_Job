@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { useAuthStore } from '@/store/auth-store';
+import { useTrackStore } from '@/store/track-store';
 import { generateCertificatePdf } from '@/lib/certificate-pdf';
 import { Award, Download, Search, CheckCircle, XCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -22,27 +23,39 @@ interface Cert {
 
 export default function CertificatesPage() {
   const { user, token } = useAuthStore();
+  const { track } = useTrackStore();
+  const isEn = track === 'EN';
   const [certs, setCerts] = useState<Cert[]>([]);
   const [verifyCode, setVerifyCode] = useState('');
   const [verifiedCert, setVerifiedCert] = useState<Cert | null>(null);
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
-    if (!token) return;
+    let deviceId = '';
+    try {
+      deviceId = localStorage.getItem('bt_device_id') ?? '';
+    } catch {
+      deviceId = '';
+    }
+    if (!token && !deviceId) return;
     fetch('/api/certificates', {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(deviceId ? { 'x-device-id': deviceId } : {}),
+      },
     })
       .then(r => r.json())
       .then(json => {
         if (json.success) setCerts(json.data);
-      });
+      })
+      .catch(() => {});
   }, [token]);
 
   const downloadPdf = (cert: Cert) => {
     generateCertificatePdf({
-      recipientName: cert.recipientName || cert.user?.name || user?.name || 'Bangla Typing Candidate',
+      recipientName: cert.recipientName || cert.user?.name || user?.name || 'Typing Candidate',
       testTitle: cert.title,
-      mode: (cert.mode === 'AVRO' ? 'AVRO' : 'BIJOY'),
+      mode: cert.mode === 'ENGLISH' ? 'ENGLISH' : cert.mode === 'AVRO' ? 'AVRO' : 'BIJOY',
       wpm: Math.round(cert.wpm ?? 0),
       accuracy: cert.accuracy ?? 0,
       durationMinutes: cert.durationMinutes ?? 1,
@@ -60,11 +73,11 @@ export default function CertificatesPage() {
     if (json.success) {
       setVerifiedCert(json.data);
       setNotFound(false);
-      toast.success('সার্টিফিকেট যাচাই সফল!');
+      toast.success(isEn ? 'Certificate verified!' : 'সার্টিফিকেট যাচাই সফল!');
     } else {
       setVerifiedCert(null);
       setNotFound(true);
-      toast.error('সার্টিফিকেট পাওয়া যায়নি');
+      toast.error(isEn ? 'Certificate not found' : 'সার্টিফিকেট পাওয়া যায়নি');
     }
   };
 
@@ -72,8 +85,14 @@ export default function CertificatesPage() {
     <DashboardLayout>
       <div className="p-6 max-w-5xl mx-auto space-y-8">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-bangla">সার্টিফিকেট ও যাচাইকরণ</h1>
-          <p className="text-gray-500 text-sm font-bangla mt-1">ডাটাবেস থেকে আপনার সার্টিফিকেট কোড যাচাই বা PDF ডাউনলোড করুন</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-bangla">
+            {isEn ? 'Certificates & Verification' : 'সার্টিফিকেট ও যাচাইকরণ'}
+          </h1>
+          <p className="text-gray-500 text-sm font-bangla mt-1">
+            {isEn
+              ? 'Verify any certificate code from the database or download your PDF certificates'
+              : 'ডাটাবেস থেকে আপনার সার্টিফিকেট কোড যাচাই বা PDF ডাউনলোড করুন'}
+          </p>
         </div>
 
         {/* Verification Box */}
@@ -83,11 +102,11 @@ export default function CertificatesPage() {
             <input
               value={verifyCode}
               onChange={e => setVerifyCode(e.target.value)}
-              placeholder="সার্টিফিকেট কোড লিখুন (যেমন: BT-...)"
+              placeholder={isEn ? 'Enter certificate code (e.g. BT-...)' : 'সার্টিফিকেট কোড লিখুন (যেমন: BT-...)'}
               className="input-field pl-10 font-mono"
             />
           </div>
-          <button type="submit" className="btn-primary font-bangla">যাচাই করুন</button>
+          <button type="submit" className="btn-primary font-bangla">{isEn ? 'Verify' : 'যাচাই করুন'}</button>
         </form>
 
         {verifiedCert && (
@@ -96,7 +115,7 @@ export default function CertificatesPage() {
               <CheckCircle size={28} className="text-green-600 flex-shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <div className="font-bold text-green-800 dark:text-green-300 font-bangla">
-                  ✓ বৈধ সার্টিফিকেট (Verified in Database)
+                  {isEn ? '✓ Valid Certificate (Verified in Database)' : '✓ বৈধ সার্টিফিকেট (Verified in Database)'}
                 </div>
                 <div className="text-sm font-semibold text-gray-900 dark:text-white">
                   {verifiedCert.recipientName || verifiedCert.user?.name} — {verifiedCert.title}
@@ -119,7 +138,7 @@ export default function CertificatesPage() {
 
         {notFound && (
           <div className="p-4 rounded-2xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 flex items-center gap-3 text-red-700 dark:text-red-300 font-bangla text-sm">
-            <XCircle size={20} /> এই কোডের কোনো সার্টিফিকেট ডাটাবেসে পাওয়া যায়নি।
+            <XCircle size={20} /> {isEn ? 'No certificate found in the database for this code.' : 'এই কোডের কোনো সার্টিফিকেট ডাটাবেসে পাওয়া যায়নি।'}
           </div>
         )}
 
@@ -127,9 +146,9 @@ export default function CertificatesPage() {
         <div className="grid md:grid-cols-2 gap-4">
           {certs.length === 0 ? (
             <div className="stat-card md:col-span-2 text-center py-12 text-gray-500 font-bangla">
-              {token
-                ? 'এখনো কোনো সার্টিফিকেট অর্জিত হয়নি। টাইপিং টেস্ট সম্পন্ন করুন!'
-                : 'আপনার সংরক্ষিত সার্টিফিকেট দেখতে লগইন করুন, অথবা উপরে যেকোনো সার্টিফিকেট কোড যাচাই করুন।'}
+              {isEn
+                ? 'No certificates earned yet. Complete a Typing Test with 20+ WPM!'
+                : 'এখনো কোনো সার্টিফিকেট অর্জিত হয়নি। টাইপিং টেস্টে ২০+ WPM অর্জন করে সার্টিফিকেট পান!'}
             </div>
           ) : certs.map(cert => (
             <div key={cert.id} className="stat-card flex items-start justify-between gap-4">
@@ -142,7 +161,7 @@ export default function CertificatesPage() {
                   <div className="text-xs text-gray-400 font-mono mt-1">{cert.uniqueCode}</div>
                   {cert.wpm != null && (
                     <div className="text-xs text-indigo-600 font-semibold mt-1">
-                      {cert.wpm} WPM · {cert.accuracy}% নির্ভুলতা
+                      {cert.wpm} WPM · {cert.accuracy}% {isEn ? 'Accuracy' : 'নির্ভুলতা'}
                     </div>
                   )}
                 </div>

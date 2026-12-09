@@ -15,12 +15,12 @@ import {
   type Finger,
 } from '@/lib/bijoy-engine';
 import { clsx } from 'clsx';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import BijoyGuide from './BijoyGuide';
 import { BookOpen } from 'lucide-react';
 
 interface VirtualKeyboardProps {
-  mode: 'AVRO' | 'BIJOY';
+  mode: 'AVRO' | 'BIJOY' | 'ENGLISH';
   pressedKey?: string;
   nextKey?: string;
   upcomingKeys?: string[];
@@ -94,8 +94,24 @@ export default function VirtualKeyboard({
   onKeyClick,
 }: VirtualKeyboardProps) {
   const [manualShift, setManualShift] = useState(showShift);
+  const [capsLock, setCapsLock] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   const shiftActive = manualShift || nextShift;
+
+  // Sync physical CapsLock state when user presses keys on their physical keyboard
+  useEffect(() => {
+    const onWinKey = (e: KeyboardEvent) => {
+      if (typeof e.getModifierState === 'function') {
+        setCapsLock(e.getModifierState('CapsLock'));
+      }
+    };
+    window.addEventListener('keydown', onWinKey);
+    window.addEventListener('keyup', onWinKey);
+    return () => {
+      window.removeEventListener('keydown', onWinKey);
+      window.removeEventListener('keyup', onWinKey);
+    };
+  }, []);
 
   const nextFinger = nextKey ? (KEY_FINGER_MAP[nextKey] as Finger | undefined) : undefined;
   const nextEngLabel = nextKey ? (nextKey === 'Space' ? 'Space' : getEnglishLabel(nextKey)) : '';
@@ -126,8 +142,14 @@ export default function VirtualKeyboard({
     let mainLabel = '';
     let subLabel = '';
 
+    const isLetter = code.startsWith('Key');
+    const engUpper = isLetter ? (capsLock !== shiftActive) : shiftActive;
+
     if (isSpecial) {
-      mainLabel = SPECIAL_KEYS[code].label;
+      mainLabel = code === 'CapsLock' ? (capsLock ? 'Caps ●' : 'Caps') : SPECIAL_KEYS[code].label;
+    } else if (mode === 'ENGLISH') {
+      mainLabel = engUpper ? engLabel.toUpperCase() : engLabel.toLowerCase();
+      subLabel = '';
     } else if (mode === 'BIJOY' && bijoyData) {
       mainLabel = shiftActive ? bijoyData.shifted : bijoyData.normal;
       subLabel = shiftActive ? bijoyData.normal : bijoyData.shifted;
@@ -150,12 +172,18 @@ export default function VirtualKeyboard({
         onClick={() => {
           if (code === 'ShiftLeft' || code === 'ShiftRight') {
             setManualShift(s => !s);
+          } else if (code === 'CapsLock') {
+            setCapsLock(c => !c);
           } else {
-            onKeyClick?.(code, shiftActive);
+            const effectiveShift = mode === 'ENGLISH' && isLetter ? engUpper : shiftActive;
+            onKeyClick?.(code, effectiveShift);
+            if (manualShift) setManualShift(false);
           }
         }}
         className={clsx(
           'h-12 m-0.5 rounded-lg border text-sm font-medium relative overflow-hidden flex items-center justify-center select-none transition-all duration-100 cursor-pointer',
+          code === 'CapsLock' && capsLock && !isPressed && '!bg-emerald-600 !text-white !border-emerald-700 ring-2 ring-emerald-300 z-10',
+          (code === 'ShiftLeft' || code === 'ShiftRight') && manualShift && !isPressed && '!bg-amber-500 !text-white !border-amber-600 z-10',
           isPressed && '!bg-emerald-500 !text-white !border-emerald-600 scale-95 shadow-inner z-20',
           isPrimaryNext && !isPressed && '!bg-blue-600 !text-white !border-blue-700 ring-4 ring-amber-400 animate-pulse scale-105 z-20 shadow-xl',
           isNextShiftKey && !isPressed && '!bg-amber-500 !text-white !border-amber-600 ring-4 ring-amber-300 animate-pulse z-20 shadow-lg',
@@ -171,7 +199,7 @@ export default function VirtualKeyboard({
         )}
 
         {/* Top-right English physical key hint */}
-        {!isSpecial && engLabel && (
+        {!isSpecial && engLabel && mode !== 'ENGLISH' && (
           <span className={clsx('absolute top-0.5 right-1.5 text-[10px] font-mono', isNext ? 'text-sky-100 font-bold' : 'text-gray-400')}>
             {engLabel}
           </span>
@@ -179,7 +207,7 @@ export default function VirtualKeyboard({
 
         {/* Prominent main character */}
         <span className={clsx(
-          isSpecial ? 'text-[11px] font-mono' : 'text-base font-bangla font-semibold mt-1'
+          isSpecial ? 'text-[11px] font-mono' : mode === 'ENGLISH' ? 'text-base font-mono font-bold' : 'text-base font-bangla font-semibold mt-1'
         )}>
           {mainLabel || <span className="opacity-30">·</span>}
         </span>
@@ -202,16 +230,18 @@ export default function VirtualKeyboard({
         <div className="flex items-center gap-2">
           <span className={clsx(
             'text-xs font-semibold px-3 py-1 rounded-full',
-            mode === 'AVRO'
-              ? 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-400'
-              : 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-400'
+            mode === 'ENGLISH'
+              ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300'
+              : mode === 'AVRO'
+                ? 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-400'
+                : 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-400'
           )}>
-            {mode === 'AVRO' ? 'Avro ফোনেটিক কীবোর্ড' : 'বিজয় কীবোর্ড লেআউট'}
+            {mode === 'ENGLISH' ? 'English QWERTY' : mode === 'AVRO' ? 'Avro ফোনেটিক কীবোর্ড' : 'বিজয় কীবোর্ড লেআউট'}
           </span>
 
           {nextKey && (
             <div className="flex items-center gap-2 bg-sky-50 dark:bg-sky-900/30 border border-sky-200 dark:border-sky-700 px-3 py-1 rounded-full text-xs">
-              <span className="text-gray-600 dark:text-gray-300 font-bangla">চাপুন:</span>
+              <span className="text-gray-600 dark:text-gray-300 font-bangla">{mode === 'ENGLISH' ? 'Press:' : 'চাপুন:'}</span>
               {nextShift && (
                 <span className="px-1.5 py-0.5 bg-amber-500 text-white rounded font-mono font-bold">Shift +</span>
               )}
@@ -220,13 +250,15 @@ export default function VirtualKeyboard({
               </span>
               {nextChar && (
                 <span className="font-bangla font-bold text-sky-700 dark:text-sky-300">
-                  (&ldquo;{nextChar === ' ' ? 'স্পেস' : nextChar}&rdquo;{hint && hint !== nextEngLabel.toLowerCase() ? ` · ${hint}` : ''})
+                  (&ldquo;{nextChar === ' ' ? (mode === 'ENGLISH' ? 'Space' : 'স্পেস') : nextChar}&rdquo;{hint && hint !== nextEngLabel.toLowerCase() ? ` · ${hint}` : ''})
                 </span>
               )}
               {nextFinger && (
                 <span className="hidden sm:inline-flex items-center gap-1 text-gray-500 dark:text-gray-400 font-bangla">
                   · <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: FINGER_COLORS[nextFinger] }} />
-                  {FINGER_LABELS_BN[nextFinger]}
+                  {mode === 'ENGLISH'
+                    ? (FINGER_LABELS_BN[nextFinger].match(/\(([^)]+)\)/)?.[1] ?? FINGER_LABELS_BN[nextFinger])
+                    : FINGER_LABELS_BN[nextFinger]}
                 </span>
               )}
             </div>
@@ -282,29 +314,33 @@ export default function VirtualKeyboard({
       {showFingers && (
         <div className="pt-1 space-y-1.5">
           <div className="flex flex-wrap gap-3 justify-center text-[11px] font-bangla text-gray-600 dark:text-gray-400">
-            <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded bg-blue-600 inline-block" /> এখন চাপুন (Next Key)</span>
-            <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded bg-amber-500 inline-block" /> Shift ধরে রাখুন</span>
-            <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded bg-amber-200 border border-amber-400 inline-block" /> পরবর্তী কী</span>
-            <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded bg-emerald-500 inline-block" /> চাপা হয়েছে</span>
+            <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded bg-blue-600 inline-block" /> {mode === 'ENGLISH' ? 'Next Key' : 'এখন চাপুন (Next Key)'}</span>
+            <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded bg-amber-500 inline-block" /> {mode === 'ENGLISH' ? 'Hold Shift' : 'Shift ধরে রাখুন'}</span>
+            <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded bg-amber-200 border border-amber-400 inline-block" /> {mode === 'ENGLISH' ? 'Upcoming Key' : 'পরবর্তী কী'}</span>
+            <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded bg-emerald-500 inline-block" /> {mode === 'ENGLISH' ? 'Pressed' : 'চাপা হয়েছে'}</span>
           </div>
           <div className="flex flex-wrap gap-3 justify-center">
-          {(['left-pinky', 'left-ring', 'left-middle', 'left-index', 'left-thumb', 'right-index', 'right-middle', 'right-ring', 'right-pinky'] as Finger[]).map(finger => {
-            const active = nextFinger === finger;
-            return (
-              <div
-                key={finger}
-                className={clsx(
-                  'flex items-center gap-1.5 text-xs px-2 py-0.5 rounded-full transition-all font-bangla',
-                  active
-                    ? 'bg-sky-100 dark:bg-sky-900/40 text-sky-800 dark:text-sky-200 font-bold ring-1 ring-sky-400'
-                    : 'text-gray-500'
-                )}
-              >
-                <div className="w-2.5 h-2.5 rounded-full" style={{ background: FINGER_COLORS[finger] }} />
-                <span>{FINGER_LABELS_BN[finger].split(' (')[0]}</span>
-              </div>
-            );
-          })}
+            {(['left-pinky', 'left-ring', 'left-middle', 'left-index', 'left-thumb', 'right-index', 'right-middle', 'right-ring', 'right-pinky'] as Finger[]).map(finger => {
+              const active = nextFinger === finger;
+              return (
+                <div
+                  key={finger}
+                  className={clsx(
+                    'flex items-center gap-1.5 text-xs px-2 py-0.5 rounded-full transition-all font-bangla',
+                    active
+                      ? 'bg-sky-100 dark:bg-sky-900/40 text-sky-800 dark:text-sky-200 font-bold ring-1 ring-sky-400'
+                      : 'text-gray-500'
+                  )}
+                >
+                  <div className="w-2.5 h-2.5 rounded-full" style={{ background: FINGER_COLORS[finger] }} />
+                  <span>
+                    {mode === 'ENGLISH'
+                      ? (FINGER_LABELS_BN[finger].match(/\(([^)]+)\)/)?.[1] ?? FINGER_LABELS_BN[finger])
+                      : FINGER_LABELS_BN[finger].split(' (')[0]}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

@@ -4,6 +4,7 @@ import DashboardLayout from '@/components/layout/DashboardLayout';
 import TypingEngine, { type KeyGuidanceState, type VirtualKeyInput } from '@/components/typing/TypingEngine';
 import VirtualKeyboard from '@/components/typing/VirtualKeyboard';
 import { useAuthStore } from '@/store/auth-store';
+import { useTrackStore } from '@/store/track-store';
 import { formatTime, type TypingStats } from '@/lib/typing-utils';
 import { generateLessonScreens } from '@/lib/lesson-screens';
 import StreakCalendar from '@/components/dashboard/StreakCalendar';
@@ -20,7 +21,8 @@ interface Lesson {
   slug: string;
   instructions: string | null;
   content: string;
-  typingMode: 'AVRO' | 'BIJOY';
+  screensJson?: string | null;
+  typingMode: 'AVRO' | 'BIJOY' | 'ENGLISH';
   difficulty: string;
   xpReward: number;
   avgWpm?: number;
@@ -73,10 +75,13 @@ function getOrCreateDeviceId(): string {
 
 export default function CoursesPage() {
   const { token } = useAuthStore();
+  const { track } = useTrackStore();
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedUnitIdx, setSelectedUnitIdx] = useState(0);
   const [selectedMode, setSelectedMode] = useState<'BIJOY' | 'AVRO'>('BIJOY');
+  const effectiveMode = track === 'EN' ? 'ENGLISH' : selectedMode;
+  const isEn = track === 'EN';
 
   // Active lesson & screen (capsule) state
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
@@ -138,9 +143,10 @@ export default function CoursesPage() {
   };
 
   const loadCourses = async () => {
+    setLoading(true);
     try {
       const deviceId = getOrCreateDeviceId();
-      const res = await fetch('/api/courses', {
+      const res = await fetch(`/api/courses?track=${track.toLowerCase()}`, {
         headers: {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
           ...(deviceId ? { 'x-device-id': deviceId } : {}),
@@ -148,7 +154,7 @@ export default function CoursesPage() {
       });
       const json = await res.json();
       if (!json.success) {
-        toast.error(json.error || 'লেসন লোড করতে সমস্যা হয়েছে');
+        toast.error(json.error || (isEn ? 'Failed to load lessons' : 'লেসন লোড করতে সমস্যা হয়েছে'));
       } else {
         setCourses(json.data);
         // Merge DB-saved completedScreens into local state
@@ -171,15 +177,41 @@ export default function CoursesPage() {
         }
       }
     } catch {
-      toast.error('লেসন লোড করতে সমস্যা হয়েছে');
+      toast.error(isEn ? 'Failed to load lessons' : 'লেসন লোড করতে সমস্যা হয়েছে');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
+    setSelectedUnitIdx(0);
+    setActiveLesson(null);
     loadCourses();
-  }, [token]);
+  }, [token, track]);
+
+  // Press Enter after finishing a sub-module to open the next sub-module automatically
+  useEffect(() => {
+    if (!activeLesson || !screenFinished) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const screens = generateLessonScreens(activeLesson.content, activeLesson.slug, isEn, activeLesson.screensJson);
+      if (activeScreenIdx < screens.length - 1) {
+        openLessonScreen(activeLesson, activeScreenIdx + 1);
+        return;
+      }
+      const activeCourse = courses[selectedUnitIdx];
+      const curIdx = activeCourse?.lessons.findIndex(l => l.id === activeLesson.id) ?? -1;
+      const nextL =
+        curIdx >= 0 && activeCourse && curIdx < activeCourse.lessons.length - 1
+          ? activeCourse.lessons[curIdx + 1]
+          : null;
+      if (nextL) openLessonScreen(nextL, 0);
+      else setActiveLesson(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeLesson, screenFinished, activeScreenIdx, courses, selectedUnitIdx, isEn]);
 
   const openLessonScreen = (lesson: Lesson, screenIdx = 0) => {
     setActiveLesson(lesson);
@@ -194,7 +226,7 @@ export default function CoursesPage() {
     markScreenDone(activeLesson.id, activeScreenIdx);
     recordLocalStat(activeLesson.id, stats.wpm, stats.accuracy, stats.timeSpent);
 
-    const screens = generateLessonScreens(activeLesson.content, activeLesson.slug);
+    const screens = generateLessonScreens(activeLesson.content, activeLesson.slug, isEn, activeLesson.screensJson);
     const deviceId = getOrCreateDeviceId();
 
     try {
@@ -209,7 +241,7 @@ export default function CoursesPage() {
           lessonId: activeLesson.id,
           screenIndex: activeScreenIdx,
           totalScreens: screens.length,
-          mode: selectedMode,
+          mode: effectiveMode,
           duration: 0,
           timeSpent: stats.timeSpent,
           wpm: stats.wpm,
@@ -223,21 +255,29 @@ export default function CoursesPage() {
       });
       const json = await res.json();
       if (json.success) {
-        toast.success(`ধাপ সম্পন্ন! +${json.data.xpEarned} XP অর্জিত (মোট: ${json.data.totalXp ?? ''} XP)`);
+        toast.success(
+          isEn
+            ? `Step completed! +${json.data.xpEarned} XP earned (Total: ${json.data.totalXp ?? ''} XP)`
+            : `ধাপ সম্পন্ন! +${json.data.xpEarned} XP অর্জিত (মোট: ${json.data.totalXp ?? ''} XP)`
+        );
         setStreakRefresh(r => r + 1);
         window.dispatchEvent(new Event('bt-xp-updated'));
         loadCourses();
       } else {
-        toast.error(json.error || 'অগ্রগতি সেভ করতে সমস্যা হয়েছে');
+        toast.error(json.error || (isEn ? 'Failed to save progress' : 'অগ্রগতি সেভ করতে সমস্যা হয়েছে'));
       }
     } catch {
-      toast.success(`ধাপ সম্পন্ন! ${stats.wpm} WPM, ${stats.accuracy}% নির্ভুলতা`);
+      toast.success(
+        isEn
+          ? `Step completed! ${stats.wpm} WPM, ${stats.accuracy}% accuracy`
+          : `ধাপ সম্পন্ন! ${stats.wpm} WPM, ${stats.accuracy}% নির্ভুলতা`
+      );
     }
   };
 
   // ─── ACTIVE LESSON / SCREEN VIEW ────────────────────────────────────────────
   if (activeLesson) {
-    const screens = generateLessonScreens(activeLesson.content, activeLesson.slug);
+    const screens = generateLessonScreens(activeLesson.content, activeLesson.slug, isEn, activeLesson.screensJson);
     const currentScreen = screens[activeScreenIdx] ?? screens[0];
     const hasNextScreen = activeScreenIdx < screens.length - 1;
     const doneForLesson = completedScreensMap[activeLesson.id] ?? [];
@@ -274,32 +314,38 @@ export default function CoursesPage() {
               onClick={() => setActiveLesson(null)}
               className="btn-secondary flex items-center gap-2 text-sm py-2 px-4 font-bangla"
             >
-              <ArrowLeft size={16} /> লেসনে ফিরে যান
+              <ArrowLeft size={16} /> {isEn ? 'Back to Lessons' : 'লেসনে ফিরে যান'}
             </button>
 
             <div className="text-sm font-bold text-gray-700 dark:text-gray-200 font-bangla">
-              {activeLesson.titleBn ?? activeLesson.title} — ধাপ {activeScreenIdx + 1} / {screens.length}
+              {isEn ? activeLesson.title : (activeLesson.titleBn ?? activeLesson.title)} — {isEn ? 'Step' : 'ধাপ'} {activeScreenIdx + 1} / {screens.length}
             </div>
 
             <div className="flex items-center gap-2">
-              {(['BIJOY', 'AVRO'] as const).map(m => (
-                <button
-                  key={m}
-                  onClick={() => { setSelectedMode(m); setScreenFinished(false); setLessonKey(k => k + 1); }}
-                  className={clsx(
-                    'px-3 py-1.5 rounded-xl text-xs font-semibold font-bangla',
-                    selectedMode === m ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600'
-                  )}
-                >
-                  {m === 'BIJOY' ? 'বিজয় (Bijoy)' : 'Avro'}
-                </button>
-              ))}
+              {isEn ? (
+                <span className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700">
+                  🇬🇧 English QWERTY
+                </span>
+              ) : (
+                (['BIJOY', 'AVRO'] as const).map(m => (
+                  <button
+                    key={m}
+                    onClick={() => { setSelectedMode(m); setScreenFinished(false); setLessonKey(k => k + 1); }}
+                    className={clsx(
+                      'px-3 py-1.5 rounded-xl text-xs font-semibold font-bangla',
+                      selectedMode === m ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600'
+                    )}
+                  >
+                    {m === 'BIJOY' ? 'বিজয় (Bijoy)' : 'Avro'}
+                  </button>
+                ))
+              )}
               <button
                 onClick={() => setShowKeyboard(s => !s)}
                 className={clsx('btn-secondary flex items-center gap-2 text-sm py-1.5 px-3', showKeyboard && 'bg-indigo-50 border-indigo-200 text-indigo-700')}
               >
                 <Keyboard size={16} />
-                <span className="font-bangla">কীবোর্ড</span>
+                <span className="font-bangla">{isEn ? 'Keyboard' : 'কীবোর্ড'}</span>
               </button>
             </div>
           </div>
@@ -308,7 +354,7 @@ export default function CoursesPage() {
           <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 border border-gray-100 dark:border-gray-700 space-y-2">
             <div className="flex items-center justify-between text-xs text-gray-500 font-bangla">
               <span>{currentScreen.label}</span>
-              <span>{doneForLesson.length}/{screens.length} ধাপ সম্পন্ন</span>
+              <span>{doneForLesson.length}/{screens.length} {isEn ? 'steps completed' : 'ধাপ সম্পন্ন'}</span>
             </div>
             <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${screens.length}, minmax(0, 1fr))` }}>
               {screens.map((scr, idx) => {
@@ -339,7 +385,7 @@ export default function CoursesPage() {
             <TypingEngine
               key={`${lessonKey}-${activeScreenIdx}`}
               targetText={currentScreen.text}
-              mode={selectedMode}
+              mode={effectiveMode}
               duration={0}
               onComplete={handleLessonComplete}
               onKeyStateChange={setKeyGuidance}
@@ -355,7 +401,7 @@ export default function CoursesPage() {
                 onClick={handleRetry}
                 className="btn-secondary flex items-center gap-2 text-sm py-2.5 px-5 font-bangla"
               >
-                <RotateCcw size={15} /> পুনরায় করুন (Retry)
+                <RotateCcw size={15} /> {isEn ? 'Retry' : 'পুনরায় করুন (Retry)'}
               </button>
 
               {screenFinished ? (
@@ -366,10 +412,10 @@ export default function CoursesPage() {
                 >
                   <CheckCircle size={16} />
                   {hasNextScreen
-                    ? `পরবর্তী ধাপ (${activeScreenIdx + 2}/${screens.length})`
+                    ? (isEn ? `Next Step (${activeScreenIdx + 2}/${screens.length}) · Enter ↵` : `পরবর্তী ধাপ (${activeScreenIdx + 2}/${screens.length}) · Enter ↵`)
                     : nextLesson
-                      ? 'পরবর্তী লেসন'
-                      : 'সম্পন্ন! লেসন তালিকায় ফিরুন'}
+                      ? (isEn ? 'Next Lesson · Enter ↵' : 'পরবর্তী লেসন · Enter ↵')
+                      : (isEn ? 'Completed! Back to Lessons · Enter ↵' : 'সম্পন্ন! লেসন তালিকায় ফিরুন · Enter ↵')}
                   <ArrowRight size={16} />
                 </button>
               ) : (
@@ -378,7 +424,7 @@ export default function CoursesPage() {
                   onClick={handleNext}
                   className="btn-secondary flex items-center gap-2 text-sm py-2.5 px-4 font-bangla"
                 >
-                  পরবর্তী ধাপ <ArrowRight size={15} />
+                  {isEn ? 'Next Step' : 'পরবর্তী ধাপ'} <ArrowRight size={15} />
                 </button>
               )}
             </div>
@@ -386,7 +432,7 @@ export default function CoursesPage() {
 
           {showKeyboard && (
             <VirtualKeyboard
-              mode={selectedMode}
+              mode={effectiveMode}
               pressedKey={keyGuidance.pressedKey}
               nextKey={keyGuidance.nextKey}
               upcomingKeys={keyGuidance.upcomingKeys}
@@ -415,44 +461,56 @@ export default function CoursesPage() {
         {/* Top bar */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-bangla">বাংলা টাইপিং লেসনসমূহ</h1>
-            <p className="text-gray-500 text-sm font-bangla mt-0.5">প্রতিটি লেসনের নিচের ক্যাপসুলে ক্লিক করে আলাদা ধাপ অনুশীলন করুন</p>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-bangla">
+              {track === 'EN' ? 'English Typing Lessons' : 'বাংলা টাইপিং লেসনসমূহ'}
+            </h1>
+            <p className="text-gray-500 text-sm font-bangla mt-0.5">
+              {track === 'EN'
+                ? 'Select any capsule below a lesson to practice step by step'
+                : 'প্রতিটি লেসনের নিচের ক্যাপসুলে ক্লিক করে আলাদা ধাপ অনুশীলন করুন'}
+            </p>
           </div>
 
           {/* Mode selector */}
-          <div className="flex items-center gap-2 bg-white dark:bg-gray-800 p-1 rounded-xl border border-gray-200 dark:border-gray-700">
-            {([
-              { value: 'BIJOY', label: 'বিজয় (Bijoy)' },
-              { value: 'AVRO', label: 'Avro ফোনেটিক' },
-            ] as const).map(m => (
-              <button
-                key={m.value}
-                onClick={() => setSelectedMode(m.value)}
-                className={clsx(
-                  'px-4 py-2 rounded-lg text-sm font-semibold font-bangla transition-colors',
-                  selectedMode === m.value
-                    ? 'bg-sky-500 text-white shadow-sm'
-                    : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
-                )}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
+          {track === 'EN' ? (
+            <div className="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 text-sm font-semibold">
+              🇬🇧 English QWERTY
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 bg-white dark:bg-gray-800 p-1 rounded-xl border border-gray-200 dark:border-gray-700">
+              {([
+                { value: 'BIJOY', label: 'বিজয় (Bijoy)' },
+                { value: 'AVRO', label: 'Avro ফোনেটিক' },
+              ] as const).map(m => (
+                <button
+                  key={m.value}
+                  onClick={() => setSelectedMode(m.value)}
+                  className={clsx(
+                    'px-4 py-2 rounded-lg text-sm font-semibold font-bangla transition-colors',
+                    selectedMode === m.value
+                      ? 'bg-sky-500 text-white shadow-sm'
+                      : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                  )}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <StreakCalendar refreshTrigger={streakRefresh} />
 
         {loading ? (
-          <div className="stat-card text-center py-12 text-gray-500 font-bangla">লেসন লোড হচ্ছে...</div>
+          <div className="stat-card text-center py-12 text-gray-500 font-bangla">{isEn ? 'Loading lessons...' : 'লেসন লোড হচ্ছে...'}</div>
         ) : courses.length === 0 ? (
-          <div className="stat-card text-center py-12 text-gray-500 font-bangla">কোনো লেসন পাওয়া যায়নি</div>
+          <div className="stat-card text-center py-12 text-gray-500 font-bangla">{isEn ? 'No lessons found' : 'কোনো লেসন পাওয়া যায়নি'}</div>
         ) : (
           <div className="flex flex-col lg:flex-row items-stretch">
             {/* Left Unit Sidebar */}
             <div className="lg:w-72 flex-shrink-0 space-y-2.5 lg:pr-0 pb-4 lg:pb-0">
               <div className="text-xs font-semibold uppercase tracking-wider text-gray-400 px-2 pb-1 font-bangla">
-                টাইপিং লেসন
+                {isEn ? 'Typing Units' : 'টাইপিং লেসন'}
               </div>
               {courses.map((course, idx) => {
                 const isSelected = idx === selectedUnitIdx;
@@ -474,12 +532,12 @@ export default function CoursesPage() {
                   >
                     <div className="min-w-0">
                       <div className="font-bold font-bangla text-base truncate">
-                        {course.titleBn ?? course.title}
+                        {isEn ? course.title : (course.titleBn ?? course.title)}
                       </div>
                       <div className={clsx('text-xs font-bangla mt-0.5', isSelected ? 'text-sky-100' : 'text-gray-400')}>
                         {isUnitComplete
-                          ? 'লেসন সম্পন্ন!'
-                          : `${doneCount}/${totalCount} লেসন সম্পন্ন`}
+                          ? (isEn ? 'Unit Complete!' : 'লেসন সম্পন্ন!')
+                          : (isEn ? `${doneCount}/${totalCount} lessons done` : `${doneCount}/${totalCount} লেসন সম্পন্ন`)}
                       </div>
                     </div>
 
@@ -501,22 +559,28 @@ export default function CoursesPage() {
 
               <div className="pt-4 space-y-2">
                 <div className="text-xs font-semibold uppercase tracking-wider text-gray-400 px-2 font-bangla">
-                  অতিরিক্ত অনুশীলন
+                  {isEn ? 'Extra Practice' : 'অতিরিক্ত অনুশীলন'}
                 </div>
                 <Link
-                  href={`/practice?mode=${selectedMode}`}
+                  href={`/practice?mode=${effectiveMode}`}
                   className="block bg-white dark:bg-gray-800 rounded-xl p-3.5 border border-gray-200 dark:border-gray-700 hover:border-sky-300 transition-colors"
                 >
-                  <div className="font-semibold text-sm text-gray-800 dark:text-gray-200 font-bangla">ফ্রি প্র্যাকটিস</div>
-                  <div className="text-xs text-gray-400 font-bangla">বর্ণ, শব্দ, বাক্য ও অনুচ্ছেদ</div>
+                  <div className="font-semibold text-sm text-gray-800 dark:text-gray-200 font-bangla">
+                    {isEn ? 'Free Practice & Notepad' : 'ফ্রি প্র্যাকটিস'}
+                  </div>
+                  <div className="text-xs text-gray-400 font-bangla">
+                    {isEn ? 'Letters, words, sentences & paragraphs' : 'বর্ণ, শব্দ, বাক্য ও অনুচ্ছেদ'}
+                  </div>
                 </Link>
-                <Link
-                  href="/guide"
-                  className="block bg-white dark:bg-gray-800 rounded-xl p-3.5 border border-gray-200 dark:border-gray-700 hover:border-sky-300 transition-colors"
-                >
-                  <div className="font-semibold text-sm text-gray-800 dark:text-gray-200 font-bangla">বিজয় কীবোর্ড নির্দেশিকা</div>
-                  <div className="text-xs text-gray-400 font-bangla">যুক্তাক্ষর ও সম্পূর্ণ কী তালিকা</div>
-                </Link>
+                {!isEn && (
+                  <Link
+                    href="/guide"
+                    className="block bg-white dark:bg-gray-800 rounded-xl p-3.5 border border-gray-200 dark:border-gray-700 hover:border-sky-300 transition-colors"
+                  >
+                    <div className="font-semibold text-sm text-gray-800 dark:text-gray-200 font-bangla">বিজয় কীবোর্ড নির্দেশিকা</div>
+                    <div className="text-xs text-gray-400 font-bangla">যুক্তাক্ষর ও সম্পূর্ণ কী তালিকা</div>
+                  </Link>
+                )}
               </div>
             </div>
 
@@ -531,7 +595,7 @@ export default function CoursesPage() {
                       style={{ width: `${unitPercent}%` }}
                     />
                     <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-sky-950 drop-shadow-sm font-bangla">
-                      {unitPercent}% সম্পন্ন ({completedInUnit}/{totalInUnit})
+                      {unitPercent}% {isEn ? 'Complete' : 'সম্পন্ন'} ({completedInUnit}/{totalInUnit})
                     </span>
                   </div>
 
@@ -539,13 +603,13 @@ export default function CoursesPage() {
                     href="/certificates"
                     className="inline-flex items-center gap-1.5 bg-sky-600/80 hover:bg-sky-700 border border-sky-300/40 px-3.5 py-1.5 rounded-lg text-xs font-semibold font-bangla transition-colors"
                   >
-                    <Award size={14} /> সার্টিফিকেট দেখুন
+                    <Award size={14} /> {isEn ? 'View Certificates' : 'সার্টিফিকেট দেখুন'}
                   </Link>
                 </div>
 
                 <div>
                   <h2 className="text-xl font-bold font-bangla">
-                    {activeCourse.titleBn ?? activeCourse.title}
+                    {isEn ? activeCourse.title : (activeCourse.titleBn ?? activeCourse.title)}
                   </h2>
                   {activeCourse.description && (
                     <p className="text-sky-100 text-xs font-bangla mt-0.5">{activeCourse.description}</p>
@@ -557,7 +621,7 @@ export default function CoursesPage() {
                   {activeCourse.lessons.map((lesson, idx) => {
                     const prog = lesson.progress?.[0];
                     const completed = prog?.completed ?? false;
-                    const screens = generateLessonScreens(lesson.content, lesson.slug);
+                    const screens = generateLessonScreens(lesson.content, lesson.slug, isEn, lesson.screensJson);
                     const doneScreens = completedScreensMap[lesson.id] ?? [];
                     const localStat = localStatsMap[lesson.id];
 
@@ -608,7 +672,7 @@ export default function CoursesPage() {
                                 'font-bold text-base sm:text-lg font-bangla truncate',
                                 completed ? 'text-white' : 'text-gray-800'
                               )}>
-                                {lesson.titleBn ?? lesson.title}
+                                {isEn ? lesson.title : (lesson.titleBn ?? lesson.title)}
                               </div>
                               <div className={clsx(
                                 'text-xs flex flex-wrap gap-3 mt-1 font-bangla',
@@ -616,12 +680,12 @@ export default function CoursesPage() {
                               )}>
                                 {hasCompletedAnySubmodule ? (
                                   <>
-                                    <span>গড় গতি: {avgWpm} WPM</span>
-                                    <span>গড় নির্ভুলতা: {avgAcc}%</span>
-                                    <span>মোট সময়: {timeStr}</span>
+                                    <span>{isEn ? 'Avg Speed:' : 'গড় গতি:'} {avgWpm} WPM</span>
+                                    <span>{isEn ? 'Avg Accuracy:' : 'গড় নির্ভুলতা:'} {avgAcc}%</span>
+                                    <span>{isEn ? 'Total Time:' : 'মোট সময়:'} {timeStr}</span>
                                   </>
                                 ) : (
-                                  <span>{screens.length}টি ধাপ · শুরু করতে ক্লিক করুন</span>
+                                  <span>{isEn ? `${screens.length} steps · Click to start` : `${screens.length}টি ধাপ · শুরু করতে ক্লিক করুন`}</span>
                                 )}
                               </div>
                             </div>
@@ -638,11 +702,11 @@ export default function CoursesPage() {
                             )}
                           >
                             {completed ? (
-                              <><RotateCcw size={14} /> পুনরায় করুন</>
+                              <><RotateCcw size={14} /> {isEn ? 'Restart' : 'পুনরায় করুন'}</>
                             ) : doneScreens.length > 0 ? (
-                              <><Play size={14} className="fill-current" /> চালিয়ে যান</>
+                              <><Play size={14} className="fill-current" /> {isEn ? 'Resume' : 'চালিয়ে যান'}</>
                             ) : (
-                              <><Play size={14} className="fill-current" /> শুরু করুন</>
+                              <><Play size={14} className="fill-current" /> {isEn ? 'Start' : 'শুরু করুন'}</>
                             )}
                           </button>
                         </div>
@@ -658,7 +722,7 @@ export default function CoursesPage() {
                               <button
                                 key={scr.index}
                                 type="button"
-                                title={`${scr.label} — ক্লিক করে শুরু করুন`}
+                                title={`${scr.label} — ${isEn ? 'Click to start' : 'ক্লিক করে শুরু করুন'}`}
                                 onClick={() => openLessonScreen(lesson, sIdx)}
                                 className={clsx(
                                   'h-2.5 rounded-full transition-all cursor-pointer hover:scale-y-150',

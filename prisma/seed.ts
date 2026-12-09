@@ -232,7 +232,78 @@ async function main() {
     { courseId: unit4.id, slug: 'u4-ssa-sa-ha', title: 'ষ, স ও হ-এর যুক্তবর্ণ', titleBn: '১৪. ষ, স ও হ-এর যুক্তবর্ণ (ষ্ট, ষ্ণ, স্ত, স্থ, হ্ন, হ্ম)', difficulty: 'ADVANCED', typingMode: 'BIJOY', order: 14, content: 'শুষ্ক নিষ্ক্রিয় কষ্ট বৈশিষ্ট্য রাষ্ট্র শ্রেষ্ঠ কৃষ্ণ নিষ্পাপ নিষ্ফল উষ্ম শিষ্য স্খলন স্টেশন স্ট্রাইক ব্যস্ত স্ত্রী স্বাস্থ্য স্নান স্প্রিং স্বর স্মরণ শস্য স্লোগান অপরাহ্ণ চিহ্ন আহ্বান ব্রাহ্মণ বাহ্য হ্রদ আহ্লাদ', xpReward: 35 },
   ];
 
-  for (const l of lessonDefs) {
+  // English Track Units (4 Structured Units)
+  const enUnit1 = await prisma.course.upsert({
+    where: { slug: 'en-unit-homerow' },
+    update: { language: 'en', order: 10 },
+    create: {
+      title: 'English Home Row (ASDF JKL;)',
+      titleBn: 'Home Row (A S D F J K L ;)',
+      slug: 'en-unit-homerow',
+      description: 'Master the English Home Row keys and finger placement',
+      language: 'en',
+      difficulty: 'BEGINNER', isPublished: true, order: 10,
+    },
+  });
+
+  const enUnit2 = await prisma.course.upsert({
+    where: { slug: 'en-unit-topbottom' },
+    update: { language: 'en', order: 11 },
+    create: {
+      title: 'Top & Bottom Rows (QWERTY / ZXCV)',
+      titleBn: 'Top & Bottom Rows',
+      slug: 'en-unit-topbottom',
+      description: 'Learn all remaining English alphabet keys',
+      language: 'en',
+      difficulty: 'BEGINNER', isPublished: true, order: 11,
+    },
+  });
+
+  const enUnit3 = await prisma.course.upsert({
+    where: { slug: 'en-unit-words' },
+    update: { language: 'en', order: 12 },
+    create: {
+      title: 'English Words & Capitalization',
+      titleBn: 'Words & Shift Capitals',
+      slug: 'en-unit-words',
+      description: 'Common English words, Shift capitals and punctuation',
+      language: 'en',
+      difficulty: 'INTERMEDIATE', isPublished: true, order: 12,
+    },
+  });
+
+  const enUnit4 = await prisma.course.upsert({
+    where: { slug: 'en-unit-govt' },
+    update: { language: 'en', order: 13 },
+    create: {
+      title: 'Govt Job & Office Paragraphs',
+      titleBn: 'Official & Govt Job Passages',
+      slug: 'en-unit-govt',
+      description: 'Full English paragraphs for official and BD Govt Job exams',
+      language: 'en',
+      difficulty: 'ADVANCED', isPublished: true, order: 13,
+    },
+  });
+
+  const enLessonDefs = [
+    { courseId: enUnit1.id, slug: 'en-u1-j-f-space', title: 'J, F, and Space', titleBn: 'J, F, and Space', difficulty: 'BEGINNER', typingMode: 'ENGLISH', order: 1, content: 'j j j f f f j f j f j f', xpReward: 10 },
+    { courseId: enUnit1.id, slug: 'en-u1-u-r-k', title: 'D, K, S, L Keys', titleBn: 'D, K, S, L & A, ; Keys', difficulty: 'BEGINNER', typingMode: 'ENGLISH', order: 2, content: 'a s d f j k l ; a s d f j k l ;', xpReward: 15 },
+    { courseId: enUnit1.id, slug: 'en-u1-g-h-words', title: 'G, H & Home Row Words', titleBn: 'G, H & Home Row Words', difficulty: 'BEGINNER', typingMode: 'ENGLISH', order: 3, content: 'sad lad dad fall hall glad ask flask glass', xpReward: 15 },
+
+    { courseId: enUnit2.id, slug: 'en-u2-top-row', title: 'Top Row (Q W E R T Y U I O P)', titleBn: 'Top Row (Q - P)', difficulty: 'BEGINNER', typingMode: 'ENGLISH', order: 1, content: 'q w e r t y u i o p quit type write power', xpReward: 15 },
+    { courseId: enUnit2.id, slug: 'en-u2-bottom-row', title: 'Bottom Row (Z X C V B N M)', titleBn: 'Bottom Row (Z - M)', difficulty: 'BEGINNER', typingMode: 'ENGLISH', order: 2, content: 'z x c v b n m zero exam cave bank move', xpReward: 15 },
+    { courseId: enUnit2.id, slug: 'en-u2-numbers', title: 'Numbers & Punctuation', titleBn: 'Numbers (0-9) & Symbols', difficulty: 'BEGINNER', typingMode: 'ENGLISH', order: 3, content: '1971 1952 2026 100% office, report. question?', xpReward: 20 },
+
+    { courseId: enUnit3.id, slug: 'en-u3-capitals', title: 'Shift & Capital Letters', titleBn: 'Shift & Capital Letters', difficulty: 'INTERMEDIATE', typingMode: 'ENGLISH', order: 1, content: 'Dhaka Bangladesh Ministry Office Computer Operator', xpReward: 20 },
+    { courseId: enUnit3.id, slug: 'en-u3-common-words', title: 'High-Frequency Words', titleBn: 'High-Frequency English Words', difficulty: 'INTERMEDIATE', typingMode: 'ENGLISH', order: 2, content: 'public service commission government digital record letter report', xpReward: 25 },
+
+    { courseId: enUnit4.id, slug: 'en-u4-office-para', title: 'Office Administration', titleBn: 'Office Administration Passage', difficulty: 'ADVANCED', typingMode: 'ENGLISH', order: 1, content: 'Accurate and fast English typing is essential for modern office administration and digital governance.', xpReward: 30 },
+    { courseId: enUnit4.id, slug: 'en-u4-bd-dev', title: 'Bangladesh Development', titleBn: 'Bangladesh Development Passage', difficulty: 'ADVANCED', typingMode: 'ENGLISH', order: 2, content: 'Bangladesh has achieved remarkable progress in education, technology, and infrastructure development.', xpReward: 30 },
+  ];
+
+  const allLessons = [...lessonDefs, ...enLessonDefs];
+
+  for (const l of allLessons) {
     await prisma.lesson.upsert({
       where: { slug: l.slug },
       update: { courseId: l.courseId, content: l.content, titleBn: l.titleBn, typingMode: l.typingMode, order: l.order, difficulty: l.difficulty },

@@ -3,12 +3,14 @@ import { useState, Suspense } from 'react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import TypingEngine, { type KeyGuidanceState, type VirtualKeyInput } from '@/components/typing/TypingEngine';
 import VirtualKeyboard from '@/components/typing/VirtualKeyboard';
+import BanglaNotepad from '@/components/typing/BanglaNotepad';
 import { useSearchParams } from 'next/navigation';
 import { type TypingStats } from '@/lib/typing-utils';
 import { Keyboard, RefreshCw } from 'lucide-react';
 import { clsx } from 'clsx';
 import UsernameGate from '@/components/auth/UsernameGate';
 import { useAuthStore } from '@/store/auth-store';
+import { useTrackStore } from '@/store/track-store';
 import toast from 'react-hot-toast';
 
 const LETTER_DRILLS_AVRO = [
@@ -43,26 +45,59 @@ const PRACTICE_TEXTS = {
   ],
 };
 
+const PRACTICE_TEXTS_EN = {
+  letter: [
+    'a s d f j k l ; a s d f j k l ;',
+    'q w e r t y u i o p q w e r t y u i o p',
+    'z x c v b n m , . / z x c v b n m , . /',
+    'the quick brown fox jumps over the lazy dog',
+  ],
+  word: [
+    'office', 'system', 'report', 'public', 'service', 'record', 'letter', 'budget',
+    'notice', 'school', 'college', 'national', 'bangladesh', 'dhaka', 'minister',
+  ],
+  sentence: [
+    'The quick brown fox jumps over the lazy dog.',
+    'All government offices must submit the monthly report on time.',
+    'Accurate typing and clear communication improve administrative efficiency.',
+    'Education is the backbone of a prosperous and digital nation.',
+  ],
+  paragraph: [
+    'Public administration relies on accurate documentation, timely correspondence, and disciplined record keeping. Developing fast and error-free English typing skills helps candidates excel in competitive government examinations.',
+    'Digital governance in Bangladesh connects citizens with essential services faster than ever before. Consistent daily practice builds both muscle memory and lasting confidence at the keyboard.',
+  ],
+};
+
 function PracticeContent() {
   const { token } = useAuthStore();
+  const { track } = useTrackStore();
   const params = useSearchParams();
   const urlMode = params.get('mode') as 'AVRO' | 'BIJOY' | null;
+  const customCharsParam = params.get('chars');
 
   const [mode, setMode] = useState<'AVRO' | 'BIJOY'>(urlMode ?? 'AVRO');
-  const [type, setType] = useState<'letter' | 'word' | 'sentence' | 'paragraph'>('letter');
+  const effectiveMode = track === 'EN' ? 'ENGLISH' : mode;
+  const [type, setType] = useState<'letter' | 'word' | 'sentence' | 'paragraph' | 'notepad'>('letter');
   const [textIdx, setTextIdx] = useState(0);
   const [practiceKey, setPracticeKey] = useState(0);
   const [showKeyboard, setShowKeyboard] = useState(true);
   const [keyGuidance, setKeyGuidance] = useState<KeyGuidanceState>({});
+  const [notepadPressedKey, setNotepadPressedKey] = useState<string | undefined>();
   const [virtualKeyInput, setVirtualKeyInput] = useState<VirtualKeyInput | null>(null);
   const [lastStats, setLastStats] = useState<TypingStats | null>(null);
 
-  const currentTexts = type === 'letter'
-    ? (mode === 'BIJOY' ? LETTER_DRILLS_BIJOY : LETTER_DRILLS_AVRO)
-    : PRACTICE_TEXTS[type];
-  const currentText = type === 'word'
-    ? currentTexts.slice(0, 10).join(' ')
-    : currentTexts[textIdx % currentTexts.length];
+  const currentTexts = type === 'notepad'
+    ? ['']
+    : track === 'EN'
+      ? PRACTICE_TEXTS_EN[type]
+      : type === 'letter'
+        ? (mode === 'BIJOY' ? LETTER_DRILLS_BIJOY : LETTER_DRILLS_AVRO)
+        : PRACTICE_TEXTS[type];
+  const currentText = customCharsParam && type === 'letter'
+    ? customCharsParam
+    : type === 'word'
+      ? currentTexts.slice(0, 10).join(' ')
+      : currentTexts[textIdx % currentTexts.length];
 
   const next = () => {
     setTextIdx(i => i + 1);
@@ -73,29 +108,40 @@ function PracticeContent() {
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-bangla">টাইপিং অনুশীলন</h1>
-        <p className="text-gray-500 text-sm font-bangla mt-1">নিজের গতিতে অনুশীলন করুন</p>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-bangla">
+          {track === 'EN' ? 'English Typing Practice' : 'টাইপিং অনুশীলন'}
+        </h1>
+        <p className="text-gray-500 text-sm font-bangla mt-1">
+          {track === 'EN' ? 'Practice letters, words, sentences, or free-type in Notepad' : 'নিজের গতিতে অনুশীলন করুন'}
+        </p>
       </div>
 
       <div className="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-gray-100 dark:border-gray-700">
         <div className="flex flex-wrap gap-4 items-center">
-          <div className="flex gap-2">
-            {(['AVRO', 'BIJOY'] as const).map(m => (
-              <button key={m} onClick={() => { setMode(m); setPracticeKey(k => k + 1); }}
-                className={clsx('px-4 py-2 rounded-xl text-sm font-medium', mode === m ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300')}>
-                {m === 'AVRO' ? 'Avro' : 'বিজয়'}
-              </button>
-            ))}
-          </div>
+          {track === 'EN' ? (
+            <div className="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 text-sm font-semibold">
+              🇬🇧 English QWERTY
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              {(['AVRO', 'BIJOY'] as const).map(m => (
+                <button key={m} onClick={() => { setMode(m); setPracticeKey(k => k + 1); }}
+                  className={clsx('px-4 py-2 rounded-xl text-sm font-medium', mode === m ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300')}>
+                  {m === 'AVRO' ? 'Avro' : 'বিজয়'}
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="h-5 w-px bg-gray-200 dark:bg-gray-600" />
 
           <div className="flex gap-2">
             {([
-              { value: 'letter', label: 'বর্ণমালা' },
-              { value: 'word', label: 'শব্দ' },
-              { value: 'sentence', label: 'বাক্য' },
-              { value: 'paragraph', label: 'অনুচ্ছেদ' },
+              { value: 'letter', label: track === 'EN' ? 'Letters' : 'বর্ণমালা' },
+              { value: 'word', label: track === 'EN' ? 'Words' : 'শব্দ' },
+              { value: 'sentence', label: track === 'EN' ? 'Sentences' : 'বাক্য' },
+              { value: 'paragraph', label: track === 'EN' ? 'Paragraphs' : 'অনুচ্ছেদ' },
+              { value: 'notepad', label: track === 'EN' ? 'Free Type (Notepad)' : 'ফ্রি টাইপ (Notepad)' },
             ] as const).map(t => (
               <button key={t.value} onClick={() => { setType(t.value); setPracticeKey(k => k + 1); setTextIdx(0); }}
                 className={clsx('px-3 py-1.5 rounded-lg text-sm font-bangla', type === t.value ? 'bg-purple-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300')}>
@@ -108,7 +154,7 @@ function PracticeContent() {
             <button onClick={() => setShowKeyboard(!showKeyboard)}
               className={clsx('btn-secondary text-sm py-2 px-3 flex items-center gap-1', showKeyboard && 'bg-indigo-50 border-indigo-200 text-indigo-600')}>
               <Keyboard size={15} />
-              <span className="hidden sm:inline font-bangla">কীবোর্ড</span>
+              <span className="hidden sm:inline font-bangla">{track === 'EN' ? 'Keyboard' : 'কীবোর্ড'}</span>
             </button>
             <button onClick={next} className="btn-secondary text-sm py-2 px-3 flex items-center gap-1">
               <RefreshCw size={15} />
@@ -118,60 +164,69 @@ function PracticeContent() {
       </div>
 
       <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-100 dark:border-gray-700">
-        <TypingEngine
-          key={practiceKey}
-          targetText={currentText}
-          mode={mode}
-          duration={0}
-          onComplete={async (stats) => {
-            setLastStats(stats);
-            try {
-              const deviceId = localStorage.getItem('bt_device_id') ?? '';
-              const res = await fetch('/api/typing/session', {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  ...(token ? { Authorization: `Bearer ${token}` } : {}),
-                  ...(deviceId ? { 'x-device-id': deviceId } : {}),
-                },
-                body: JSON.stringify({
-                  mode,
-                  duration: 0,
-                  timeSpent: stats.timeSpent,
-                  wpm: stats.wpm,
-                  cpm: stats.cpm,
-                  accuracy: stats.accuracy,
-                  correct: stats.correct,
-                  incorrect: stats.incorrect,
-                  backspaces: stats.backspaces,
-                  isTest: false,
-                }),
-              });
-              const json = await res.json();
-              if (json.success) {
-                window.dispatchEvent(new Event('bt-xp-updated'));
-                toast.success(`অনুশীলন সম্পন্ন! +${json.data.xpEarned} XP`);
+        {type === 'notepad' ? (
+          <BanglaNotepad
+            key={`notepad-${effectiveMode}`}
+            mode={effectiveMode}
+            virtualKeyInput={virtualKeyInput}
+            onPressedKey={setNotepadPressedKey}
+          />
+        ) : (
+          <TypingEngine
+            key={`${practiceKey}-${effectiveMode}`}
+            targetText={currentText}
+            mode={effectiveMode}
+            duration={0}
+            onComplete={async (stats) => {
+              setLastStats(stats);
+              try {
+                const deviceId = localStorage.getItem('bt_device_id') ?? '';
+                const res = await fetch('/api/typing/session', {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                    ...(deviceId ? { 'x-device-id': deviceId } : {}),
+                  },
+                  body: JSON.stringify({
+                    mode: effectiveMode,
+                    duration: 0,
+                    timeSpent: stats.timeSpent,
+                    wpm: stats.wpm,
+                    cpm: stats.cpm,
+                    accuracy: stats.accuracy,
+                    correct: stats.correct,
+                    incorrect: stats.incorrect,
+                    backspaces: stats.backspaces,
+                    isTest: false,
+                  }),
+                });
+                const json = await res.json();
+                if (json.success) {
+                  window.dispatchEvent(new Event('bt-xp-updated'));
+                  toast.success(track === 'EN' ? `Practice completed! +${json.data.xpEarned} XP` : `অনুশীলন সম্পন্ন! +${json.data.xpEarned} XP`);
+                }
+              } catch {
+                // ignore
               }
-            } catch {
-              // ignore
-            }
-          }}
-          onKeyStateChange={setKeyGuidance}
-          virtualKeyInput={virtualKeyInput}
-          showTimer
-          autoStart
-        />
+            }}
+            onKeyStateChange={setKeyGuidance}
+            virtualKeyInput={virtualKeyInput}
+            showTimer
+            autoStart
+          />
+        )}
       </div>
 
       {showKeyboard && (
         <VirtualKeyboard
-          mode={mode}
-          pressedKey={keyGuidance.pressedKey}
-          nextKey={keyGuidance.nextKey}
-          upcomingKeys={keyGuidance.upcomingKeys}
-          nextShift={keyGuidance.nextShift}
-          nextChar={keyGuidance.nextChar}
-          hint={keyGuidance.hint}
+          mode={effectiveMode}
+          pressedKey={type === 'notepad' ? notepadPressedKey : keyGuidance.pressedKey}
+          nextKey={type === 'notepad' ? undefined : keyGuidance.nextKey}
+          upcomingKeys={type === 'notepad' ? [] : keyGuidance.upcomingKeys}
+          nextShift={type === 'notepad' ? false : keyGuidance.nextShift}
+          nextChar={type === 'notepad' ? undefined : keyGuidance.nextChar}
+          hint={type === 'notepad' ? undefined : keyGuidance.hint}
           onKeyClick={(code, shift) => setVirtualKeyInput(v => ({ code, shift, seq: (v?.seq ?? 0) + 1 }))}
           showFingers
         />
@@ -180,7 +235,7 @@ function PracticeContent() {
       {lastStats && (
         <div className="text-center">
           <button onClick={next} className="btn-primary px-8 py-3 font-bangla">
-            পরবর্তী অনুশীলন →
+            {track === 'EN' ? 'Next Practice →' : 'পরবর্তী অনুশীলন →'}
           </button>
         </div>
       )}

@@ -4,6 +4,7 @@ import DashboardLayout from '@/components/layout/DashboardLayout';
 import TypingEngine, { type KeyGuidanceState, type VirtualKeyInput } from '@/components/typing/TypingEngine';
 import VirtualKeyboard from '@/components/typing/VirtualKeyboard';
 import { useAuthStore } from '@/store/auth-store';
+import { useTrackStore } from '@/store/track-store';
 import { type TypingStats } from '@/lib/typing-utils';
 import { generateCertificatePdf } from '@/lib/certificate-pdf';
 import UsernameGate from '@/components/auth/UsernameGate';
@@ -79,21 +80,64 @@ const GOVT_JOB_TOPICS: GovtTopic[] = [
   },
 ];
 
+const GOVT_JOB_EN_TOPICS: GovtTopic[] = [
+  {
+    id: 'en-administration',
+    titleBn: 'পাবলিক অ্যাডমিনিস্ট্রেশন ও অফিস ম্যানেজমেন্ট',
+    titleEn: 'Public Administration & Office Management',
+    category: 'Govt Office',
+    content:
+      'Effective public administration requires transparent record keeping, timely correspondence, and strict adherence to official procedures. Every office assistant must prepare clean drafts, verify file references, and maintain accurate dispatch registers for smooth administrative workflow.',
+  },
+  {
+    id: 'en-digital-bd',
+    titleBn: 'ডিজিটাল বাংলাদেশ ও ই-গভর্ন্যান্স',
+    titleEn: 'Digital Bangladesh & E-Governance',
+    category: 'ICT & Governance',
+    content:
+      'Information and communication technology has transformed government service delivery across Bangladesh. Citizens can now access land records, birth registration, and online utility portals from union digital centers without unnecessary delay.',
+  },
+  {
+    id: 'en-economy',
+    titleBn: 'বাংলাদেশের অর্থনীতি ও উন্নয়ন',
+    titleEn: 'Bangladesh Economy & Development',
+    category: 'Economy',
+    content:
+      'Steady industrial growth, agricultural modernization, and infrastructure expansion continue to strengthen the national economy of Bangladesh. Skilled human resources and disciplined financial management play a vital role in achieving sustainable development goals.',
+  },
+  {
+    id: 'en-constitution',
+    titleBn: 'সাংবিধানিক দায়িত্ব ও নাগরিক সেবা',
+    titleEn: 'Constitutional Duties & Citizen Service',
+    category: 'Administration',
+    content:
+      'The Constitution of the People Republic of Bangladesh guarantees fundamental rights and equal opportunity for every citizen. Public servants are expected to uphold integrity, accountability, and courtesy while serving people at every level of government.',
+  },
+  {
+    id: 'en-education',
+    titleBn: 'শিক্ষা ও দক্ষতা উন্নয়ন',
+    titleEn: 'Education & Skill Development',
+    category: 'Education',
+    content:
+      'Quality education and technical training empower young graduates to meet modern workplace demands. Proficiency in both Bangla and English computer typing remains an essential qualification for recruitment in ministries, directorates, and public institutions.',
+  },
+];
+
 const PRESET_MINUTES = [1, 3, 5, 10];
 
 export default function TypingTestPage() {
   const { user, token } = useAuthStore();
+  const { track } = useTrackStore();
+  const topicsList = track === 'EN' ? GOVT_JOB_EN_TOPICS : GOVT_JOB_TOPICS;
   const [mode, setMode] = useState<'AVRO' | 'BIJOY'>('BIJOY');
-  const [minutes, setMinutes] = useState<number>(1);
+  const effectiveMode = track === 'EN' ? 'ENGLISH' : mode;
+  const isEn = track === 'EN';
+  const [minutes, setMinutes] = useState<number>(5);
   const [customMinInput, setCustomMinInput] = useState<string>('2');
   const [selectedTopicId, setSelectedTopicId] = useState<string>('random');
-  const [activeTopic, setActiveTopic] = useState<GovtTopic>(GOVT_JOB_TOPICS[0]);
+  const [activeTopic, setActiveTopic] = useState<GovtTopic>(topicsList[0]);
 
-  useEffect(() => {
-    const idx = Math.floor(Math.random() * GOVT_JOB_TOPICS.length);
-    setActiveTopic(GOVT_JOB_TOPICS[idx]);
-
-    // Pre-fill full name from user profile / device profile
+  const loadProfileName = useCallback(() => {
     let deviceId = '';
     try {
       deviceId = localStorage.getItem('bt_device_id') ?? '';
@@ -108,12 +152,29 @@ export default function TypingTestPage() {
     })
       .then(r => r.json())
       .then(json => {
-        if (json.success && json.data?.name && !candidateName) {
-          setCandidateName(json.data.name);
+        if (json.success && json.data) {
+          const profileName = json.data.name || json.data.username;
+          if (profileName) setCandidateName(profileName);
         }
       })
       .catch(() => {});
   }, [token]);
+
+  useEffect(() => {
+    const list = track === 'EN' ? GOVT_JOB_EN_TOPICS : GOVT_JOB_TOPICS;
+    const idx = Math.floor(Math.random() * list.length);
+    setSelectedTopicId('random');
+    setActiveTopic(list[idx]);
+    setResult(null);
+    setIssuedCode(null);
+    setTestKey(k => k + 1);
+    loadProfileName();
+  }, [token, track, loadProfileName]);
+
+  useEffect(() => {
+    window.addEventListener('bt-xp-updated', loadProfileName);
+    return () => window.removeEventListener('bt-xp-updated', loadProfileName);
+  }, [loadProfileName]);
   const [testKey, setTestKey] = useState(0);
   const [result, setResult] = useState<TypingStats | null>(null);
   const [showKeyboard, setShowKeyboard] = useState(false);
@@ -124,13 +185,19 @@ export default function TypingTestPage() {
 
   const durationSeconds = minutes * 60;
 
-  // Build enough passage text for longer tests (e.g., 3, 5, 10+ minutes)
+  // Build enough passage text for longer tests (e.g., 5, 10+ minutes) so user never runs out early
   const buildPassageText = (topic: GovtTopic, mins: number): string => {
-    if (mins <= 1) return topic.content;
-    const otherTopics = GOVT_JOB_TOPICS.filter(t => t.id !== topic.id);
-    const parts = [topic.content];
-    for (let i = 0; i < Math.min(mins - 1, otherTopics.length); i++) {
-      parts.push(otherTopics[i].content);
+    const minChars = Math.max(180, mins * 420);
+    const otherTopics = topicsList.filter(t => t.id !== topic.id);
+    const pool = [topic, ...otherTopics];
+    const parts: string[] = [];
+    let totalLen = 0;
+    let idx = 0;
+    while (totalLen < minChars) {
+      const item = pool[idx % pool.length];
+      parts.push(item.content);
+      totalLen += item.content.length + 1;
+      idx++;
     }
     return parts.join(' ');
   };
@@ -138,8 +205,8 @@ export default function TypingTestPage() {
   const passageText = buildPassageText(activeTopic, minutes);
 
   const pickRandomTopic = () => {
-    const candidates = GOVT_JOB_TOPICS.filter(t => t.id !== activeTopic.id);
-    const next = candidates[Math.floor(Math.random() * candidates.length)] ?? GOVT_JOB_TOPICS[0];
+    const candidates = topicsList.filter(t => t.id !== activeTopic.id);
+    const next = candidates[Math.floor(Math.random() * candidates.length)] ?? topicsList[0];
     setSelectedTopicId('random');
     setActiveTopic(next);
     setResult(null);
@@ -153,7 +220,7 @@ export default function TypingTestPage() {
       pickRandomTopic();
       return;
     }
-    const found = GOVT_JOB_TOPICS.find(t => t.id === topicId);
+    const found = topicsList.find(t => t.id === topicId);
     if (found) {
       setActiveTopic(found);
       setResult(null);
@@ -166,17 +233,21 @@ export default function TypingTestPage() {
     const trimmed = customMinInput.trim();
     const num = Number(trimmed);
     if (!trimmed || !Number.isInteger(num) || num < 1 || num > 60) {
-      toast.error('কাস্টম সময় ১ থেকে ৬০-এর মধ্যে একটি পূর্ণ সংখ্যা হতে হবে');
+      toast.error(isEn ? 'Custom duration must be an integer between 1 and 60' : 'কাস্টম সময় ১ থেকে ৬০-এর মধ্যে একটি পূর্ণ সংখ্যা হতে হবে');
       return;
     }
     setMinutes(num);
     setResult(null);
     setIssuedCode(null);
     setTestKey(k => k + 1);
-    toast.success(`টেস্টের সময় ${num} মিনিট নির্ধারণ করা হয়েছে`);
+    toast.success(isEn ? `Test duration set to ${num} minute(s)` : `টেস্টের সময় ${num} মিনিট নির্ধারণ করা হয়েছে`);
   };
 
   const restartTest = () => {
+    if (selectedTopicId === 'random') {
+      pickRandomTopic();
+      return;
+    }
     setResult(null);
     setIssuedCode(null);
     setTestKey(k => k + 1);
@@ -206,7 +277,7 @@ export default function TypingTestPage() {
             ...(deviceId ? { 'x-device-id': deviceId } : {}),
           },
           body: JSON.stringify({
-            mode,
+            mode: effectiveMode,
             duration: durationSeconds,
             timeSpent: stats.timeSpent,
             wpm: stats.wpm,
@@ -221,19 +292,23 @@ export default function TypingTestPage() {
         window.dispatchEvent(new Event('bt-xp-updated'));
       }
 
-      // Only issue & persist certificate for Typing Test when WPM >= 20
-      if (stats.wpm >= 20) {
+      // Only issue & persist certificate for Typing Test when duration >= 5 min, timeSpent >= 295s, and WPM >= 20
+      const metFiveMin = minutes >= 5 && stats.timeSpent >= 295;
+      if (stats.wpm >= 20 && metFiveMin) {
         const certRes = await fetch('/api/certificates', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...(deviceId ? { 'x-device-id': deviceId } : {}),
           },
           body: JSON.stringify({
-            title: `BD Govt Job Typing Test - ${activeTopic.titleEn}`,
-            type: 'speed_test',
-            recipientName: (candidateName || user?.name || 'Bangla Typing Candidate').trim(),
-            mode,
+            title: track === 'EN'
+              ? `BD Govt Job English Typing Test - ${activeTopic.titleEn}`
+              : `BD Govt Job Typing Test - ${activeTopic.titleEn}`,
+            type: track === 'EN' ? 'speed_test_en' : 'speed_test',
+            recipientName: (candidateName || user?.name || (track === 'EN' ? 'English Typing Candidate' : 'Bangla Typing Candidate')).trim(),
+            mode: effectiveMode,
             durationMinutes: minutes,
             wpm: stats.wpm,
             accuracy: stats.accuracy,
@@ -242,37 +317,76 @@ export default function TypingTestPage() {
         const certJson = await certRes.json();
         if (certJson.success && certJson.data?.uniqueCode) {
           setIssuedCode(certJson.data.uniqueCode);
-          toast.success(`সার্টিফিকেট ডাটাবেসে সংরক্ষিত হয়েছে (${certJson.data.uniqueCode})`);
+          const status = certJson.data.status;
+          if (status === 'updated_best') {
+            toast.success(
+              isEn
+                ? `New personal best! Certificate updated (${certJson.data.wpm} WPM · ${certJson.data.uniqueCode})`
+                : `নতুন সেরা গতি! সার্টিফিকেট আপডেট হয়েছে (${certJson.data.wpm} WPM · ${certJson.data.uniqueCode})`
+            );
+          } else if (status === 'kept_best') {
+            toast.success(
+              isEn
+                ? `Best certificate kept (${certJson.data.wpm} WPM · ${certJson.data.uniqueCode})`
+                : `আপনার সেরা সার্টিফিকেট সংরক্ষিত আছে (${certJson.data.wpm} WPM · ${certJson.data.uniqueCode})`
+            );
+          } else {
+            toast.success(
+              isEn
+                ? `Certificate saved in database (${certJson.data.uniqueCode})`
+                : `সার্টিফিকেট ডাটাবেসে সংরক্ষিত হয়েছে (${certJson.data.uniqueCode})`
+            );
+          }
         }
+      } else if (!metFiveMin) {
+        toast(
+          isEn
+            ? 'At least 5 minutes of typing is required to earn a certificate!'
+            : 'সার্টিফিকেট পেতে কমপক্ষে ৫ মিনিট টাইপিং করতে হবে!',
+          { icon: '⏱️' }
+        );
       } else {
-        toast('সার্টিফিকেট পেতে কমপক্ষে ২০ WPM গতি প্রয়োজন!', { icon: 'ℹ️' });
+        toast(isEn ? 'At least 20 WPM is required to earn a certificate!' : 'সার্টিফিকেট পেতে কমপক্ষে ২০ WPM গতি প্রয়োজন!', { icon: 'ℹ️' });
       }
     } catch {
-      toast.error('ফলাফল সংরক্ষণে সমস্যা হয়েছে');
+      toast.error(isEn ? 'Failed to save result' : 'ফলাফল সংরক্ষণে সমস্যা হয়েছে');
     }
-  }, [mode, durationSeconds, minutes, user, token, candidateName, activeTopic.titleEn]);
+  }, [effectiveMode, track, durationSeconds, minutes, user, token, candidateName, activeTopic.titleEn]);
 
   const handleDownloadCertificate = async () => {
-    if (!result || result.wpm < 20) {
-      toast.error('সার্টিফিকেট ডাউনলোড করতে কমপক্ষে ২০ WPM অর্জন করতে হবে!');
+    if (!result || minutes < 5 || result.timeSpent < 295) {
+      toast.error(isEn ? 'At least 5 minutes of typing is required for a certificate!' : 'সার্টিফিকেট পেতে কমপক্ষে ৫ মিনিট টাইপিং করতে হবে!');
+      return;
+    }
+    if (result.wpm < 20) {
+      toast.error(isEn ? 'At least 20 WPM is required to download a certificate!' : 'সার্টিফিকেট ডাউনলোড করতে কমপক্ষে ২০ WPM অর্জন করতে হবে!');
       return;
     }
     let code = issuedCode;
-    const finalName = (candidateName || user?.name || 'Bangla Typing Candidate').trim();
+    const finalName = (candidateName || user?.name || (track === 'EN' ? 'English Typing Candidate' : 'Bangla Typing Candidate')).trim();
 
     if (!code) {
       try {
+        let deviceId = '';
+        try {
+          deviceId = localStorage.getItem('bt_device_id') ?? '';
+        } catch {
+          deviceId = '';
+        }
         const res = await fetch('/api/certificates', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...(deviceId ? { 'x-device-id': deviceId } : {}),
           },
           body: JSON.stringify({
-            title: `BD Govt Job Typing Test - ${activeTopic.titleEn}`,
-            type: 'speed_test',
+            title: track === 'EN'
+              ? `BD Govt Job English Typing Test - ${activeTopic.titleEn}`
+              : `BD Govt Job Typing Test - ${activeTopic.titleEn}`,
+            type: track === 'EN' ? 'speed_test_en' : 'speed_test',
             recipientName: finalName,
-            mode,
+            mode: effectiveMode,
             durationMinutes: minutes,
             wpm: result.wpm,
             accuracy: result.accuracy,
@@ -292,13 +406,13 @@ export default function TypingTestPage() {
     generateCertificatePdf({
       recipientName: finalName,
       testTitle: activeTopic.titleEn,
-      mode,
+      mode: effectiveMode,
       wpm: result.wpm,
       accuracy: result.accuracy,
       durationMinutes: minutes,
       certificateCode: finalCode,
     });
-    toast.success('সার্টিফিকেট PDF ডাউনলোড হয়েছে!');
+    toast.success(isEn ? 'Certificate PDF downloaded!' : 'সার্টিফিকেট PDF ডাউনলোড হয়েছে!');
   };
 
   return (
@@ -309,10 +423,14 @@ export default function TypingTestPage() {
           <div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-bangla flex items-center gap-2">
               <Briefcase size={24} className="text-indigo-600" />
-              সরকারি চাকরি ও স্ট্যান্ডার্ড টাইপিং টেস্ট
+              {track === 'EN'
+                ? 'English Govt Job & Standard Typing Test'
+                : 'সরকারি চাকরি ও স্ট্যান্ডার্ড টাইপিং টেস্ট'}
             </h1>
             <p className="text-gray-500 text-sm font-bangla mt-1">
-              বাংলাদেশ সরকারি চাকরির পরীক্ষার উপযোগী ৭টি টপিক থেকে র‍্যান্ডম টেস্ট ও কাস্টম সময়
+              {track === 'EN'
+                ? 'Random English exam passages with custom duration & verified English Certificate'
+                : 'বাংলাদেশ সরকারি চাকরির পরীক্ষার উপযোগী ৭টি টপিক থেকে র‍্যান্ডম টেস্ট ও কাস্টম সময়'}
             </p>
           </div>
 
@@ -321,7 +439,7 @@ export default function TypingTestPage() {
             className={clsx('btn-secondary flex items-center gap-2 text-sm', showKeyboard && 'bg-indigo-50 border-indigo-200 text-indigo-700')}
           >
             <Keyboard size={16} />
-            <span className="font-bangla">ভার্চুয়াল কীবোর্ড</span>
+            <span className="font-bangla">{isEn ? 'Virtual Keyboard' : 'ভার্চুয়াল কীবোর্ড'}</span>
           </button>
         </div>
 
@@ -329,27 +447,33 @@ export default function TypingTestPage() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-gray-100 dark:border-gray-700 space-y-4">
           {/* Mode */}
           <div className="flex items-center gap-4 flex-wrap">
-            <span className="text-sm font-medium text-gray-600 dark:text-gray-400 font-bangla">পদ্ধতি:</span>
-            <div className="flex gap-2">
-              {(['BIJOY', 'AVRO'] as const).map(m => (
-                <button key={m} onClick={() => { setMode(m); restartTest(); }}
-                  className={clsx('px-4 py-2 rounded-xl text-sm font-medium transition-colors', mode === m ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600')}>
-                  {m === 'AVRO' ? 'Avro ফোনেটিক' : 'বিজয় কীবোর্ড'}
-                </button>
-              ))}
-            </div>
+            <span className="text-sm font-medium text-gray-600 dark:text-gray-400 font-bangla">{isEn ? 'Mode:' : 'পদ্ধতি:'}</span>
+            {track === 'EN' ? (
+              <div className="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 text-sm font-semibold">
+                🇬🇧 English QWERTY
+              </div>
+            ) : (
+              <div className="flex gap-2">
+                {(['BIJOY', 'AVRO'] as const).map(m => (
+                  <button key={m} onClick={() => { setMode(m); restartTest(); }}
+                    className={clsx('px-4 py-2 rounded-xl text-sm font-medium transition-colors', mode === m ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600')}>
+                    {m === 'AVRO' ? 'Avro ফোনেটিক' : 'বিজয় কীবোর্ড'}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Duration + Custom Minutes (min >= 1 integer) */}
           <div className="flex items-center gap-3 flex-wrap">
             <span className="text-sm font-medium text-gray-600 dark:text-gray-400 font-bangla flex items-center gap-1">
-              <Clock size={15} /> সময়:
+              <Clock size={15} /> {isEn ? 'Duration:' : 'সময়:'}
             </span>
             <div className="flex gap-2 flex-wrap">
               {PRESET_MINUTES.map(m => (
                 <button key={m} onClick={() => { setMinutes(m); restartTest(); }}
                   className={clsx('px-3.5 py-2 rounded-xl text-sm font-medium transition-colors font-bangla', minutes === m ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600')}>
-                  {m} মিনিট
+                  {m} {isEn ? 'min' : 'মিনিট'}
                 </button>
               ))}
             </div>
@@ -363,15 +487,15 @@ export default function TypingTestPage() {
                 value={customMinInput}
                 onChange={e => setCustomMinInput(e.target.value)}
                 className="input-field w-24 py-1.5 text-center"
-                placeholder="মিনিট"
-                aria-label="কাস্টম মিনিট"
+                placeholder={isEn ? 'Min' : 'মিনিট'}
+                aria-label={isEn ? 'Custom minutes' : 'কাস্টম মিনিট'}
               />
               <button
                 type="button"
                 onClick={applyCustomMinutes}
                 className="btn-secondary text-xs py-2 px-3 font-bangla"
               >
-                কাস্টম মিনিট সেট
+                {isEn ? 'Set Custom' : 'কাস্টম মিনিট সেট'}
               </button>
             </div>
           </div>
@@ -380,14 +504,14 @@ export default function TypingTestPage() {
           <div className="space-y-2">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <span className="text-sm font-medium text-gray-600 dark:text-gray-400 font-bangla">
-                টপিক ({activeTopic.category}): <strong className="text-indigo-600 dark:text-indigo-400">{activeTopic.titleBn}</strong>
+                {isEn ? 'Topic' : 'টপিক'} ({activeTopic.category}): <strong className="text-indigo-600 dark:text-indigo-400">{isEn ? activeTopic.titleEn : activeTopic.titleBn}</strong>
               </span>
               <button
                 type="button"
                 onClick={pickRandomTopic}
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 hover:bg-amber-200 font-bangla"
               >
-                <Shuffle size={14} /> নতুন র‍্যান্ডম টপিক
+                <Shuffle size={14} /> {isEn ? 'New Random Topic' : 'নতুন র‍্যান্ডম টপিক'}
               </button>
             </div>
 
@@ -402,9 +526,9 @@ export default function TypingTestPage() {
                     : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'
                 )}
               >
-                🎲 র‍্যান্ডম (সব টপিক)
+                {isEn ? '🎲 Random (All Topics)' : '🎲 র‍্যান্ডম (সব টপিক)'}
               </button>
-              {GOVT_JOB_TOPICS.map(t => (
+              {topicsList.map(t => (
                 <button
                   key={t.id}
                   type="button"
@@ -416,7 +540,7 @@ export default function TypingTestPage() {
                       : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
                   )}
                 >
-                  {t.titleBn}
+                  {track === 'EN' ? t.titleEn : t.titleBn}
                 </button>
               ))}
             </div>
@@ -426,9 +550,9 @@ export default function TypingTestPage() {
         {/* Typing Engine */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-100 dark:border-gray-700">
           <TypingEngine
-            key={testKey}
+            key={`${testKey}-${effectiveMode}`}
             targetText={passageText}
-            mode={mode}
+            mode={effectiveMode}
             duration={durationSeconds}
             onComplete={handleComplete}
             onKeyStateChange={setKeyGuidance}
@@ -441,7 +565,7 @@ export default function TypingTestPage() {
         {/* Virtual keyboard */}
         {showKeyboard && (
           <VirtualKeyboard
-            mode={mode}
+            mode={effectiveMode}
             pressedKey={keyGuidance.pressedKey}
             nextKey={keyGuidance.nextKey}
             upcomingKeys={keyGuidance.upcomingKeys}
@@ -458,9 +582,12 @@ export default function TypingTestPage() {
           <div className="bg-gradient-to-br from-indigo-700 via-indigo-800 to-purple-800 rounded-2xl p-8 text-white shadow-xl space-y-6">
             <div className="text-center">
               <div className="inline-flex items-center gap-2 bg-white/15 px-4 py-1.5 rounded-full text-xs font-semibold mb-3">
-                <Award size={15} className="text-amber-300" /> {minutes} মিনিটের টাইপিং টেস্ট সম্পন্ন
+                <Award size={15} className="text-amber-300" />
+                {isEn ? `${minutes}-Minute Typing Test Completed` : `${minutes} মিনিটের টাইপিং টেস্ট সম্পন্ন`}
               </div>
-              <h2 className="text-2xl font-bold font-bangla">🎉 অভিনন্দন! আপনার ফলাফল প্রস্তুত</h2>
+              <h2 className="text-2xl font-bold font-bangla">
+                {isEn ? '🎉 Congratulations! Your Result is Ready' : '🎉 অভিনন্দন! আপনার ফলাফল প্রস্তুত'}
+              </h2>
               {issuedCode && (
                 <div className="text-xs text-indigo-200 font-mono mt-1">Certificate ID: {issuedCode}</div>
               )}
@@ -468,10 +595,10 @@ export default function TypingTestPage() {
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {[
-                { label: 'গতি (WPM)', value: result.wpm, icon: '⚡' },
-                { label: 'নির্ভুলতা', value: `${result.accuracy}%`, icon: '🎯' },
-                { label: 'সঠিক অক্ষর', value: result.correct, icon: '✓' },
-                { label: 'ভুল অক্ষর', value: result.incorrect, icon: '✗' },
+                { label: isEn ? 'Speed (WPM)' : 'গতি (WPM)', value: result.wpm, icon: '⚡' },
+                { label: isEn ? 'Accuracy' : 'নির্ভুলতা', value: `${result.accuracy}%`, icon: '🎯' },
+                { label: isEn ? 'Correct' : 'সঠিক অক্ষর', value: result.correct, icon: '✓' },
+                { label: isEn ? 'Errors' : 'ভুল অক্ষর', value: result.incorrect, icon: '✗' },
               ].map(s => (
                 <div key={s.label} className="bg-white/10 rounded-2xl p-4 text-center">
                   <div className="text-2xl mb-1">{s.icon}</div>
@@ -481,14 +608,14 @@ export default function TypingTestPage() {
               ))}
             </div>
 
-            {/* Candidate Name Input + Download PDF Certificate (Only if WPM >= 20) */}
-            {result.wpm >= 20 ? (
+            {/* Candidate Name Input + Download PDF Certificate (Only if >= 5 min & WPM >= 20) */}
+            {result.wpm >= 20 && minutes >= 5 && result.timeSpent >= 295 ? (
               <div className="bg-white/10 rounded-2xl p-4 flex flex-wrap items-center justify-center gap-3">
                 <input
                   type="text"
                   value={candidateName}
                   onChange={e => setCandidateName(e.target.value)}
-                  placeholder="সার্টিফিকেটের জন্য পূর্ণ নাম (Full Name)"
+                  placeholder={isEn ? 'Full Name for Certificate' : 'সার্টিফিকেটের জন্য পূর্ণ নাম (Full Name)'}
                   className="px-4 py-2.5 rounded-xl bg-white text-gray-900 text-sm w-72 outline-none"
                 />
                 <button
@@ -496,27 +623,33 @@ export default function TypingTestPage() {
                   onClick={handleDownloadCertificate}
                   className="flex items-center gap-2 bg-amber-400 hover:bg-amber-500 text-gray-900 px-6 py-2.5 rounded-xl font-bold text-sm transition-colors font-bangla shadow"
                 >
-                  <Download size={16} /> সার্টিফিকেট PDF ডাউনলোড
+                  <Download size={16} /> {isEn ? 'Download Certificate PDF' : 'সার্টিফিকেট PDF ডাউনলোড'}
                 </button>
                 <button
                   type="button"
                   onClick={restartTest}
                   className="flex items-center gap-2 bg-white/20 hover:bg-white/30 px-5 py-2.5 rounded-xl font-medium text-sm transition-colors font-bangla"
                 >
-                  <RotateCcw size={16} /> আবার টেস্ট দিন
+                  <RotateCcw size={16} /> {isEn ? 'Take Test Again' : 'আবার টেস্ট দিন'}
                 </button>
               </div>
             ) : (
               <div className="bg-white/10 rounded-2xl p-5 text-center space-y-3">
                 <p className="text-amber-200 text-sm font-bangla font-semibold">
-                  ⚠️ সার্টিফিকেট পেতে কমপক্ষে ২০ WPM গতি প্রয়োজন (আপনার গতি: {result.wpm} WPM)।
+                  {minutes < 5 || result.timeSpent < 295
+                    ? (isEn
+                        ? '⚠️ At least a 5-minute typing test is required to earn a certificate.'
+                        : '⚠️ সার্টিফিকেট পেতে কমপক্ষে ৫ মিনিট টাইপিং টেস্ট সম্পন্ন করতে হবে।')
+                    : (isEn
+                        ? `⚠️ At least 20 WPM is required to earn a certificate (Your speed: ${result.wpm} WPM).`
+                        : `⚠️ সার্টিফিকেট পেতে কমপক্ষে ২০ WPM গতি প্রয়োজন (আপনার গতি: ${result.wpm} WPM)।`)}
                 </p>
                 <button
                   type="button"
                   onClick={restartTest}
                   className="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-500 text-gray-900 px-6 py-2.5 rounded-xl font-bold text-sm transition-colors font-bangla"
                 >
-                  <RotateCcw size={16} /> আবার চেষ্টা করুন
+                  <RotateCcw size={16} /> {isEn ? 'Try Again' : 'আবার চেষ্টা করুন'}
                 </button>
               </div>
             )}

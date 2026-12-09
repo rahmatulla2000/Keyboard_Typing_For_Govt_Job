@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
     if (authUser) {
       const dbUser = await prisma.user.findUnique({
         where: { id: authUser.userId },
-        select: { id: true, name: true, username: true, xpPoints: true, level: true },
+        select: { id: true, name: true, username: true, avatar: true, country: true, countryCode: true, xpPoints: true, level: true },
       });
       return successResponse(dbUser);
     }
@@ -34,8 +34,8 @@ export async function POST(req: NextRequest) {
     const { username, name } = await req.json();
     const cleanUsername = String(username ?? '').trim().toLowerCase();
 
-    if (!/^[a-z0-9_]{3,24}$/.test(cleanUsername)) {
-      return errorResponse('ইউজারনেম ৩-২৪ অক্ষরের হতে হবে (শুধু ইংরেজি ছোট হাতের অক্ষর, সংখ্যা ও _)');
+    if (!/^[a-z0-9]{3,24}$/.test(cleanUsername) || !/[a-z]/.test(cleanUsername)) {
+      return errorResponse('ইউজারনেম ৩-২৪ অক্ষরের হতে হবে (শুধু ইংরেজি অক্ষর a-z ও সংখ্যা 0-9)');
     }
 
     const authUser = getUserFromRequest(req);
@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
           username: cleanUsername,
           ...(name && String(name).trim() ? { name: String(name).trim() } : {}),
         },
-        select: { id: true, name: true, username: true, xpPoints: true, level: true },
+        select: { id: true, name: true, username: true, avatar: true, country: true, countryCode: true, xpPoints: true, level: true },
       });
       return successResponse(updated);
     }

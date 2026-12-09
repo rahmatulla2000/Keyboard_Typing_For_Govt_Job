@@ -22,6 +22,79 @@ export interface TypingStats {
 }
 
 /**
+ * Find physical QWERTY key code + Shift state for any English character.
+ */
+export function findEnglishKeyForChar(char: string): { code: string; shift: boolean } | null {
+  if (!char) return null;
+  if (char === ' ') return { code: 'Space', shift: false };
+  if (char >= 'a' && char <= 'z') return { code: `Key${char.toUpperCase()}`, shift: false };
+  if (char >= 'A' && char <= 'Z') return { code: `Key${char}`, shift: true };
+  if (char >= '0' && char <= '9') return { code: `Digit${char}`, shift: false };
+
+  const punct: Record<string, { code: string; shift: boolean }> = {
+    '.': { code: 'Period', shift: false },
+    '>': { code: 'Period', shift: true },
+    ',': { code: 'Comma', shift: false },
+    '<': { code: 'Comma', shift: true },
+    '/': { code: 'Slash', shift: false },
+    '?': { code: 'Slash', shift: true },
+    ';': { code: 'Semicolon', shift: false },
+    ':': { code: 'Semicolon', shift: true },
+    "'": { code: 'Quote', shift: false },
+    '"': { code: 'Quote', shift: true },
+    '-': { code: 'Minus', shift: false },
+    '_': { code: 'Minus', shift: true },
+    '=': { code: 'Equal', shift: false },
+    '+': { code: 'Equal', shift: true },
+    '!': { code: 'Digit1', shift: true },
+    '@': { code: 'Digit2', shift: true },
+    '#': { code: 'Digit3', shift: true },
+    '$': { code: 'Digit4', shift: true },
+    '%': { code: 'Digit5', shift: true },
+    '(': { code: 'Digit9', shift: true },
+    ')': { code: 'Digit0', shift: true },
+  };
+  return punct[char] ?? null;
+}
+
+/**
+ * Convert a physical QWERTY key code + Shift state into its English character
+ * (used for on-screen VirtualKeyboard clicks).
+ */
+export function getEnglishCharFromCode(code: string, shift: boolean): string {
+  if (code === 'Backspace') return 'Backspace';
+  if (code === 'Enter') return '\n';
+  if (code === 'Space') return ' ';
+  if (code.startsWith('Key')) {
+    const letter = code.slice(3);
+    return shift ? letter.toUpperCase() : letter.toLowerCase();
+  }
+  const shiftedDigits: Record<string, string> = {
+    Digit1: '!', Digit2: '@', Digit3: '#', Digit4: '$', Digit5: '%',
+    Digit6: '^', Digit7: '&', Digit8: '*', Digit9: '(', Digit0: ')',
+  };
+  if (code.startsWith('Digit')) {
+    return shift ? (shiftedDigits[code] ?? code.slice(5)) : code.slice(5);
+  }
+  const punctMap: Record<string, [string, string]> = {
+    Backquote: ['`', '~'],
+    Minus: ['-', '_'],
+    Equal: ['=', '+'],
+    BracketLeft: ['[', '{'],
+    BracketRight: [']', '}'],
+    Backslash: ['\\', '|'],
+    Semicolon: [';', ':'],
+    Quote: ["'", '"'],
+    Comma: [',', '<'],
+    Period: ['.', '>'],
+    Slash: ['/', '?'],
+  };
+  const pair = punctMap[code];
+  if (pair) return shift ? pair[1] : pair[0];
+  return '';
+}
+
+/**
  * Normalize Bengali Unicode:
  * Standard NFC decomposes ড় (U+09DC), ঢ় (U+09DD), য় (U+09DF) into base+nukta
  * because they are in Unicode Full_Composition_Exclusion. Re-compose them so
