@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import DashboardLayout from '@/components/layout/DashboardLayout';
@@ -52,7 +52,7 @@ function countryFlag(code?: string | null): string {
   return String.fromCodePoint(...[...upper].map(c => 127397 + c.charCodeAt(0)));
 }
 
-export default function PublicProfilePage() {
+function PublicProfileContent() {
   const params = useParams<{ id: string }>();
   const { track } = useTrackStore();
   const isEn = track === 'EN';
@@ -278,5 +278,17 @@ export default function PublicProfilePage() {
         )}
       </div>
     </DashboardLayout>
+  );
+}
+
+export default function PublicProfilePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="p-12 text-center text-gray-500 font-bangla">Loading...</div>
+      }
+    >
+      <PublicProfileContent />
+    </Suspense>
   );
 }
