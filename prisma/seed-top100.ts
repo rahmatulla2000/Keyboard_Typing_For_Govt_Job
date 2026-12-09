@@ -40,6 +40,7 @@ async function upsertDemoUserWithTest(params: {
   xpPoints: number;
   level: number;
   streak: number;
+  createdAt: Date;
   mode: 'BIJOY' | 'AVRO' | 'ENGLISH';
   wpm: number;
   accuracy: number;
@@ -54,6 +55,7 @@ async function upsertDemoUserWithTest(params: {
       streak: params.streak,
       country: params.country,
       countryCode: params.countryCode,
+      createdAt: params.createdAt,
     },
     create: {
       name: params.name,
@@ -66,6 +68,7 @@ async function upsertDemoUserWithTest(params: {
       streak: params.streak,
       country: params.country,
       countryCode: params.countryCode,
+      createdAt: params.createdAt,
       isActive: true,
     },
   });
@@ -126,8 +129,44 @@ async function upsertDemoUserWithTest(params: {
   }
 }
 
+const BN_LAST_ROMAN = ['islam', 'akter', 'hasan', 'jahan', 'hossain'];
+
+function randomJoinDate(): Date {
+  const daysAgo = 15 + Math.floor(Math.random() * 345); // 15 to 360 days ago
+  const hoursAgo = Math.floor(Math.random() * 24);
+  const minsAgo = Math.floor(Math.random() * 60);
+  return new Date(Date.now() - ((daysAgo * 24 + hoursAgo) * 60 + minsAgo) * 60 * 1000);
+}
+
+function makeUniqueUsername(first: string, last: string, used: Set<string>): string {
+  const f = first.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const l = last.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const tags = ['', 'pro', 'fast', 'dev', 'type', 'bd', 'kb', 'x', 'hq'];
+
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const randNum = Math.floor(11 + Math.random() * 988);
+    const tag = tags[Math.floor(Math.random() * tags.length)];
+    const style = Math.floor(Math.random() * 4);
+    let candidate = '';
+    if (style === 0) candidate = `${f}_${l.slice(0, 3)}${randNum}`;
+    else if (style === 1) candidate = `${f}${randNum}`;
+    else if (style === 2) candidate = tag ? `${f}_${tag}${randNum % 97}` : `${f}_${l}`;
+    else candidate = `${l.slice(0, 4)}_${f}${randNum % 89}`;
+
+    candidate = candidate.slice(0, 20);
+    if (!used.has(candidate)) {
+      used.add(candidate);
+      return candidate;
+    }
+  }
+  const fallback = `${f}${Math.floor(1000 + Math.random() * 8999)}`;
+  used.add(fallback);
+  return fallback;
+}
+
 async function main() {
   console.log('🌱 Seeding 50 Bangla (max 40 WPM) + 50 English (max 50 WPM) profiles...');
+  const usedUsernames = new Set<string>();
 
   // 1-50: Bangla users (max 40 WPM: 40.0 down to 18.5 WPM)
   for (let i = 0; i < 50; i++) {
@@ -142,12 +181,13 @@ async function main() {
     await upsertDemoUserWithTest({
       email: `demo_top_${num}@banglatyping.local`,
       name: `${BN_FIRST[fIdx]} ${BN_LAST[lIdx]}`,
-      username: `${BN_ROMAN[fIdx]}_bn${num}`,
+      username: makeUniqueUsername(BN_ROMAN[fIdx], BN_LAST_ROMAN[lIdx], usedUsernames),
       country: 'Bangladesh',
       countryCode: 'BD',
       xpPoints,
       level: Math.max(1, Math.floor(xpPoints / 500) + 1),
       streak: Math.max(1, 35 - Math.floor(i / 2)),
+      createdAt: randomJoinDate(),
       mode: i % 3 === 0 ? 'AVRO' : 'BIJOY',
       wpm,
       accuracy,
@@ -168,12 +208,13 @@ async function main() {
     await upsertDemoUserWithTest({
       email: `demo_top_${num}@banglatyping.local`,
       name: `${EN_FIRST[fIdx]} ${EN_LAST[lIdx]}`,
-      username: `${EN_FIRST[fIdx].toLowerCase()}_en${num}`,
+      username: makeUniqueUsername(EN_FIRST[fIdx], EN_LAST[lIdx], usedUsernames),
       country: loc.country,
       countryCode: loc.code,
       xpPoints,
       level: Math.max(1, Math.floor(xpPoints / 500) + 1),
       streak: Math.max(1, 38 - Math.floor(i / 2)),
+      createdAt: randomJoinDate(),
       mode: 'ENGLISH',
       wpm,
       accuracy,
