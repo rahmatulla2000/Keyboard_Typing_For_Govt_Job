@@ -137,11 +137,19 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    const [sessions, lessonsCompleted, certificatesCount] = await Promise.all([
+    const [sessionAgg, testCount, recentSessions, lessonsCompleted, certificatesCount] = await Promise.all([
+      prisma.typingSession.aggregate({
+        where: { userId },
+        _count: { _all: true },
+        _avg: { wpm: true, accuracy: true },
+        _max: { wpm: true, accuracy: true },
+        _sum: { timeSpent: true },
+      }),
+      prisma.typingSession.count({ where: { userId, isTest: true } }),
       prisma.typingSession.findMany({
         where: { userId },
         orderBy: { createdAt: 'desc' },
-        take: 100,
+        take: 5,
         select: {
           id: true,
           mode: true,
@@ -157,27 +165,26 @@ export async function GET(req: NextRequest) {
       prisma.certificate.count({ where: { userId } }),
     ]);
 
-    const totalSessions = sessions.length;
-    const testSessions = sessions.filter(s => s.isTest);
+    const totalSessions = sessionAgg._count._all;
     const avgWpm = totalSessions > 0
-      ? Math.round((sessions.reduce((acc, s) => acc + s.wpm, 0) / totalSessions) * 10) / 10
+      ? Math.round((sessionAgg._avg.wpm ?? 0) * 10) / 10
       : 0;
     const bestWpm = totalSessions > 0
-      ? Math.round(Math.max(...sessions.map(s => s.wpm)) * 10) / 10
+      ? Math.round((sessionAgg._max.wpm ?? 0) * 10) / 10
       : 0;
     const avgAccuracy = totalSessions > 0
-      ? Math.round((sessions.reduce((acc, s) => acc + s.accuracy, 0) / totalSessions) * 10) / 10
+      ? Math.round((sessionAgg._avg.accuracy ?? 0) * 10) / 10
       : 0;
     const bestAccuracy = totalSessions > 0
-      ? Math.round(Math.max(...sessions.map(s => s.accuracy)) * 10) / 10
+      ? Math.round((sessionAgg._max.accuracy ?? 0) * 10) / 10
       : 0;
-    const totalTime = sessions.reduce((acc, s) => acc + (s.timeSpent || 0), 0);
+    const totalTime = sessionAgg._sum.timeSpent ?? 0;
 
     return successResponse({
       user,
       stats: {
         totalSessions,
-        testCount: testSessions.length,
+        testCount,
         avgWpm,
         bestWpm,
         avgAccuracy,
@@ -186,7 +193,7 @@ export async function GET(req: NextRequest) {
         lessonsCompleted,
         certificatesCount,
       },
-      recentSessions: sessions.slice(0, 5),
+      recentSessions,
     });
   } catch (error) {
     console.error('Profile GET error:', error);

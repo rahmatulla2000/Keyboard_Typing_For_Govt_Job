@@ -83,8 +83,8 @@ export default function LeaderboardPage() {
         <div className="flex flex-wrap gap-2">
           {[
             { id: 'global', label: isEn ? '🌐 Global' : '🌐 গ্লোবাল (Global)' },
-            { id: 'bn', label: isEn ? '🇧🇩 Bangla Leaderboard' : '🇧🇩 বাংলা লিডারবোর্ড' },
-            { id: 'en', label: '🇬🇧 English Leaderboard' },
+            { id: 'bn', label: isEn ? 'Bangla Leaderboard' : 'বাংলা লিডারবোর্ড' },
+            { id: 'en', label: 'English Leaderboard' },
           ].map(s => (
             <button
               key={s.id}

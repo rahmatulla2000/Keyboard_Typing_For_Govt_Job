@@ -347,7 +347,7 @@ export default function MyProgressPage() {
                           track === 'BN' ? 'bg-amber-400 text-gray-900' : 'text-white/80 hover:text-white'
                         )}
                       >
-                        🇧🇩 বাংলা
+                        বাংলা
                       </button>
                       <button
                         type="button"
@@ -357,7 +357,7 @@ export default function MyProgressPage() {
                           track === 'EN' ? 'bg-emerald-400 text-gray-900' : 'text-white/80 hover:text-white'
                         )}
                       >
-                        🇬🇧 English
+                        English
                       </button>
                     </div>
                   </div>
@@ -935,7 +935,7 @@ export default function MyProgressPage() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5">
                           <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-bold">
-                            {unit.language === 'en' ? '🇬🇧 English' : '🇧🇩 বাংলা'}
+                            {unit.language === 'en' ? 'English' : 'বাংলা'}
                           </span>
                           <h3 className="text-xl font-bold font-bangla">
                             {unit.language === 'en' ? unit.title : (unit.titleBn ?? unit.title)}

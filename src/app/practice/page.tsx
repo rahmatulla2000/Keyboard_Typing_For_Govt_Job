@@ -120,7 +120,7 @@ function PracticeContent() {
         <div className="flex flex-wrap gap-4 items-center">
           {track === 'EN' ? (
             <div className="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 text-sm font-semibold">
-              🇬🇧 English QWERTY
+              English QWERTY
             </div>
           ) : (
             <div className="flex gap-2">

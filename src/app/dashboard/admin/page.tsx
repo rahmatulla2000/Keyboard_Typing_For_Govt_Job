@@ -873,8 +873,8 @@ export default function SuperAdminDashboard() {
               <div className="flex gap-1.5">
                 {[
                   { id: 'all', label: 'সব' },
-                  { id: 'bn', label: '🇧🇩 বাংলা' },
-                  { id: 'en', label: '🇬🇧 English' },
+                  { id: 'bn', label: 'বাংলা' },
+                  { id: 'en', label: 'English' },
                 ].map(f => (
                   <button
                     key={f.id}
@@ -1094,8 +1094,8 @@ export default function SuperAdminDashboard() {
                 <div>
                   <label className="text-xs font-medium block mb-1">Language</label>
                   <select value={modLang} onChange={e => setModLang(e.target.value as 'bn' | 'en')} className="input-field text-sm">
-                    <option value="bn">🇧🇩 বাংলা (BN)</option>
-                    <option value="en">🇬🇧 English (EN)</option>
+                    <option value="bn">বাংলা (BN)</option>
+                    <option value="en">English (EN)</option>
                   </select>
                 </div>
                 <div>

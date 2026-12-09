@@ -57,7 +57,7 @@ function HeroSection() {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold uppercase tracking-wider">
-                  🇬🇧 English Typing
+                  English Typing
                 </span>
                 <span className="text-xs text-emerald-300 font-semibold">QWERTY Standard</span>
               </div>
@@ -132,7 +132,7 @@ function HeroSection() {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold font-bangla">
-                  🇧🇩 বাংলা টাইপিং
+                  বাংলা টাইপিং
                 </span>
                 <span className="text-xs text-indigo-200 font-bangla font-semibold">বিজয় ও Avro ফোনেটিক</span>
               </div>
@@ -471,14 +471,14 @@ function Navbar() {
                 onClick={() => setTrack('EN')}
                 className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${track === 'EN' ? 'bg-emerald-600 text-white' : 'text-gray-600 dark:text-gray-300'}`}
               >
-                🇬🇧 EN
+                EN
               </button>
               <button
                 type="button"
                 onClick={() => setTrack('BN')}
                 className={`px-2.5 py-1 rounded-lg text-xs font-bold font-bangla transition-colors ${track === 'BN' ? 'bg-indigo-600 text-white' : 'text-gray-600 dark:text-gray-300'}`}
               >
-                🇧🇩 বাংলা
+                বাংলা
               </button>
             </div>
             <button

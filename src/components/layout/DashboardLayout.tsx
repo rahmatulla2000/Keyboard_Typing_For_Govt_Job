@@ -116,7 +116,7 @@ function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => 
                 track === 'BN' ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-600 dark:text-gray-400'
               )}
             >
-              🇧🇩 বাংলা
+              বাংলা
             </button>
             <button
               type="button"
@@ -126,7 +126,7 @@ function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => 
                 track === 'EN' ? 'bg-emerald-600 text-white shadow-sm' : 'text-gray-600 dark:text-gray-400'
               )}
             >
-              🇬🇧 English
+              English
             </button>
           </div>
         </div>

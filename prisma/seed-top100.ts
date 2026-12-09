@@ -74,37 +74,56 @@ async function upsertDemoUserWithTest(params: {
   await prisma.typingResult.deleteMany({ where: { userId: user.id } });
   await prisma.typingSession.deleteMany({ where: { userId: user.id } });
 
-  const cpm = Math.round(params.wpm * 5);
-  const correct = Math.round(cpm * 5);
-  const incorrect = Math.max(0, Math.round(correct * ((100 - params.accuracy) / 100)));
+  const now = Date.now();
+  const offsets = [
+    { deltaWpm: 0, deltaAcc: 0, isTest: true, duration: 300, hoursAgo: 2 },
+    { deltaWpm: -1.4, deltaAcc: -0.4, isTest: true, duration: 180, hoursAgo: 26 },
+    { deltaWpm: -2.2, deltaAcc: -0.8, isTest: false, duration: 120, hoursAgo: 51 },
+    { deltaWpm: -3.1, deltaAcc: -1.1, isTest: true, duration: 300, hoursAgo: 76 },
+    { deltaWpm: -3.9, deltaAcc: -1.5, isTest: false, duration: 120, hoursAgo: 102 },
+  ];
 
-  const session = await prisma.typingSession.create({
-    data: {
-      userId: user.id,
-      mode: params.mode,
-      duration: 300,
-      timeSpent: 300,
-      wpm: params.wpm,
-      cpm,
-      accuracy: params.accuracy,
-      correct,
-      incorrect,
-      backspaces: Math.floor(incorrect / 2),
-      isTest: true,
-      isComplete: true,
-    },
-  });
+  for (let idx = 0; idx < offsets.length; idx++) {
+    const cfg = offsets[idx];
+    const sWpm = Math.max(10, Math.round((params.wpm + cfg.deltaWpm) * 10) / 10);
+    const sAcc = Math.max(75, Math.min(100, Math.round((params.accuracy + cfg.deltaAcc) * 10) / 10));
+    const cpm = Math.round(sWpm * 5);
+    const correct = Math.round((cpm * cfg.duration) / 60);
+    const incorrect = Math.max(0, Math.round(correct * ((100 - sAcc) / 100)));
+    const createdAt = new Date(now - cfg.hoursAgo * 60 * 60 * 1000);
 
-  await prisma.typingResult.create({
-    data: {
-      userId: user.id,
-      sessionId: session.id,
-      wpm: params.wpm,
-      accuracy: params.accuracy,
-      xpEarned: Math.round(20 + params.wpm * 2),
-      isPersonalBest: true,
-    },
-  });
+    const session = await prisma.typingSession.create({
+      data: {
+        userId: user.id,
+        mode: params.mode,
+        duration: cfg.duration,
+        timeSpent: cfg.duration,
+        wpm: sWpm,
+        cpm,
+        accuracy: sAcc,
+        correct,
+        incorrect,
+        backspaces: Math.floor(incorrect / 2),
+        isTest: cfg.isTest,
+        isComplete: true,
+        createdAt,
+      },
+    });
+
+    if (idx === 0) {
+      await prisma.typingResult.create({
+        data: {
+          userId: user.id,
+          sessionId: session.id,
+          wpm: sWpm,
+          accuracy: sAcc,
+          xpEarned: Math.round(20 + sWpm * 2),
+          isPersonalBest: true,
+          createdAt,
+        },
+      });
+    }
+  }
 }
 
 async function main() {

@@ -324,7 +324,7 @@ export default function CoursesPage() {
             <div className="flex items-center gap-2">
               {isEn ? (
                 <span className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700">
-                  🇬🇧 English QWERTY
+                  English QWERTY
                 </span>
               ) : (
                 (['BIJOY', 'AVRO'] as const).map(m => (
@@ -474,7 +474,7 @@ export default function CoursesPage() {
           {/* Mode selector */}
           {track === 'EN' ? (
             <div className="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 text-sm font-semibold">
-              🇬🇧 English QWERTY
+              English QWERTY
             </div>
           ) : (
             <div className="flex items-center gap-2 bg-white dark:bg-gray-800 p-1 rounded-xl border border-gray-200 dark:border-gray-700">

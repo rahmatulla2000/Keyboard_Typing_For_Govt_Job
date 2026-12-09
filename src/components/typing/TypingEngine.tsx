@@ -439,7 +439,7 @@ export default function TypingEngine({
 
       <div className="flex items-center justify-between mt-3 px-1 text-xs text-gray-400">
         <span className="font-bangla">
-          {mode === 'ENGLISH' ? '🇬🇧 English Typing Mode' : mode === 'AVRO' ? '📝 Avro ফোনেটিক মোড' : '⌨️ বিজয় কীবোর্ড মোড'}
+          {mode === 'ENGLISH' ? 'English Typing Mode' : mode === 'AVRO' ? '📝 Avro ফোনেটিক মোড' : '⌨️ বিজয় কীবোর্ড মোড'}
         </span>
         <span>Backspace: {backspaces}</span>
       </div>
