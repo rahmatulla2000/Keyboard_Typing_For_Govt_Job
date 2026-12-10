@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import { useState } from 'react';
 import { BIJOY_LAYOUT } from '@/lib/typing/bijoy-engine';
 import { BookOpen, Keyboard, Sparkles, Info } from 'lucide-react';
@@ -43,15 +43,15 @@ export default function BijoyGuide({ compact = false }: { compact?: boolean }) {
       <div className="bg-gradient-to-r from-purple-600 to-indigo-600 px-5 py-3.5 text-white flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <BookOpen size={18} />
-          <h3 className="font-bold font-bangla text-base">à¦¬à¦¿à¦œà¦¯à¦¼ à¦¬à¦¾à¦‚à¦²à¦¾ à¦•à§€à¦¬à§‹à¦°à§à¦¡ à¦¨à¦¿à¦°à§à¦¦à§‡à¦¶à¦¿à¦•à¦¾ (Standard Bijoy)</h3>
+          <h3 className="font-bold font-bangla text-base">বিজয় বাংলা কীবোর্ড নির্দেশিকা (Standard Bijoy)</h3>
         </div>
 
         <div className="flex gap-1.5 flex-wrap">
           {[
-            { id: 'rules', label: 'à¦®à§‚à¦² à¦¨à¦¿à¦¯à¦¼à¦®' },
-            { id: 'vowels', label: 'à¦¸à§à¦¬à¦°à¦¬à¦°à§à¦£ à¦“ à¦•à¦¾à¦°' },
-            { id: 'consonants', label: 'à¦¬à§à¦¯à¦žà§à¦œà¦¨à¦¬à¦°à§à¦£' },
-            { id: 'special', label: 'à¦¯à§à¦•à§à¦¤à¦¬à¦°à§à¦£ à¦“ à¦šà¦¿à¦¹à§à¦¨' },
+            { id: 'rules', label: 'মূল নিয়ম' },
+            { id: 'vowels', label: 'স্বরবর্ণ ও কার' },
+            { id: 'consonants', label: 'ব্যঞ্জনবর্ণ' },
+            { id: 'special', label: 'যুক্তবর্ণ ও চিহ্ন' },
           ].map(t => (
             <button
               key={t.id}
@@ -73,37 +73,37 @@ export default function BijoyGuide({ compact = false }: { compact?: boolean }) {
           <div className="grid md:grid-cols-2 gap-4 text-sm font-bangla">
             <div className="p-4 rounded-xl bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/40 space-y-2">
               <div className="font-bold text-purple-800 dark:text-purple-300 flex items-center gap-1.5">
-                <Keyboard size={16} /> à§§. à¦¹à§‹à¦® à¦°à§‹ (à¦†à¦™à§à¦²à§‡à¦° à¦…à¦¬à¦¸à§à¦¥à¦¾à¦¨)
+                <Keyboard size={16} /> ১. হোম রো (আঙুলের অবস্থান)
               </div>
               <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                à¦¬à¦¾à¦® à¦¹à¦¾à¦¤ à¦°à¦¾à¦–à§à¦¨ <span className="font-mono font-bold bg-white dark:bg-gray-800 px-1.5 py-0.5 rounded">A (à§ƒ) S (à§) D (à¦¿) F (à¦¾)</span> à¦•à§€-à¦¤à§‡ à¦à¦¬à¦‚ à¦¡à¦¾à¦¨ à¦¹à¦¾à¦¤ à¦°à¦¾à¦–à§à¦¨ <span className="font-mono font-bold bg-white dark:bg-gray-800 px-1.5 py-0.5 rounded">J (à¦•) K (à¦¤) L (à¦¦) ;</span> à¦•à§€-à¦¤à§‡à¥¤ <code className="font-mono font-bold">H</code>-à¦ à¦†à¦›à§‡ <strong>à¦¬</strong> à¦à¦¬à¦‚ <code className="font-mono font-bold">G</code> à¦¹à¦²à§‹ <strong>à¦²à¦¿à¦‚à¦• (à§)</strong> à¦•à§€à¥¤
+                বাম হাত রাখুন <span className="font-mono font-bold bg-white dark:bg-gray-800 px-1.5 py-0.5 rounded">A (ৃ) S (ু) D (ি) F (া)</span> কী-তে এবং ডান হাত রাখুন <span className="font-mono font-bold bg-white dark:bg-gray-800 px-1.5 py-0.5 rounded">J (ক) K (ত) L (দ) ;</span> কী-তে। <code className="font-mono font-bold">H</code>-এ আছে <strong>ব</strong> এবং <code className="font-mono font-bold">G</code> হলো <strong>লিংক (্)</strong> কী।
               </p>
             </div>
 
             <div className="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800/40 space-y-2">
               <div className="font-bold text-indigo-800 dark:text-indigo-300 flex items-center gap-1.5">
-                <Sparkles size={16} /> à§¨. à¦¸à§à¦¬à¦¾à¦­à¦¾à¦¬à¦¿à¦• à¦“ Shift à¦•à§€
+                <Sparkles size={16} /> ২. স্বাভাবিক ও Shift কী
               </div>
               <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                à¦ªà§à¦°à¦¤à¦¿à¦Ÿà¦¿ à¦¬à§‹à¦¤à¦¾à¦®à§‡à¦° à¦¨à¦¿à¦šà§‡à¦° à¦…à¦•à§à¦·à¦° à¦¸à¦°à¦¾à¦¸à¦°à¦¿ à¦šà¦¾à¦ªà¦²à§‡ à¦Ÿà¦¾à¦‡à¦ª à¦¹à¦¯à¦¼ (à¦¯à§‡à¦®à¦¨: <code className="font-mono">J â†’ à¦•</code>, <code className="font-mono">L â†’ à¦¦</code>) à¦à¦¬à¦‚ <strong>Shift + à¦•à§€</strong> à¦šà¦¾à¦ªà¦²à§‡ à¦‰à¦ªà¦°à§‡à¦° à¦…à¦•à§à¦·à¦° à¦Ÿà¦¾à¦‡à¦ª à¦¹à¦¯à¦¼ (à¦¯à§‡à¦®à¦¨: <code className="font-mono">Shift+J â†’ à¦–</code>, <code className="font-mono">Shift+L â†’ à¦§</code>)à¥¤
+                প্রতিটি বোতামের নিচের অক্ষর সরাসরি চাপলে টাইপ হয় (যেমন: <code className="font-mono">J → ক</code>, <code className="font-mono">L → দ</code>) এবং <strong>Shift + কী</strong> চাপলে উপরের অক্ষর টাইপ হয় (যেমন: <code className="font-mono">Shift+J → খ</code>, <code className="font-mono">Shift+L → ধ</code>)।
               </p>
             </div>
 
             <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-800/40 space-y-2">
               <div className="font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
-                <Info size={16} /> à§©. à¦²à¦¿à¦‚à¦• à¦•à§€ (G) à¦¦à¦¿à¦¯à¦¼à§‡ à¦¯à§à¦•à§à¦¤à¦¬à¦°à§à¦£ à¦“ à¦¸à§à¦¬à¦°à¦¬à¦°à§à¦£
+                <Info size={16} /> ৩. লিংক কী (G) দিয়ে যুক্তবর্ণ ও স্বরবর্ণ
               </div>
               <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                <strong>G</strong> à¦¹à¦²à§‹ à¦¬à¦¿à¦œà¦¯à¦¼à§‡à¦° à¦²à¦¿à¦‚à¦•/à¦¹à¦¸à¦¨à§à¦¤ (<strong className="text-base">à§</strong>) à¦•à§€à¥¤ à¦¯à§à¦•à§à¦¤à¦¬à¦°à§à¦£ à¦²à¦¿à¦–à¦¤à§‡: <code className="font-mono">J (à¦•) + G (à§) + Shift+N (à¦·) = à¦•à§à¦·</code>à¥¤ à¦†à¦° <strong>G + à¦•à¦¾à¦°</strong> à¦šà¦¾à¦ªà¦²à§‡ à¦ªà§‚à¦°à§à¦£ à¦¸à§à¦¬à¦°à¦¬à¦°à§à¦£ à¦¹à¦¯à¦¼ (à¦¯à§‡à¦®à¦¨: <code className="font-mono">G + F = à¦†</code>, <code className="font-mono">G + D = à¦‡</code>)à¥¤
+                <strong>G</strong> হলো বিজয়ের লিংক/হসন্ত (<strong className="text-base">্</strong>) কী। যুক্তবর্ণ লিখতে: <code className="font-mono">J (ক) + G (্) + Shift+N (ষ) = ক্ষ</code>। আর <strong>G + কার</strong> চাপলে পূর্ণ স্বরবর্ণ হয় (যেমন: <code className="font-mono">G + F = আ</code>, <code className="font-mono">G + D = ই</code>)।
               </p>
             </div>
 
             <div className="p-4 rounded-xl bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800/40 space-y-2">
               <div className="font-bold text-green-800 dark:text-green-300 flex items-center gap-1.5">
-                <Info size={16} /> à§ª. à¦¦à¦¾à¦à¦¡à¦¼à¦¿ (à¥¤), à¦°-à¦«à¦²à¦¾ à¦“ à¦¯-à¦«à¦²à¦¾
+                <Info size={16} /> ৪. দাঁড়ি (।), র-ফলা ও য-ফলা
               </div>
               <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                à¦¦à¦¾à¦à¦¡à¦¼à¦¿ (<strong className="text-base">à¥¤</strong>) à¦¦à¦¿à¦¤à§‡ <code className="font-mono font-bold">Shift + G</code> à¦šà¦¾à¦ªà§à¦¨à¥¤ à¦°-à¦«à¦²à¦¾ (<strong className="text-base">à§à¦°</strong>) à¦à¦° à¦œà¦¨à§à¦¯ <code className="font-mono font-bold">Z</code>, à¦¯-à¦«à¦²à¦¾ (<strong className="text-base">à§à¦¯</strong>) à¦à¦° à¦œà¦¨à§à¦¯ <code className="font-mono font-bold">Shift + Z</code> à¦à¦¬à¦‚ à¦°à§‡à¦« (<strong className="text-base">à¦°à§</strong>) à¦à¦° à¦œà¦¨à§à¦¯ <code className="font-mono font-bold">Shift + A</code> à¦šà¦¾à¦ªà§à¦¨à¥¤
+                দাঁড়ি (<strong className="text-base">।</strong>) দিতে <code className="font-mono font-bold">Shift + G</code> চাপুন। র-ফলা (<strong className="text-base">্র</strong>) এর জন্য <code className="font-mono font-bold">Z</code>, য-ফলা (<strong className="text-base">্য</strong>) এর জন্য <code className="font-mono font-bold">Shift + Z</code> এবং রেফ (<strong className="text-base">র্</strong>) এর জন্য <code className="font-mono font-bold">Shift + A</code> চাপুন।
               </p>
             </div>
           </div>
@@ -112,12 +112,12 @@ export default function BijoyGuide({ compact = false }: { compact?: boolean }) {
         {tab === 'vowels' && (
           <div className="space-y-4">
             <div className="p-3.5 rounded-xl bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800/40 text-xs font-bangla text-gray-700 dark:text-gray-300 space-y-1">
-              <div className="font-bold text-purple-800 dark:text-purple-300">à¦¬à¦¿à¦œà¦¯à¦¼à§‡ à¦ªà§‚à¦°à§à¦£ à¦¸à§à¦¬à¦°à¦¬à¦°à§à¦£ (à¦…â€“à¦”) à¦²à§‡à¦–à¦¾à¦° à¦¨à¦¿à¦¯à¦¼à¦® (G = à¦²à¦¿à¦‚à¦• à¦•à§€):</div>
+              <div className="font-bold text-purple-800 dark:text-purple-300">বিজয়ে পূর্ণ স্বরবর্ণ (অ–ঔ) লেখার নিয়ম (G = লিংক কী):</div>
               <div>
-                <strong>à¦…</strong> = <code className="font-mono font-bold">Shift + F</code> Â· <strong>à¦†</strong> = <code className="font-mono font-bold">G + F</code> Â· <strong>à¦‡</strong> = <code className="font-mono font-bold">G + D</code> Â· <strong>à¦ˆ</strong> = <code className="font-mono font-bold">G + Shift+D</code> Â· <strong>à¦‰</strong> = <code className="font-mono font-bold">G + S</code> Â· <strong>à¦Š</strong> = <code className="font-mono font-bold">G + Shift+S</code>
+                <strong>অ</strong> = <code className="font-mono font-bold">Shift + F</code> · <strong>আ</strong> = <code className="font-mono font-bold">G + F</code> · <strong>ই</strong> = <code className="font-mono font-bold">G + D</code> · <strong>ঈ</strong> = <code className="font-mono font-bold">G + Shift+D</code> · <strong>উ</strong> = <code className="font-mono font-bold">G + S</code> · <strong>ঊ</strong> = <code className="font-mono font-bold">G + Shift+S</code>
               </div>
               <div>
-                <strong>à¦‹</strong> = <code className="font-mono font-bold">G + A</code> Â· <strong>à¦</strong> = <code className="font-mono font-bold">G + C</code> Â· <strong>à¦</strong> = <code className="font-mono font-bold">G + Shift+C</code> Â· <strong>à¦“</strong> = <code className="font-mono font-bold">X</code> Â· <strong>à¦”</strong> = <code className="font-mono font-bold">G + Shift+X</code> Â· <strong>à§‹-à¦•à¦¾à¦°</strong> = <code className="font-mono font-bold">C + F</code> Â· <strong>à§Œ-à¦•à¦¾à¦°</strong> = <code className="font-mono font-bold">Shift+X</code>
+                <strong>ঋ</strong> = <code className="font-mono font-bold">G + A</code> · <strong>এ</strong> = <code className="font-mono font-bold">G + C</code> · <strong>ঐ</strong> = <code className="font-mono font-bold">G + Shift+C</code> · <strong>ও</strong> = <code className="font-mono font-bold">X</code> · <strong>ঔ</strong> = <code className="font-mono font-bold">G + Shift+X</code> · <strong>ো-কার</strong> = <code className="font-mono font-bold">C + F</code> · <strong>ৌ-কার</strong> = <code className="font-mono font-bold">Shift+X</code>
               </div>
             </div>
 
@@ -153,7 +153,7 @@ export default function BijoyGuide({ compact = false }: { compact?: boolean }) {
                   </span>
                   <div className="text-right font-bangla">
                     <div className="text-base font-bold text-gray-900 dark:text-white">{k.normal}</div>
-                    <div className="text-xs text-purple-600 dark:text-purple-400">â‡§ {k.shifted}</div>
+                    <div className="text-xs text-purple-600 dark:text-purple-400">⇧ {k.shifted}</div>
                   </div>
                 </div>
               );
@@ -181,32 +181,32 @@ export default function BijoyGuide({ compact = false }: { compact?: boolean }) {
               })}
             </div>
             <div className="p-3 rounded-xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-xs text-gray-600 dark:text-gray-300 font-bangla">
-              <strong>à¦¬à¦¾à¦‚à¦²à¦¾ à¦¸à¦‚à¦–à§à¦¯à¦¾ (0â€“9):</strong> à¦¸à¦°à¦¾à¦¸à¦°à¦¿ <code className="font-mono">0â€“9</code> à¦šà¦¾à¦ªà¦²à§‡ <strong>à§¦â€“à§¯</strong> à¦¹à¦¬à§‡à¥¤ <code className="font-mono">Shift + 4</code> = <strong>à§³</strong> (à¦Ÿà¦¾à¦•à¦¾), <code className="font-mono">Shift + 7</code> = <strong>à¦</strong> (à¦šà¦¨à§à¦¦à§à¦°à¦¬à¦¿à¦¨à§à¦¦à§), <code className="font-mono">\</code> = <strong>à§Ž</strong> à¦à¦¬à¦‚ <code className="font-mono">Shift + \</code> = <strong>à¦ƒ</strong>à¥¤
+              <strong>বাংলা সংখ্যা (0–9):</strong> সরাসরি <code className="font-mono">0–9</code> চাপলে <strong>০–৯</strong> হবে। <code className="font-mono">Shift + 4</code> = <strong>৳</strong> (টাকা), <code className="font-mono">Shift + 7</code> = <strong>ঁ</strong> (চন্দ্রবিন্দু), <code className="font-mono">\</code> = <strong>ৎ</strong> এবং <code className="font-mono">Shift + \</code> = <strong>ঃ</strong>।
             </div>
 
             <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-xs font-bangla space-y-2">
               <div className="font-bold text-amber-800 dark:text-amber-300 text-sm">
-                à¦¯à§à¦•à§à¦¤à¦¾à¦•à§à¦·à¦° à¦¤à§ˆà¦°à¦¿ à¦•à¦°à¦¾à¦° à¦¨à¦¿à¦¯à¦¼à¦® à¦“ à¦‰à¦¦à¦¾à¦¹à¦°à¦£ (G = à¦¹à¦¸à¦¨à§à¦¤ / à§):
+                যুক্তাক্ষর তৈরি করার নিয়ম ও উদাহরণ (G = হসন্ত / ্):
               </div>
               <p className="text-gray-600 dark:text-gray-300">
-                à¦¦à§à¦Ÿà¦¿ à¦¬à¦°à§à¦£ à¦¯à§à¦•à§à¦¤ à¦•à¦°à¦¤à§‡: <strong>à¦ªà§à¦°à¦¥à¦® à¦¬à¦°à§à¦£ + <code className="font-mono font-bold">g</code> + à¦¦à§à¦¬à¦¿à¦¤à§€à¦¯à¦¼ à¦¬à¦°à§à¦£</strong>à¥¤ à¦¤à¦¿à¦¨à¦Ÿà¦¿ à¦¬à¦°à§à¦£ à¦¯à§à¦•à§à¦¤ à¦•à¦°à¦¤à§‡ à¦®à¦¾à¦à¦–à¦¾à¦¨à§‡ à¦†à¦¬à¦¾à¦° <code className="font-mono font-bold">g</code> à¦šà¦¾à¦ªà§à¦¨ (à¦¯à§‡à¦®à¦¨: <code className="font-mono">à¦¤ + g + à¦¤ + g + à¦¬ = à¦¤à§à¦¤à§à¦¬</code>)à¥¤
+                দুটি বর্ণ যুক্ত করতে: <strong>প্রথম বর্ণ + <code className="font-mono font-bold">g</code> + দ্বিতীয় বর্ণ</strong>। তিনটি বর্ণ যুক্ত করতে মাঝখানে আবার <code className="font-mono font-bold">g</code> চাপুন (যেমন: <code className="font-mono">ত + g + ত + g + ব = ত্ত্ব</code>)।
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 pt-1 text-gray-700 dark:text-gray-200">
-                <div><code className="font-mono">à¦¹+g+à¦®</code> = <strong>à¦¹à§à¦®</strong> (à¦¬à§à¦°à¦¾à¦¹à§à¦®)</div>
-                <div><code className="font-mono">à¦•+g+à¦·</code> = <strong>à¦•à§à¦·</strong> (à¦…à¦•à§à¦·à¦°)</div>
-                <div><code className="font-mono">à¦¦+g+à¦®</code> = <strong>à¦¦à§à¦®</strong> (à¦ªà¦¦à§à¦®à¦¾)</div>
-                <div><code className="font-mono">à¦¤+g+à¦®</code> = <strong>à¦¤à§à¦®</strong> (à¦†à¦¤à§à¦®à¦¾)</div>
-                <div><code className="font-mono">à¦·+g+à¦£</code> = <strong>à¦·à§à¦£</strong> (à¦•à§ƒà¦·à§à¦£)</div>
-                <div><code className="font-mono">à¦¹+g+à¦¨</code> = <strong>à¦¹à§à¦¨</strong> (à¦šà¦¿à¦¹à§à¦¨)</div>
-                <div><code className="font-mono">à¦¦+g+à¦§</code> = <strong>à¦¦à§à¦§</strong> (à¦¶à§à¦¦à§à¦§)</div>
-                <div><code className="font-mono">à¦œ+g+à¦ž</code> = <strong>à¦œà§à¦ž</strong> (à¦¬à¦¿à¦œà§à¦žà¦¾à¦¨)</div>
-                <div><code className="font-mono">à¦ž+g+à¦œ</code> = <strong>à¦žà§à¦œ</strong> (à¦…à¦žà§à¦œà¦²à¦¿)</div>
-                <div><code className="font-mono">à¦ž+g+à¦š</code> = <strong>à¦žà§à¦š</strong> (à¦…à¦žà§à¦šà¦²)</div>
-                <div><code className="font-mono">à¦ž+g+à¦›</code> = <strong>à¦žà§à¦›</strong> (à¦…à¦¬à¦¾à¦žà§à¦›à¦¿à¦¤)</div>
-                <div><code className="font-mono">à¦ž+g+à¦</code> = <strong>à¦žà§à¦</strong> (à¦à¦žà§à¦à¦¾)</div>
-                <div><code className="font-mono">à¦²+g+à¦•</code> = <strong>à¦²à§à¦•</strong> (à¦¶à§à¦²à§à¦•)</div>
-                <div><code className="font-mono">à¦• + z</code> = <strong>à¦•à§à¦°</strong> (à¦¶à§à¦•à§à¦°à¦¬à¦¾à¦°)</div>
-                <div><code className="font-mono">à¦¬ + Shift+z</code> = <strong>à¦¬à§à¦¯</strong> (à¦¬à§à¦¯à¦°à§à¦¥)</div>
+                <div><code className="font-mono">হ+g+ম</code> = <strong>হ্ম</strong> (ব্রাহ্ম)</div>
+                <div><code className="font-mono">ক+g+ষ</code> = <strong>ক্ষ</strong> (অক্ষর)</div>
+                <div><code className="font-mono">দ+g+ম</code> = <strong>দ্ম</strong> (পদ্মা)</div>
+                <div><code className="font-mono">ত+g+ম</code> = <strong>ত্ম</strong> (আত্মা)</div>
+                <div><code className="font-mono">ষ+g+ণ</code> = <strong>ষ্ণ</strong> (কৃষ্ণ)</div>
+                <div><code className="font-mono">হ+g+ন</code> = <strong>হ্ন</strong> (চিহ্ন)</div>
+                <div><code className="font-mono">দ+g+ধ</code> = <strong>দ্ধ</strong> (শুদ্ধ)</div>
+                <div><code className="font-mono">জ+g+ঞ</code> = <strong>জ্ঞ</strong> (বিজ্ঞান)</div>
+                <div><code className="font-mono">ঞ+g+জ</code> = <strong>ঞ্জ</strong> (অঞ্জলি)</div>
+                <div><code className="font-mono">ঞ+g+চ</code> = <strong>ঞ্চ</strong> (অঞ্চল)</div>
+                <div><code className="font-mono">ঞ+g+ছ</code> = <strong>ঞ্ছ</strong> (অবাঞ্ছিত)</div>
+                <div><code className="font-mono">ঞ+g+ঝ</code> = <strong>ঞ্ঝ</strong> (ঝঞ্ঝা)</div>
+                <div><code className="font-mono">ল+g+ক</code> = <strong>ল্ক</strong> (শুল্ক)</div>
+                <div><code className="font-mono">ক + z</code> = <strong>ক্র</strong> (শুক্রবার)</div>
+                <div><code className="font-mono">ব + Shift+z</code> = <strong>ব্য</strong> (ব্যর্থ)</div>
               </div>
             </div>
           </div>

@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/server/prisma';
 import { verifyPassword, signToken, UserRole } from '@/lib/server/auth';
 import { successResponse, errorResponse } from '@/lib/server/api';

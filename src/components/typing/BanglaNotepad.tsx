@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { convertAvroToUnicode } from '@/lib/typing/avro-engine';
 import { getBijoyChar, composeBijoyInput } from '@/lib/typing/bijoy-engine';
@@ -29,8 +29,8 @@ export default function BanglaNotepad({ mode, virtualKeyInput, onPressedKey }: B
 
       if (code === 'Backspace' || keyChar === 'Backspace') {
         if (mode === 'ENGLISH') {
-        setText(prev => prev + keyChar);
-      } else if (mode === 'AVRO') {
+          setText(prev => prev.slice(0, -1));
+        } else if (mode === 'AVRO') {
           setAvroBuffer(prev => {
             const nextBuf = prev.slice(0, -1);
             setText(convertAvroToUnicode(nextBuf));
@@ -48,8 +48,8 @@ export default function BanglaNotepad({ mode, virtualKeyInput, onPressedKey }: B
 
       if (code === 'Enter' || keyChar === '\n') {
         if (mode === 'ENGLISH') {
-        setText(prev => prev + keyChar);
-      } else if (mode === 'AVRO') {
+          setText(prev => prev + '\n');
+        } else if (mode === 'AVRO') {
           setAvroBuffer(prev => {
             const nextBuf = prev + '\n';
             setText(convertAvroToUnicode(nextBuf));
@@ -83,7 +83,7 @@ export default function BanglaNotepad({ mode, virtualKeyInput, onPressedKey }: B
     if (!virtualKeyInput) return;
     const { code, shift } = virtualKeyInput;
     const keyChar = getEnglishCharFromCode(code, shift);
-    if (keyChar || mode === 'BIJOY') {
+    if (keyChar || mode === 'BIJOY' || code === 'Backspace' || code === 'Enter') {
       handleInputKey(code, keyChar, shift);
     }
     boxRef.current?.focus();
@@ -105,7 +105,7 @@ export default function BanglaNotepad({ mode, virtualKeyInput, onPressedKey }: B
   const handleCopy = () => {
     if (!text) return;
     navigator.clipboard.writeText(text);
-    toast.success(isEn ? 'Text copied!' : 'à¦²à§‡à¦–à¦¾ à¦•à¦ªà¦¿ à¦¹à¦¯à¦¼à§‡à¦›à§‡!');
+    toast.success(isEn ? 'Text copied!' : 'লেখা কপি হয়েছে!');
   };
 
   const handleDownload = () => {
@@ -117,7 +117,7 @@ export default function BanglaNotepad({ mode, virtualKeyInput, onPressedKey }: B
     a.download = `${isEn ? 'english-note' : 'bangla-note'}-${Date.now()}.txt`;
     a.click();
     URL.revokeObjectURL(url);
-    toast.success(isEn ? 'Note downloaded!' : 'à¦¨à§‹à¦Ÿ à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡ à¦¹à¦¯à¦¼à§‡à¦›à§‡!');
+    toast.success(isEn ? 'Note downloaded!' : 'নোট ডাউনলোড হয়েছে!');
   };
 
   const handleClear = () => {
@@ -134,21 +134,21 @@ export default function BanglaNotepad({ mode, virtualKeyInput, onPressedKey }: B
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-200 font-bangla">
           <FileText size={17} className="text-indigo-600" />
-          <span>{mode === 'ENGLISH' ? 'Free English Notepad' : `à¦«à§à¦°à¦¿ à¦¬à¦¾à¦‚à¦²à¦¾ à¦¨à§‹à¦Ÿà¦ªà§à¦¯à¦¾à¦¡ (${mode === 'AVRO' ? 'Avro à¦«à§‹à¦¨à§‡à¦Ÿà¦¿à¦•' : 'à¦¬à¦¿à¦œà¦¯à¦¼ à¦•à§€à¦¬à§‹à¦°à§à¦¡'})`}</span>
+          <span>{mode === 'ENGLISH' ? 'Free English Notepad' : `ফ্রি বাংলা নোটপ্যাড (${mode === 'AVRO' ? 'Avro ফোনেটিক' : 'বিজয় কীবোর্ড'})`}</span>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-xs text-gray-500 font-bangla px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-700">
-            {isEn ? `Words: ${wordCount} Â· Chars: ${charCount}` : `à¦¶à¦¬à§à¦¦: ${wordCount} Â· à¦…à¦•à§à¦·à¦°: ${charCount}`}
+            {isEn ? `Words: ${wordCount} · Chars: ${charCount}` : `শব্দ: ${wordCount} · অক্ষর: ${charCount}`}
           </span>
           <button type="button" onClick={handleCopy} disabled={!text} className="btn-secondary text-xs py-1.5 px-3 flex items-center gap-1 font-bangla">
-            <Copy size={13} /> {isEn ? 'Copy' : 'à¦•à¦ªà¦¿'}
+            <Copy size={13} /> {isEn ? 'Copy' : 'কপি'}
           </button>
           <button type="button" onClick={handleDownload} disabled={!text} className="btn-secondary text-xs py-1.5 px-3 flex items-center gap-1 font-bangla">
-            <Download size={13} /> {isEn ? 'Save (.txt)' : 'à¦¸à§‡à¦­ (.txt)'}
+            <Download size={13} /> {isEn ? 'Save (.txt)' : 'সেভ (.txt)'}
           </button>
           <button type="button" onClick={handleClear} disabled={!text} className="btn-secondary text-xs py-1.5 px-3 flex items-center gap-1 text-red-500 hover:text-red-600 font-bangla">
-            <Trash2 size={13} /> {isEn ? 'Clear' : 'à¦®à§à¦›à§à¦¨'}
+            <Trash2 size={13} /> {isEn ? 'Clear' : 'মুছুন'}
           </button>
         </div>
       </div>
@@ -163,8 +163,8 @@ export default function BanglaNotepad({ mode, virtualKeyInput, onPressedKey }: B
           mode === 'ENGLISH'
             ? 'Type anything freely in English...'
             : mode === 'AVRO'
-              ? 'à¦à¦–à¦¾à¦¨à§‡ à¦¯à¦¾ à¦–à§à¦¶à¦¿ à¦¬à¦¾à¦‚à¦²à¦¾à¦¯à¦¼ à¦Ÿà¦¾à¦‡à¦ª à¦•à¦°à§à¦¨... (à¦¯à§‡à¦®à¦¨: ami banglay likhchi.)'
-              : 'à¦à¦–à¦¾à¦¨à§‡ à¦¬à¦¿à¦œà¦¯à¦¼ à¦•à§€à¦¬à§‹à¦°à§à¦¡à§‡ à¦¯à¦¾ à¦–à§à¦¶à¦¿ à¦¬à¦¾à¦‚à¦²à¦¾à¦¯à¦¼ à¦Ÿà¦¾à¦‡à¦ª à¦•à¦°à§à¦¨...'
+              ? 'এখানে যা খুশি বাংলায় টাইপ করুন... (যেমন: ami banglay likhchi.)'
+              : 'এখানে বিজয় কীবোর্ডে যা খুশি বাংলায় টাইপ করুন...'
         }
         className="w-full p-5 rounded-2xl border-2 border-gray-200 dark:border-gray-700 focus:border-indigo-500 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 font-bangla text-xl leading-relaxed outline-none resize-y"
       />

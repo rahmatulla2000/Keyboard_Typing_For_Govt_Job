@@ -1,4 +1,4 @@
-﻿import { NextRequest } from 'next/server';
+import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/server/prisma';
 import { getUserFromRequest, successResponse, errorResponse } from '@/lib/server/api';
 import { generateEnrollCode } from '@/lib/server/auth';

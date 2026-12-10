@@ -1,4 +1,4 @@
-﻿import { NextRequest } from 'next/server';
+import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/server/prisma';
 import { resolveUserIdOrDevice, successResponse, errorResponse } from '@/lib/server/api';
 import { generateLessonScreens } from '@/lib/typing/lesson-screens';

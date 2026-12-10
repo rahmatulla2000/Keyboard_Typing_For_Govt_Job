@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import { useState, Suspense } from 'react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import TypingEngine, { type KeyGuidanceState, type VirtualKeyInput } from '@/components/typing/TypingEngine';
@@ -6,7 +6,7 @@ import VirtualKeyboard from '@/components/typing/VirtualKeyboard';
 import BanglaNotepad from '@/components/typing/BanglaNotepad';
 import { useSearchParams } from 'next/navigation';
 import { type TypingStats } from '@/lib/typing/typing-utils';
-import { Keyboard, RefreshCw } from 'lucide-react';
+import { Keyboard, RefreshCw, RotateCcw } from 'lucide-react';
 import { clsx } from 'clsx';
 import UsernameGate from '@/components/auth/UsernameGate';
 import { useAuthStore } from '@/store/auth-store';
@@ -14,34 +14,34 @@ import { useTrackStore } from '@/store/track-store';
 import toast from 'react-hot-toast';
 
 const LETTER_DRILLS_AVRO = [
-  'à¦… à¦… à¦… à¦† à¦† à¦† à¦‡ à¦‡ à¦‡ à¦ˆ à¦ˆ à¦ˆ à¦‰ à¦‰ à¦‰ à¦Š à¦Š à¦Š',
-  'à¦• à¦• à¦• à¦– à¦– à¦– à¦— à¦— à¦— à¦˜ à¦˜ à¦˜ à¦™ à¦™ à¦™',
-  'à¦š à¦š à¦š à¦› à¦› à¦› à¦œ à¦œ à¦œ à¦ à¦ à¦',
-  'à¦ª à¦ª à¦ª à¦« à¦« à¦« à¦¬ à¦¬ à¦¬ à¦­ à¦­ à¦­ à¦® à¦® à¦®',
-  'à¦¯ à¦¯ à¦¯ à¦° à¦° à¦° à¦² à¦² à¦² à¦¶ à¦¶ à¦¶ à¦¸ à¦¸ à¦¸ à¦¹ à¦¹ à¦¹',
+  'অ অ অ আ আ আ ই ই ই ঈ ঈ ঈ উ উ উ ঊ ঊ ঊ',
+  'ক ক ক খ খ খ গ গ গ ঘ ঘ ঘ ঙ ঙ ঙ',
+  'চ চ চ ছ ছ ছ জ জ জ ঝ ঝ ঝ',
+  'প প প ফ ফ ফ ব ব ব ভ ভ ভ ম ম ম',
+  'য য য র র র ল ল ল শ শ শ স স স হ হ হ',
 ];
 
 const LETTER_DRILLS_BIJOY = [
-  'à¦… à¦… à¦† à¦† à¦‡ à¦‡ à¦ˆ à¦ˆ à¦‰ à¦‰ à¦Š à¦Š à¦‹ à¦‹ à¦ à¦ à¦ à¦ à¦“ à¦“ à¦” à¦”',
-  'à¦¬ à¦¬ à¦• à¦• à¦¤ à¦¤ à¦¦ à¦¦ à¦­ à¦­ à¦– à¦– à¦¥ à¦¥ à¦§ à¦§',
-  'à¦™ à¦™ à¦¯ à¦¯ à¦¡ à¦¡ à¦ª à¦ª à¦Ÿ à¦Ÿ à¦š à¦š à¦œ à¦œ à¦¹ à¦¹ à¦— à¦— à¦¡à¦¼ à¦¡à¦¼',
-  'à¦° à¦° à¦¨ à¦¨ à¦¸ à¦¸ à¦® à¦® à¦² à¦² à¦£ à¦£ à¦· à¦· à¦¶ à¦¶',
-  'à¦‚ à¦‚ à¦¯à¦¼ à¦¯à¦¼ à¦¢ à¦¢ à¦« à¦« à¦  à¦  à¦› à¦› à¦ à¦ à¦ž à¦ž à¦˜ à¦˜ à¦¢à¦¼ à¦¢à¦¼',
-  'à¦¾ à¦¾ à¦¿ à¦¿ à§€ à§€ à§ à§ à§‚ à§‚ à§ƒ à§ƒ à§‡ à§‡ à§ˆ à§ˆ à§‹ à§‹ à§Œ à§Œ',
+  'অ অ আ আ ই ই ঈ ঈ উ উ ঊ ঊ ঋ ঋ এ এ ঐ ঐ ও ও ঔ ঔ',
+  'ব ব ক ক ত ত দ দ ভ ভ খ খ থ থ ধ ধ',
+  'ঙ ঙ য য ড ড প প ট ট চ চ জ জ হ হ গ গ ড় ড়',
+  'র র ন ন স স ম ম ল ল ণ ণ ষ ষ শ শ',
+  'ং ং য় য় ঢ ঢ ফ ফ ঠ ঠ ছ ছ ঝ ঝ ঞ ঞ ঘ ঘ ঢ় ঢ়',
+  'া া ি ি ী ী ু ু ূ ূ ৃ ৃ ে ে ৈ ৈ ো ো ৌ ৌ',
 ];
 
 const PRACTICE_TEXTS = {
   letter: LETTER_DRILLS_AVRO,
-  word: ['à¦†à¦®à¦¿', 'à¦¤à§à¦®à¦¿', 'à¦¸à§‡', 'à¦†à¦®à¦°à¦¾', 'à¦¤à¦¾à¦°à¦¾', 'à¦¬à¦¾à¦‚à¦²à¦¾', 'à¦¢à¦¾à¦•à¦¾', 'à¦¬à¦¾à¦¡à¦¼à¦¿', 'à¦ªà¦¾à¦¨à¦¿', 'à¦­à¦¾à¦¤', 'à¦®à¦¾à¦›', 'à¦—à¦°à§', 'à¦®à¦¾à¦¨à§à¦·', 'à¦¸à§à¦•à§à¦²', 'à¦•à¦²à§‡à¦œ'],
+  word: ['আমি', 'তুমি', 'সে', 'আমরা', 'তারা', 'বাংলা', 'ঢাকা', 'বাড়ি', 'পানি', 'ভাত', 'মাছ', 'গরু', 'মানুষ', 'স্কুল', 'কলেজ'],
   sentence: [
-    'à¦†à¦®à¦¿ à¦¬à¦¾à¦‚à¦²à¦¾à¦¯à¦¼ à¦•à¦¥à¦¾ à¦¬à¦²à¦¿à¥¤',
-    'à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦†à¦®à¦¾à¦° à¦¦à§‡à¦¶à¥¤',
-    'à¦à¦‡ à¦¦à§‡à¦¶à§‡ à¦…à¦¨à§‡à¦• à¦¨à¦¦à§€ à¦†à¦›à§‡à¥¤',
-    'à¦†à¦®à¦¿ à¦¸à§à¦•à§à¦²à§‡ à¦ªà¦¡à¦¼à¦¿à¥¤',
+    'আমি বাংলায় কথা বলি।',
+    'বাংলাদেশ আমার দেশ।',
+    'এই দেশে অনেক নদী আছে।',
+    'আমি স্কুলে পড়ি।',
   ],
   paragraph: [
-    'à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦¦à¦•à§à¦·à¦¿à¦£ à¦à¦¶à¦¿à¦¯à¦¼à¦¾à¦° à¦à¦•à¦Ÿà¦¿ à¦¦à§‡à¦¶à¥¤ à¦à¦‡ à¦¦à§‡à¦¶à§‡à¦° à¦°à¦¾à¦œà¦§à¦¾à¦¨à§€ à¦¢à¦¾à¦•à¦¾à¥¤ à¦¬à¦¾à¦‚à¦²à¦¾ à¦à¦‡ à¦¦à§‡à¦¶à§‡à¦° à¦ªà§à¦°à¦§à¦¾à¦¨ à¦­à¦¾à¦·à¦¾à¥¤',
-    'à¦¶à¦¿à¦•à§à¦·à¦¾ à¦œà¦¾à¦¤à¦¿à¦° à¦®à§‡à¦°à§à¦¦à¦£à§à¦¡à¥¤ à¦à¦•à¦Ÿà¦¿ à¦¶à¦¿à¦•à§à¦·à¦¿à¦¤ à¦œà¦¾à¦¤à¦¿ à¦¸à¦¬ à¦¬à¦¾à¦§à¦¾ à¦…à¦¤à¦¿à¦•à§à¦°à¦® à¦•à¦°à¦¤à§‡ à¦ªà¦¾à¦°à§‡à¥¤ à¦¤à¦¾à¦‡ à¦¸à¦•à¦²à§‡à¦° à¦¶à¦¿à¦•à§à¦·à¦¾à¦° à¦¸à§à¦¯à§‹à¦— à¦¨à¦¿à¦¶à§à¦šà¦¿à¦¤ à¦•à¦°à¦¤à§‡ à¦¹à¦¬à§‡à¥¤',
+    'বাংলাদেশ দক্ষিণ এশিয়ার একটি দেশ। এই দেশের রাজধানী ঢাকা। বাংলা এই দেশের প্রধান ভাষা।',
+    'শিক্ষা জাতির মেরুদণ্ড। একটি শিক্ষিত জাতি সব বাধা অতিক্রম করতে পারে। তাই সকলের শিক্ষার সুযোগ নিশ্চিত করতে হবে।',
   ],
 };
 
@@ -105,14 +105,19 @@ function PracticeContent() {
     setLastStats(null);
   };
 
+  const retry = () => {
+    setPracticeKey(k => k + 1);
+    setLastStats(null);
+  };
+
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-bangla">
-          {track === 'EN' ? 'English Typing Practice' : 'à¦Ÿà¦¾à¦‡à¦ªà¦¿à¦‚ à¦…à¦¨à§à¦¶à§€à¦²à¦¨'}
+          {track === 'EN' ? 'English Typing Practice' : 'টাইপিং অনুশীলন'}
         </h1>
         <p className="text-gray-500 text-sm font-bangla mt-1">
-          {track === 'EN' ? 'Practice letters, words, sentences, or free-type in Notepad' : 'à¦¨à¦¿à¦œà§‡à¦° à¦—à¦¤à¦¿à¦¤à§‡ à¦…à¦¨à§à¦¶à§€à¦²à¦¨ à¦•à¦°à§à¦¨'}
+          {track === 'EN' ? 'Practice letters, words, sentences, or free-type in Notepad' : 'নিজের গতিতে অনুশীলন করুন'}
         </p>
       </div>
 
@@ -127,7 +132,7 @@ function PracticeContent() {
               {(['AVRO', 'BIJOY'] as const).map(m => (
                 <button key={m} onClick={() => { setMode(m); setPracticeKey(k => k + 1); }}
                   className={clsx('px-4 py-2 rounded-xl text-sm font-medium', mode === m ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300')}>
-                  {m === 'AVRO' ? 'Avro' : 'à¦¬à¦¿à¦œà¦¯à¦¼'}
+                  {m === 'AVRO' ? 'Avro' : 'বিজয়'}
                 </button>
               ))}
             </div>
@@ -137,11 +142,11 @@ function PracticeContent() {
 
           <div className="flex gap-2">
             {([
-              { value: 'letter', label: track === 'EN' ? 'Letters' : 'à¦¬à¦°à§à¦£à¦®à¦¾à¦²à¦¾' },
-              { value: 'word', label: track === 'EN' ? 'Words' : 'à¦¶à¦¬à§à¦¦' },
-              { value: 'sentence', label: track === 'EN' ? 'Sentences' : 'à¦¬à¦¾à¦•à§à¦¯' },
-              { value: 'paragraph', label: track === 'EN' ? 'Paragraphs' : 'à¦…à¦¨à§à¦šà§à¦›à§‡à¦¦' },
-              { value: 'notepad', label: track === 'EN' ? 'Free Type (Notepad)' : 'à¦«à§à¦°à¦¿ à¦Ÿà¦¾à¦‡à¦ª (Notepad)' },
+              { value: 'letter', label: track === 'EN' ? 'Letters' : 'বর্ণমালা' },
+              { value: 'word', label: track === 'EN' ? 'Words' : 'শব্দ' },
+              { value: 'sentence', label: track === 'EN' ? 'Sentences' : 'বাক্য' },
+              { value: 'paragraph', label: track === 'EN' ? 'Paragraphs' : 'অনুচ্ছেদ' },
+              { value: 'notepad', label: track === 'EN' ? 'Free Type (Notepad)' : 'ফ্রি টাইপ (Notepad)' },
             ] as const).map(t => (
               <button key={t.value} onClick={() => { setType(t.value); setPracticeKey(k => k + 1); setTextIdx(0); }}
                 className={clsx('px-3 py-1.5 rounded-lg text-sm font-bangla', type === t.value ? 'bg-purple-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300')}>
@@ -154,9 +159,20 @@ function PracticeContent() {
             <button onClick={() => setShowKeyboard(!showKeyboard)}
               className={clsx('btn-secondary text-sm py-2 px-3 flex items-center gap-1', showKeyboard && 'bg-indigo-50 border-indigo-200 text-indigo-600')}>
               <Keyboard size={15} />
-              <span className="hidden sm:inline font-bangla">{track === 'EN' ? 'Keyboard' : 'à¦•à§€à¦¬à§‹à¦°à§à¦¡'}</span>
+              <span className="hidden sm:inline font-bangla">{track === 'EN' ? 'Keyboard' : 'কীবোর্ড'}</span>
             </button>
-            <button onClick={next} className="btn-secondary text-sm py-2 px-3 flex items-center gap-1">
+            {type !== 'notepad' && (
+              <button
+                type="button"
+                onClick={retry}
+                title={track === 'EN' ? 'Retry' : 'আবার চেষ্টা করুন'}
+                className="btn-secondary text-sm py-2 px-3 flex items-center gap-1 font-bangla"
+              >
+                <RotateCcw size={15} />
+                <span className="hidden sm:inline">{track === 'EN' ? 'Retry' : 'রিট্রাই'}</span>
+              </button>
+            )}
+            <button onClick={next} title={track === 'EN' ? 'Next' : 'পরবর্তী'} className="btn-secondary text-sm py-2 px-3 flex items-center gap-1">
               <RefreshCw size={15} />
             </button>
           </div>
@@ -204,7 +220,7 @@ function PracticeContent() {
                 const json = await res.json();
                 if (json.success) {
                   window.dispatchEvent(new Event('bt-xp-updated'));
-                  toast.success(track === 'EN' ? `Practice completed! +${json.data.xpEarned} XP` : `à¦…à¦¨à§à¦¶à§€à¦²à¦¨ à¦¸à¦®à§à¦ªà¦¨à§à¦¨! +${json.data.xpEarned} XP`);
+                  toast.success(track === 'EN' ? `Practice completed! +${json.data.xpEarned} XP` : `অনুশীলন সম্পন্ন! +${json.data.xpEarned} XP`);
                 }
               } catch {
                 // ignore
@@ -233,9 +249,12 @@ function PracticeContent() {
       )}
 
       {lastStats && (
-        <div className="text-center">
+        <div className="flex items-center justify-center gap-3 flex-wrap">
+          <button onClick={retry} className="btn-secondary px-6 py-3 flex items-center gap-2 font-bangla">
+            <RotateCcw size={16} /> {track === 'EN' ? 'Retry' : 'আবার চেষ্টা করুন'}
+          </button>
           <button onClick={next} className="btn-primary px-8 py-3 font-bangla">
-            {track === 'EN' ? 'Next Practice â†’' : 'à¦ªà¦°à¦¬à¦°à§à¦¤à§€ à¦…à¦¨à§à¦¶à§€à¦²à¦¨ â†’'}
+            {track === 'EN' ? 'Next Practice →' : 'পরবর্তী অনুশীলন →'}
           </button>
         </div>
       )}
@@ -247,7 +266,7 @@ export default function PracticePage() {
   return (
     <DashboardLayout>
       <UsernameGate>
-        <Suspense fallback={<div className="p-6 text-center font-bangla">à¦²à§‹à¦¡ à¦¹à¦šà§à¦›à§‡...</div>}>
+        <Suspense fallback={<div className="p-6 text-center font-bangla">লোড হচ্ছে...</div>}>
           <PracticeContent />
         </Suspense>
       </UsernameGate>

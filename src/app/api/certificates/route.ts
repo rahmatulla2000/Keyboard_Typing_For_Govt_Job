@@ -1,4 +1,4 @@
-﻿import { NextRequest } from 'next/server';
+import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/server/prisma';
 import { getUserFromRequest, resolveUserIdOrDevice, successResponse, errorResponse } from '@/lib/server/api';
 
@@ -60,15 +60,15 @@ export async function POST(req: NextRequest) {
     if (!title) return errorResponse('Certificate title is required');
 
     if (!['speed_test', 'speed_test_en'].includes(type)) {
-      return errorResponse('à¦¸à¦¾à¦°à§à¦Ÿà¦¿à¦«à¦¿à¦•à§‡à¦Ÿ à¦¶à§à¦§à§à¦®à¦¾à¦¤à§à¦° à¦Ÿà¦¾à¦‡à¦ªà¦¿à¦‚ à¦Ÿà§‡à¦¸à§à¦Ÿà§‡à¦° à¦œà¦¨à§à¦¯ à¦ªà§à¦°à¦¦à¦¾à¦¨ à¦•à¦°à¦¾ à¦¹à¦¯à¦¼', 400);
+      return errorResponse('সার্টিফিকেট শুধুমাত্র টাইপিং টেস্টের জন্য প্রদান করা হয়', 400);
     }
 
     if (typeof wpm !== 'number' || wpm < 20) {
-      return errorResponse('à¦¸à¦¾à¦°à§à¦Ÿà¦¿à¦«à¦¿à¦•à§‡à¦Ÿ à¦ªà§‡à¦¤à§‡ à¦Ÿà¦¾à¦‡à¦ªà¦¿à¦‚ à¦Ÿà§‡à¦¸à§à¦Ÿà§‡ à¦•à¦®à¦ªà¦•à§à¦·à§‡ à§¨à§¦ WPM à¦—à¦¤à¦¿ à¦¥à¦¾à¦•à¦¤à§‡ à¦¹à¦¬à§‡', 400);
+      return errorResponse('সার্টিফিকেট পেতে টাইপিং টেস্টে কমপক্ষে ২০ WPM গতি থাকতে হবে', 400);
     }
 
     if (!durationMinutes || Number(durationMinutes) < 5) {
-      return errorResponse('à¦¸à¦¾à¦°à§à¦Ÿà¦¿à¦«à¦¿à¦•à§‡à¦Ÿ à¦ªà§‡à¦¤à§‡ à¦•à¦®à¦ªà¦•à§à¦·à§‡ à§« à¦®à¦¿à¦¨à¦¿à¦Ÿà§‡à¦° à¦Ÿà¦¾à¦‡à¦ªà¦¿à¦‚ à¦Ÿà§‡à¦¸à§à¦Ÿ à¦¸à¦®à§à¦ªà¦¨à§à¦¨ à¦•à¦°à¦¤à§‡ à¦¹à¦¬à§‡', 400);
+      return errorResponse('সার্টিফিকেট পেতে কমপক্ষে ৫ মিনিটের টাইপিং টেস্ট সম্পন্ন করতে হবে', 400);
     }
 
     const uniqueCode =
