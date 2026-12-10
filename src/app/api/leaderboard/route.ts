@@ -1,6 +1,6 @@
-import { NextRequest } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { successResponse, errorResponse } from '@/lib/api';
+﻿import { NextRequest } from 'next/server';
+import { prisma } from '@/lib/server/prisma';
+import { successResponse, errorResponse } from '@/lib/server/api';
 
 // GET /api/leaderboard - Global, Bangla, and English rankings
 export async function GET(req: NextRequest) {

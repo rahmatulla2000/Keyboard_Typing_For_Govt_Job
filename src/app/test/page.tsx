@@ -1,18 +1,18 @@
-'use client';
+﻿'use client';
 import { useState, useCallback, useEffect } from 'react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import TypingEngine, { type KeyGuidanceState, type VirtualKeyInput } from '@/components/typing/TypingEngine';
 import VirtualKeyboard from '@/components/typing/VirtualKeyboard';
 import { useAuthStore } from '@/store/auth-store';
 import { useTrackStore } from '@/store/track-store';
-import { type TypingStats } from '@/lib/typing-utils';
-import { generateCertificatePdf } from '@/lib/certificate-pdf';
+import { type TypingStats } from '@/lib/typing/typing-utils';
+import { generateCertificatePdf } from '@/lib/certificates/certificate-pdf';
 import UsernameGate from '@/components/auth/UsernameGate';
 import { RotateCcw, Download, Keyboard, Shuffle, Clock, Award, Briefcase } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { clsx } from 'clsx';
 
-// ─── 7 BD GOVT JOB EXAM TYPING TOPICS ─────────────────────────────────────────
+// â”€â”€â”€ 7 BD GOVT JOB EXAM TYPING TOPICS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 interface GovtTopic {
   id: string;
   titleBn: string;
@@ -24,66 +24,66 @@ interface GovtTopic {
 const GOVT_JOB_TOPICS: GovtTopic[] = [
   {
     id: 'liberation',
-    titleBn: 'বাংলাদেশ ও মহান মুক্তিযুদ্ধ',
+    titleBn: 'à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦“ à¦®à¦¹à¦¾à¦¨ à¦®à§à¦•à§à¦¤à¦¿à¦¯à§à¦¦à§à¦§',
     titleEn: 'Bangladesh & Liberation War',
-    category: 'সাধারণ জ্ঞান',
+    category: 'à¦¸à¦¾à¦§à¦¾à¦°à¦£ à¦œà§à¦žà¦¾à¦¨',
     content:
-      'বাংলাদেশ ১৯৭১ সালে মহান মুক্তিযুদ্ধের মাধ্যমে স্বাধীনতা অর্জন করে। ত্রিশ লক্ষ শহীদের রক্তের বিনিময়ে আমাদের এই প্রিয় মাতৃভূমি অর্জিত হয়েছে। ১৯৫২ সালের ভাষা আন্দোলন ছিল বাঙালি জাতির আত্মপরিচয় ও অধিকার আদায়ের প্রথম সোপান।',
+      'à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à§§à§¯à§­à§§ à¦¸à¦¾à¦²à§‡ à¦®à¦¹à¦¾à¦¨ à¦®à§à¦•à§à¦¤à¦¿à¦¯à§à¦¦à§à¦§à§‡à¦° à¦®à¦¾à¦§à§à¦¯à¦®à§‡ à¦¸à§à¦¬à¦¾à¦§à§€à¦¨à¦¤à¦¾ à¦…à¦°à§à¦œà¦¨ à¦•à¦°à§‡à¥¤ à¦¤à§à¦°à¦¿à¦¶ à¦²à¦•à§à¦· à¦¶à¦¹à§€à¦¦à§‡à¦° à¦°à¦•à§à¦¤à§‡à¦° à¦¬à¦¿à¦¨à¦¿à¦®à¦¯à¦¼à§‡ à¦†à¦®à¦¾à¦¦à§‡à¦° à¦à¦‡ à¦ªà§à¦°à¦¿à¦¯à¦¼ à¦®à¦¾à¦¤à§ƒà¦­à§‚à¦®à¦¿ à¦…à¦°à§à¦œà¦¿à¦¤ à¦¹à¦¯à¦¼à§‡à¦›à§‡à¥¤ à§§à§¯à§«à§¨ à¦¸à¦¾à¦²à§‡à¦° à¦­à¦¾à¦·à¦¾ à¦†à¦¨à§à¦¦à§‹à¦²à¦¨ à¦›à¦¿à¦² à¦¬à¦¾à¦™à¦¾à¦²à¦¿ à¦œà¦¾à¦¤à¦¿à¦° à¦†à¦¤à§à¦®à¦ªà¦°à¦¿à¦šà¦¯à¦¼ à¦“ à¦…à¦§à¦¿à¦•à¦¾à¦° à¦†à¦¦à¦¾à¦¯à¦¼à§‡à¦° à¦ªà§à¦°à¦¥à¦® à¦¸à§‹à¦ªà¦¾à¦¨à¥¤',
   },
   {
     id: 'egov',
-    titleBn: 'ডিজিটাল বাংলাদেশ ও ই-গভর্ন্যান্স',
+    titleBn: 'à¦¡à¦¿à¦œà¦¿à¦Ÿà¦¾à¦² à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦“ à¦‡-à¦—à¦­à¦°à§à¦¨à§à¦¯à¦¾à¦¨à§à¦¸',
     titleEn: 'Digital Bangladesh & e-Governance',
-    category: 'প্রশাসন',
+    category: 'à¦ªà§à¦°à¦¶à¦¾à¦¸à¦¨',
     content:
-      'তথ্যপ্রযুক্তির প্রসারে সরকারি দপ্তরের সকল কার্যক্রম এখন দ্রুত ও স্বচ্ছ হচ্ছে। ই-নথি ও অনলাইন সেবার মাধ্যমে সাধারণ মানুষ ঘরে বসেই বিভিন্ন নাগরিক সুবিধা পাচ্ছেন। সরকারি অফিসে বাংলা টাইপিং দক্ষতা কর্মীদের গতিশীলতা বৃদ্ধি করে।',
+      'à¦¤à¦¥à§à¦¯à¦ªà§à¦°à¦¯à§à¦•à§à¦¤à¦¿à¦° à¦ªà§à¦°à¦¸à¦¾à¦°à§‡ à¦¸à¦°à¦•à¦¾à¦°à¦¿ à¦¦à¦ªà§à¦¤à¦°à§‡à¦° à¦¸à¦•à¦² à¦•à¦¾à¦°à§à¦¯à¦•à§à¦°à¦® à¦à¦–à¦¨ à¦¦à§à¦°à§à¦¤ à¦“ à¦¸à§à¦¬à¦šà§à¦› à¦¹à¦šà§à¦›à§‡à¥¤ à¦‡-à¦¨à¦¥à¦¿ à¦“ à¦…à¦¨à¦²à¦¾à¦‡à¦¨ à¦¸à§‡à¦¬à¦¾à¦° à¦®à¦¾à¦§à§à¦¯à¦®à§‡ à¦¸à¦¾à¦§à¦¾à¦°à¦£ à¦®à¦¾à¦¨à§à¦· à¦˜à¦°à§‡ à¦¬à¦¸à§‡à¦‡ à¦¬à¦¿à¦­à¦¿à¦¨à§à¦¨ à¦¨à¦¾à¦—à¦°à¦¿à¦• à¦¸à§à¦¬à¦¿à¦§à¦¾ à¦ªà¦¾à¦šà§à¦›à§‡à¦¨à¥¤ à¦¸à¦°à¦•à¦¾à¦°à¦¿ à¦…à¦«à¦¿à¦¸à§‡ à¦¬à¦¾à¦‚à¦²à¦¾ à¦Ÿà¦¾à¦‡à¦ªà¦¿à¦‚ à¦¦à¦•à§à¦·à¦¤à¦¾ à¦•à¦°à§à¦®à§€à¦¦à§‡à¦° à¦—à¦¤à¦¿à¦¶à§€à¦²à¦¤à¦¾ à¦¬à§ƒà¦¦à§à¦§à¦¿ à¦•à¦°à§‡à¥¤',
   },
   {
     id: 'office',
-    titleBn: 'অফিস ব্যবস্থাপনা ও দাপ্তরিক কাজ',
+    titleBn: 'à¦…à¦«à¦¿à¦¸ à¦¬à§à¦¯à¦¬à¦¸à§à¦¥à¦¾à¦ªà¦¨à¦¾ à¦“ à¦¦à¦¾à¦ªà§à¦¤à¦°à¦¿à¦• à¦•à¦¾à¦œ',
     titleEn: 'Office Management & Administration',
-    category: 'দাপ্তরিক',
+    category: 'à¦¦à¦¾à¦ªà§à¦¤à¦°à¦¿à¦•',
     content:
-      'সরকারি ও স্বায়ত্তশাসিত প্রতিষ্ঠানে দাপ্তরিক নথিপত্র, চিঠিপত্র ও প্রতিবেদন নির্ভুলভাবে বাংলায় প্রস্তুত করা অত্যন্ত জরুরি। কম্পিউটার অপারেটর ও অফিস সহকারী পদে নিয়োগের ক্ষেত্রে নির্দিষ্ট গতি ও নির্ভুলতা বজায় রাখা আবশ্যক।',
+      'à¦¸à¦°à¦•à¦¾à¦°à¦¿ à¦“ à¦¸à§à¦¬à¦¾à¦¯à¦¼à¦¤à§à¦¤à¦¶à¦¾à¦¸à¦¿à¦¤ à¦ªà§à¦°à¦¤à¦¿à¦·à§à¦ à¦¾à¦¨à§‡ à¦¦à¦¾à¦ªà§à¦¤à¦°à¦¿à¦• à¦¨à¦¥à¦¿à¦ªà¦¤à§à¦°, à¦šà¦¿à¦ à¦¿à¦ªà¦¤à§à¦° à¦“ à¦ªà§à¦°à¦¤à¦¿à¦¬à§‡à¦¦à¦¨ à¦¨à¦¿à¦°à§à¦­à§à¦²à¦­à¦¾à¦¬à§‡ à¦¬à¦¾à¦‚à¦²à¦¾à¦¯à¦¼ à¦ªà§à¦°à¦¸à§à¦¤à§à¦¤ à¦•à¦°à¦¾ à¦…à¦¤à§à¦¯à¦¨à§à¦¤ à¦œà¦°à§à¦°à¦¿à¥¤ à¦•à¦®à§à¦ªà¦¿à¦‰à¦Ÿà¦¾à¦° à¦…à¦ªà¦¾à¦°à§‡à¦Ÿà¦° à¦“ à¦…à¦«à¦¿à¦¸ à¦¸à¦¹à¦•à¦¾à¦°à§€ à¦ªà¦¦à§‡ à¦¨à¦¿à¦¯à¦¼à§‹à¦—à§‡à¦° à¦•à§à¦·à§‡à¦¤à§à¦°à§‡ à¦¨à¦¿à¦°à§à¦¦à¦¿à¦·à§à¦Ÿ à¦—à¦¤à¦¿ à¦“ à¦¨à¦¿à¦°à§à¦­à§à¦²à¦¤à¦¾ à¦¬à¦œà¦¾à¦¯à¦¼ à¦°à¦¾à¦–à¦¾ à¦†à¦¬à¦¶à§à¦¯à¦•à¥¤',
   },
   {
     id: 'education',
-    titleBn: 'শিক্ষা, দক্ষতা ও মানবসম্পদ উন্নয়ন',
+    titleBn: 'à¦¶à¦¿à¦•à§à¦·à¦¾, à¦¦à¦•à§à¦·à¦¤à¦¾ à¦“ à¦®à¦¾à¦¨à¦¬à¦¸à¦®à§à¦ªà¦¦ à¦‰à¦¨à§à¦¨à¦¯à¦¼à¦¨',
     titleEn: 'Education & Human Resource Development',
-    category: 'শিক্ষা',
+    category: 'à¦¶à¦¿à¦•à§à¦·à¦¾',
     content:
-      'শিক্ষা জাতির মেরুদণ্ড এবং দক্ষ মানবসম্পদ উন্নয়নের প্রধান মাধ্যম। কারিগরি ও তথ্যপ্রযুক্তি শিক্ষার বিস্তার ঘটিয়ে তরুণ প্রজন্মকে কর্মসংস্থানের উপযোগী করে গড়ে তোলা হচ্ছে। নিয়মিত অনুশীলন যেকোনো কাজে সাফল্য এনে দেয়।',
+      'à¦¶à¦¿à¦•à§à¦·à¦¾ à¦œà¦¾à¦¤à¦¿à¦° à¦®à§‡à¦°à§à¦¦à¦£à§à¦¡ à¦à¦¬à¦‚ à¦¦à¦•à§à¦· à¦®à¦¾à¦¨à¦¬à¦¸à¦®à§à¦ªà¦¦ à¦‰à¦¨à§à¦¨à¦¯à¦¼à¦¨à§‡à¦° à¦ªà§à¦°à¦§à¦¾à¦¨ à¦®à¦¾à¦§à§à¦¯à¦®à¥¤ à¦•à¦¾à¦°à¦¿à¦—à¦°à¦¿ à¦“ à¦¤à¦¥à§à¦¯à¦ªà§à¦°à¦¯à§à¦•à§à¦¤à¦¿ à¦¶à¦¿à¦•à§à¦·à¦¾à¦° à¦¬à¦¿à¦¸à§à¦¤à¦¾à¦° à¦˜à¦Ÿà¦¿à¦¯à¦¼à§‡ à¦¤à¦°à§à¦£ à¦ªà§à¦°à¦œà¦¨à§à¦®à¦•à§‡ à¦•à¦°à§à¦®à¦¸à¦‚à¦¸à§à¦¥à¦¾à¦¨à§‡à¦° à¦‰à¦ªà¦¯à§‹à¦—à§€ à¦•à¦°à§‡ à¦—à¦¡à¦¼à§‡ à¦¤à§‹à¦²à¦¾ à¦¹à¦šà§à¦›à§‡à¥¤ à¦¨à¦¿à¦¯à¦¼à¦®à¦¿à¦¤ à¦…à¦¨à§à¦¶à§€à¦²à¦¨ à¦¯à§‡à¦•à§‹à¦¨à§‹ à¦•à¦¾à¦œà§‡ à¦¸à¦¾à¦«à¦²à§à¦¯ à¦à¦¨à§‡ à¦¦à§‡à¦¯à¦¼à¥¤',
   },
   {
     id: 'agriculture',
-    titleBn: 'কৃষি, পরিবেশ ও জলবায়ু পরিবর্তন',
+    titleBn: 'à¦•à§ƒà¦·à¦¿, à¦ªà¦°à¦¿à¦¬à§‡à¦¶ à¦“ à¦œà¦²à¦¬à¦¾à¦¯à¦¼à§ à¦ªà¦°à¦¿à¦¬à¦°à§à¦¤à¦¨',
     titleEn: 'Agriculture, Environment & Climate',
-    category: 'পরিবেশ',
+    category: 'à¦ªà¦°à¦¿à¦¬à§‡à¦¶',
     content:
-      'বাংলাদেশ একটি কৃষিপ্রধান দেশ। আধুনিক কৃষি প্রযুক্তি ব্যবহার করে খাদ্য উৎপাদনে দেশ স্বয়ংসম্পূর্ণতা অর্জন করেছে। জলবায়ু পরিবর্তনের ঝুঁকি মোকাবিলায় বৃক্ষরোপণ ও নদী রক্ষা করা আমাদের সকলের নৈতিক দায়িত্ব।',
+      'à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦à¦•à¦Ÿà¦¿ à¦•à§ƒà¦·à¦¿à¦ªà§à¦°à¦§à¦¾à¦¨ à¦¦à§‡à¦¶à¥¤ à¦†à¦§à§à¦¨à¦¿à¦• à¦•à§ƒà¦·à¦¿ à¦ªà§à¦°à¦¯à§à¦•à§à¦¤à¦¿ à¦¬à§à¦¯à¦¬à¦¹à¦¾à¦° à¦•à¦°à§‡ à¦–à¦¾à¦¦à§à¦¯ à¦‰à§Žà¦ªà¦¾à¦¦à¦¨à§‡ à¦¦à§‡à¦¶ à¦¸à§à¦¬à¦¯à¦¼à¦‚à¦¸à¦®à§à¦ªà§‚à¦°à§à¦£à¦¤à¦¾ à¦…à¦°à§à¦œà¦¨ à¦•à¦°à§‡à¦›à§‡à¥¤ à¦œà¦²à¦¬à¦¾à¦¯à¦¼à§ à¦ªà¦°à¦¿à¦¬à¦°à§à¦¤à¦¨à§‡à¦° à¦à§à¦à¦•à¦¿ à¦®à§‹à¦•à¦¾à¦¬à¦¿à¦²à¦¾à¦¯à¦¼ à¦¬à§ƒà¦•à§à¦·à¦°à§‹à¦ªà¦£ à¦“ à¦¨à¦¦à§€ à¦°à¦•à§à¦·à¦¾ à¦•à¦°à¦¾ à¦†à¦®à¦¾à¦¦à§‡à¦° à¦¸à¦•à¦²à§‡à¦° à¦¨à§ˆà¦¤à¦¿à¦• à¦¦à¦¾à¦¯à¦¼à¦¿à¦¤à§à¦¬à¥¤',
   },
   {
     id: 'economy',
-    titleBn: 'অর্থনীতি ও মেগা উন্নয়ন প্রকল্প',
+    titleBn: 'à¦…à¦°à§à¦¥à¦¨à§€à¦¤à¦¿ à¦“ à¦®à§‡à¦—à¦¾ à¦‰à¦¨à§à¦¨à¦¯à¦¼à¦¨ à¦ªà§à¦°à¦•à¦²à§à¦ª',
     titleEn: 'Economy & Mega Development Projects',
-    category: 'অর্থনীতি',
+    category: 'à¦…à¦°à§à¦¥à¦¨à§€à¦¤à¦¿',
     content:
-      'পদ্মা সেতু ও মেট্রোরেলের মতো বৃহৎ অবকাঠামো প্রকল্প দেশের যোগাযোগ ব্যবস্থায় নতুন দিগন্ত উন্মোচন করেছে। রপ্তানি আয়, প্রবাসী আয় ও অভ্যন্তরীণ উৎপাদনের ফলে বাংলাদেশের অর্থনীতি ক্রমান্বয়ে শক্তিশালী হচ্ছে।',
+      'à¦ªà¦¦à§à¦®à¦¾ à¦¸à§‡à¦¤à§ à¦“ à¦®à§‡à¦Ÿà§à¦°à§‹à¦°à§‡à¦²à§‡à¦° à¦®à¦¤à§‹ à¦¬à§ƒà¦¹à§Ž à¦…à¦¬à¦•à¦¾à¦ à¦¾à¦®à§‹ à¦ªà§à¦°à¦•à¦²à§à¦ª à¦¦à§‡à¦¶à§‡à¦° à¦¯à§‹à¦—à¦¾à¦¯à§‹à¦— à¦¬à§à¦¯à¦¬à¦¸à§à¦¥à¦¾à¦¯à¦¼ à¦¨à¦¤à§à¦¨ à¦¦à¦¿à¦—à¦¨à§à¦¤ à¦‰à¦¨à§à¦®à§‹à¦šà¦¨ à¦•à¦°à§‡à¦›à§‡à¥¤ à¦°à¦ªà§à¦¤à¦¾à¦¨à¦¿ à¦†à¦¯à¦¼, à¦ªà§à¦°à¦¬à¦¾à¦¸à§€ à¦†à¦¯à¦¼ à¦“ à¦…à¦­à§à¦¯à¦¨à§à¦¤à¦°à§€à¦£ à¦‰à§Žà¦ªà¦¾à¦¦à¦¨à§‡à¦° à¦«à¦²à§‡ à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶à§‡à¦° à¦…à¦°à§à¦¥à¦¨à§€à¦¤à¦¿ à¦•à§à¦°à¦®à¦¾à¦¨à§à¦¬à¦¯à¦¼à§‡ à¦¶à¦•à§à¦¤à¦¿à¦¶à¦¾à¦²à§€ à¦¹à¦šà§à¦›à§‡à¥¤',
   },
   {
     id: 'constitution',
-    titleBn: 'সংবিধান, নাগরিক অধিকার ও সুশাসন',
+    titleBn: 'à¦¸à¦‚à¦¬à¦¿à¦§à¦¾à¦¨, à¦¨à¦¾à¦—à¦°à¦¿à¦• à¦…à¦§à¦¿à¦•à¦¾à¦° à¦“ à¦¸à§à¦¶à¦¾à¦¸à¦¨',
     titleEn: 'Constitution, Civic Rights & Governance',
-    category: 'আইন ও সংবিধান',
+    category: 'à¦†à¦‡à¦¨ à¦“ à¦¸à¦‚à¦¬à¦¿à¦§à¦¾à¦¨',
     content:
-      'গণপ্রজাতন্ত্রী বাংলাদেশের সংবিধান দেশের সর্বোচ্চ আইন। সংবিধানে সকল নাগরিকের মৌলিক অধিকার ও আইনের দৃষ্টিতে সমতার নিশ্চয়তা দেওয়া হয়েছে। সুশাসন ও জবাবদিহিতা প্রতিষ্ঠার মাধ্যমে একটি সমৃদ্ধ রাষ্ট্র গড়ে ওঠে।',
+      'à¦—à¦£à¦ªà§à¦°à¦œà¦¾à¦¤à¦¨à§à¦¤à§à¦°à§€ à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶à§‡à¦° à¦¸à¦‚à¦¬à¦¿à¦§à¦¾à¦¨ à¦¦à§‡à¦¶à§‡à¦° à¦¸à¦°à§à¦¬à§‹à¦šà§à¦š à¦†à¦‡à¦¨à¥¤ à¦¸à¦‚à¦¬à¦¿à¦§à¦¾à¦¨à§‡ à¦¸à¦•à¦² à¦¨à¦¾à¦—à¦°à¦¿à¦•à§‡à¦° à¦®à§Œà¦²à¦¿à¦• à¦…à¦§à¦¿à¦•à¦¾à¦° à¦“ à¦†à¦‡à¦¨à§‡à¦° à¦¦à§ƒà¦·à§à¦Ÿà¦¿à¦¤à§‡ à¦¸à¦®à¦¤à¦¾à¦° à¦¨à¦¿à¦¶à§à¦šà¦¯à¦¼à¦¤à¦¾ à¦¦à§‡à¦“à¦¯à¦¼à¦¾ à¦¹à¦¯à¦¼à§‡à¦›à§‡à¥¤ à¦¸à§à¦¶à¦¾à¦¸à¦¨ à¦“ à¦œà¦¬à¦¾à¦¬à¦¦à¦¿à¦¹à¦¿à¦¤à¦¾ à¦ªà§à¦°à¦¤à¦¿à¦·à§à¦ à¦¾à¦° à¦®à¦¾à¦§à§à¦¯à¦®à§‡ à¦à¦•à¦Ÿà¦¿ à¦¸à¦®à§ƒà¦¦à§à¦§ à¦°à¦¾à¦·à§à¦Ÿà§à¦° à¦—à¦¡à¦¼à§‡ à¦“à¦ à§‡à¥¤',
   },
 ];
 
 const GOVT_JOB_EN_TOPICS: GovtTopic[] = [
   {
     id: 'en-administration',
-    titleBn: 'পাবলিক অ্যাডমিনিস্ট্রেশন ও অফিস ম্যানেজমেন্ট',
+    titleBn: 'à¦ªà¦¾à¦¬à¦²à¦¿à¦• à¦…à§à¦¯à¦¾à¦¡à¦®à¦¿à¦¨à¦¿à¦¸à§à¦Ÿà§à¦°à§‡à¦¶à¦¨ à¦“ à¦…à¦«à¦¿à¦¸ à¦®à§à¦¯à¦¾à¦¨à§‡à¦œà¦®à§‡à¦¨à§à¦Ÿ',
     titleEn: 'Public Administration & Office Management',
     category: 'Govt Office',
     content:
@@ -91,7 +91,7 @@ const GOVT_JOB_EN_TOPICS: GovtTopic[] = [
   },
   {
     id: 'en-digital-bd',
-    titleBn: 'ডিজিটাল বাংলাদেশ ও ই-গভর্ন্যান্স',
+    titleBn: 'à¦¡à¦¿à¦œà¦¿à¦Ÿà¦¾à¦² à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦“ à¦‡-à¦—à¦­à¦°à§à¦¨à§à¦¯à¦¾à¦¨à§à¦¸',
     titleEn: 'Digital Bangladesh & E-Governance',
     category: 'ICT & Governance',
     content:
@@ -99,7 +99,7 @@ const GOVT_JOB_EN_TOPICS: GovtTopic[] = [
   },
   {
     id: 'en-economy',
-    titleBn: 'বাংলাদেশের অর্থনীতি ও উন্নয়ন',
+    titleBn: 'à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶à§‡à¦° à¦…à¦°à§à¦¥à¦¨à§€à¦¤à¦¿ à¦“ à¦‰à¦¨à§à¦¨à¦¯à¦¼à¦¨',
     titleEn: 'Bangladesh Economy & Development',
     category: 'Economy',
     content:
@@ -107,7 +107,7 @@ const GOVT_JOB_EN_TOPICS: GovtTopic[] = [
   },
   {
     id: 'en-constitution',
-    titleBn: 'সাংবিধানিক দায়িত্ব ও নাগরিক সেবা',
+    titleBn: 'à¦¸à¦¾à¦‚à¦¬à¦¿à¦§à¦¾à¦¨à¦¿à¦• à¦¦à¦¾à¦¯à¦¼à¦¿à¦¤à§à¦¬ à¦“ à¦¨à¦¾à¦—à¦°à¦¿à¦• à¦¸à§‡à¦¬à¦¾',
     titleEn: 'Constitutional Duties & Citizen Service',
     category: 'Administration',
     content:
@@ -115,7 +115,7 @@ const GOVT_JOB_EN_TOPICS: GovtTopic[] = [
   },
   {
     id: 'en-education',
-    titleBn: 'শিক্ষা ও দক্ষতা উন্নয়ন',
+    titleBn: 'à¦¶à¦¿à¦•à§à¦·à¦¾ à¦“ à¦¦à¦•à§à¦·à¦¤à¦¾ à¦‰à¦¨à§à¦¨à¦¯à¦¼à¦¨',
     titleEn: 'Education & Skill Development',
     category: 'Education',
     content:
@@ -233,14 +233,14 @@ export default function TypingTestPage() {
     const trimmed = customMinInput.trim();
     const num = Number(trimmed);
     if (!trimmed || !Number.isInteger(num) || num < 1 || num > 60) {
-      toast.error(isEn ? 'Custom duration must be an integer between 1 and 60' : 'কাস্টম সময় ১ থেকে ৬০-এর মধ্যে একটি পূর্ণ সংখ্যা হতে হবে');
+      toast.error(isEn ? 'Custom duration must be an integer between 1 and 60' : 'à¦•à¦¾à¦¸à§à¦Ÿà¦® à¦¸à¦®à¦¯à¦¼ à§§ à¦¥à§‡à¦•à§‡ à§¬à§¦-à¦à¦° à¦®à¦§à§à¦¯à§‡ à¦à¦•à¦Ÿà¦¿ à¦ªà§‚à¦°à§à¦£ à¦¸à¦‚à¦–à§à¦¯à¦¾ à¦¹à¦¤à§‡ à¦¹à¦¬à§‡');
       return;
     }
     setMinutes(num);
     setResult(null);
     setIssuedCode(null);
     setTestKey(k => k + 1);
-    toast.success(isEn ? `Test duration set to ${num} minute(s)` : `টেস্টের সময় ${num} মিনিট নির্ধারণ করা হয়েছে`);
+    toast.success(isEn ? `Test duration set to ${num} minute(s)` : `à¦Ÿà§‡à¦¸à§à¦Ÿà§‡à¦° à¦¸à¦®à¦¯à¦¼ ${num} à¦®à¦¿à¦¨à¦¿à¦Ÿ à¦¨à¦¿à¦°à§à¦§à¦¾à¦°à¦£ à¦•à¦°à¦¾ à¦¹à¦¯à¦¼à§‡à¦›à§‡`);
   };
 
   const restartTest = () => {
@@ -321,20 +321,20 @@ export default function TypingTestPage() {
           if (status === 'updated_best') {
             toast.success(
               isEn
-                ? `New personal best! Certificate updated (${certJson.data.wpm} WPM · ${certJson.data.uniqueCode})`
-                : `নতুন সেরা গতি! সার্টিফিকেট আপডেট হয়েছে (${certJson.data.wpm} WPM · ${certJson.data.uniqueCode})`
+                ? `New personal best! Certificate updated (${certJson.data.wpm} WPM Â· ${certJson.data.uniqueCode})`
+                : `à¦¨à¦¤à§à¦¨ à¦¸à§‡à¦°à¦¾ à¦—à¦¤à¦¿! à¦¸à¦¾à¦°à§à¦Ÿà¦¿à¦«à¦¿à¦•à§‡à¦Ÿ à¦†à¦ªà¦¡à§‡à¦Ÿ à¦¹à¦¯à¦¼à§‡à¦›à§‡ (${certJson.data.wpm} WPM Â· ${certJson.data.uniqueCode})`
             );
           } else if (status === 'kept_best') {
             toast.success(
               isEn
-                ? `Best certificate kept (${certJson.data.wpm} WPM · ${certJson.data.uniqueCode})`
-                : `আপনার সেরা সার্টিফিকেট সংরক্ষিত আছে (${certJson.data.wpm} WPM · ${certJson.data.uniqueCode})`
+                ? `Best certificate kept (${certJson.data.wpm} WPM Â· ${certJson.data.uniqueCode})`
+                : `à¦†à¦ªà¦¨à¦¾à¦° à¦¸à§‡à¦°à¦¾ à¦¸à¦¾à¦°à§à¦Ÿà¦¿à¦«à¦¿à¦•à§‡à¦Ÿ à¦¸à¦‚à¦°à¦•à§à¦·à¦¿à¦¤ à¦†à¦›à§‡ (${certJson.data.wpm} WPM Â· ${certJson.data.uniqueCode})`
             );
           } else {
             toast.success(
               isEn
                 ? `Certificate saved in database (${certJson.data.uniqueCode})`
-                : `সার্টিফিকেট ডাটাবেসে সংরক্ষিত হয়েছে (${certJson.data.uniqueCode})`
+                : `à¦¸à¦¾à¦°à§à¦Ÿà¦¿à¦«à¦¿à¦•à§‡à¦Ÿ à¦¡à¦¾à¦Ÿà¦¾à¦¬à§‡à¦¸à§‡ à¦¸à¦‚à¦°à¦•à§à¦·à¦¿à¦¤ à¦¹à¦¯à¦¼à§‡à¦›à§‡ (${certJson.data.uniqueCode})`
             );
           }
         }
@@ -342,24 +342,24 @@ export default function TypingTestPage() {
         toast(
           isEn
             ? 'At least 5 minutes of typing is required to earn a certificate!'
-            : 'সার্টিফিকেট পেতে কমপক্ষে ৫ মিনিট টাইপিং করতে হবে!',
-          { icon: '⏱️' }
+            : 'à¦¸à¦¾à¦°à§à¦Ÿà¦¿à¦«à¦¿à¦•à§‡à¦Ÿ à¦ªà§‡à¦¤à§‡ à¦•à¦®à¦ªà¦•à§à¦·à§‡ à§« à¦®à¦¿à¦¨à¦¿à¦Ÿ à¦Ÿà¦¾à¦‡à¦ªà¦¿à¦‚ à¦•à¦°à¦¤à§‡ à¦¹à¦¬à§‡!',
+          { icon: 'â±ï¸' }
         );
       } else {
-        toast(isEn ? 'At least 20 WPM is required to earn a certificate!' : 'সার্টিফিকেট পেতে কমপক্ষে ২০ WPM গতি প্রয়োজন!', { icon: 'ℹ️' });
+        toast(isEn ? 'At least 20 WPM is required to earn a certificate!' : 'à¦¸à¦¾à¦°à§à¦Ÿà¦¿à¦«à¦¿à¦•à§‡à¦Ÿ à¦ªà§‡à¦¤à§‡ à¦•à¦®à¦ªà¦•à§à¦·à§‡ à§¨à§¦ WPM à¦—à¦¤à¦¿ à¦ªà§à¦°à¦¯à¦¼à§‹à¦œà¦¨!', { icon: 'â„¹ï¸' });
       }
     } catch {
-      toast.error(isEn ? 'Failed to save result' : 'ফলাফল সংরক্ষণে সমস্যা হয়েছে');
+      toast.error(isEn ? 'Failed to save result' : 'à¦«à¦²à¦¾à¦«à¦² à¦¸à¦‚à¦°à¦•à§à¦·à¦£à§‡ à¦¸à¦®à¦¸à§à¦¯à¦¾ à¦¹à¦¯à¦¼à§‡à¦›à§‡');
     }
   }, [effectiveMode, track, durationSeconds, minutes, user, token, candidateName, activeTopic.titleEn]);
 
   const handleDownloadCertificate = async () => {
     if (!result || minutes < 5 || result.timeSpent < 295) {
-      toast.error(isEn ? 'At least 5 minutes of typing is required for a certificate!' : 'সার্টিফিকেট পেতে কমপক্ষে ৫ মিনিট টাইপিং করতে হবে!');
+      toast.error(isEn ? 'At least 5 minutes of typing is required for a certificate!' : 'à¦¸à¦¾à¦°à§à¦Ÿà¦¿à¦«à¦¿à¦•à§‡à¦Ÿ à¦ªà§‡à¦¤à§‡ à¦•à¦®à¦ªà¦•à§à¦·à§‡ à§« à¦®à¦¿à¦¨à¦¿à¦Ÿ à¦Ÿà¦¾à¦‡à¦ªà¦¿à¦‚ à¦•à¦°à¦¤à§‡ à¦¹à¦¬à§‡!');
       return;
     }
     if (result.wpm < 20) {
-      toast.error(isEn ? 'At least 20 WPM is required to download a certificate!' : 'সার্টিফিকেট ডাউনলোড করতে কমপক্ষে ২০ WPM অর্জন করতে হবে!');
+      toast.error(isEn ? 'At least 20 WPM is required to download a certificate!' : 'à¦¸à¦¾à¦°à§à¦Ÿà¦¿à¦«à¦¿à¦•à§‡à¦Ÿ à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡ à¦•à¦°à¦¤à§‡ à¦•à¦®à¦ªà¦•à§à¦·à§‡ à§¨à§¦ WPM à¦…à¦°à§à¦œà¦¨ à¦•à¦°à¦¤à§‡ à¦¹à¦¬à§‡!');
       return;
     }
     let code = issuedCode;
@@ -412,7 +412,7 @@ export default function TypingTestPage() {
       durationMinutes: minutes,
       certificateCode: finalCode,
     });
-    toast.success(isEn ? 'Certificate PDF downloaded!' : 'সার্টিফিকেট PDF ডাউনলোড হয়েছে!');
+    toast.success(isEn ? 'Certificate PDF downloaded!' : 'à¦¸à¦¾à¦°à§à¦Ÿà¦¿à¦«à¦¿à¦•à§‡à¦Ÿ PDF à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡ à¦¹à¦¯à¦¼à§‡à¦›à§‡!');
   };
 
   return (
@@ -425,12 +425,12 @@ export default function TypingTestPage() {
               <Briefcase size={24} className="text-indigo-600" />
               {track === 'EN'
                 ? 'English Govt Job & Standard Typing Test'
-                : 'সরকারি চাকরি ও স্ট্যান্ডার্ড টাইপিং টেস্ট'}
+                : 'à¦¸à¦°à¦•à¦¾à¦°à¦¿ à¦šà¦¾à¦•à¦°à¦¿ à¦“ à¦¸à§à¦Ÿà§à¦¯à¦¾à¦¨à§à¦¡à¦¾à¦°à§à¦¡ à¦Ÿà¦¾à¦‡à¦ªà¦¿à¦‚ à¦Ÿà§‡à¦¸à§à¦Ÿ'}
             </h1>
             <p className="text-gray-500 text-sm font-bangla mt-1">
               {track === 'EN'
                 ? 'Random English exam passages with custom duration & verified English Certificate'
-                : 'বাংলাদেশ সরকারি চাকরির পরীক্ষার উপযোগী ৭টি টপিক থেকে র‍্যান্ডম টেস্ট ও কাস্টম সময়'}
+                : 'à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦¸à¦°à¦•à¦¾à¦°à¦¿ à¦šà¦¾à¦•à¦°à¦¿à¦° à¦ªà¦°à§€à¦•à§à¦·à¦¾à¦° à¦‰à¦ªà¦¯à§‹à¦—à§€ à§­à¦Ÿà¦¿ à¦Ÿà¦ªà¦¿à¦• à¦¥à§‡à¦•à§‡ à¦°â€à§à¦¯à¦¾à¦¨à§à¦¡à¦® à¦Ÿà§‡à¦¸à§à¦Ÿ à¦“ à¦•à¦¾à¦¸à§à¦Ÿà¦® à¦¸à¦®à¦¯à¦¼'}
             </p>
           </div>
 
@@ -439,7 +439,7 @@ export default function TypingTestPage() {
             className={clsx('btn-secondary flex items-center gap-2 text-sm', showKeyboard && 'bg-indigo-50 border-indigo-200 text-indigo-700')}
           >
             <Keyboard size={16} />
-            <span className="font-bangla">{isEn ? 'Virtual Keyboard' : 'ভার্চুয়াল কীবোর্ড'}</span>
+            <span className="font-bangla">{isEn ? 'Virtual Keyboard' : 'à¦­à¦¾à¦°à§à¦šà§à¦¯à¦¼à¦¾à¦² à¦•à§€à¦¬à§‹à¦°à§à¦¡'}</span>
           </button>
         </div>
 
@@ -447,7 +447,7 @@ export default function TypingTestPage() {
         <div className="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-gray-100 dark:border-gray-700 space-y-4">
           {/* Mode */}
           <div className="flex items-center gap-4 flex-wrap">
-            <span className="text-sm font-medium text-gray-600 dark:text-gray-400 font-bangla">{isEn ? 'Mode:' : 'পদ্ধতি:'}</span>
+            <span className="text-sm font-medium text-gray-600 dark:text-gray-400 font-bangla">{isEn ? 'Mode:' : 'à¦ªà¦¦à§à¦§à¦¤à¦¿:'}</span>
             {track === 'EN' ? (
               <div className="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 text-sm font-semibold">
                 English QWERTY
@@ -457,7 +457,7 @@ export default function TypingTestPage() {
                 {(['BIJOY', 'AVRO'] as const).map(m => (
                   <button key={m} onClick={() => { setMode(m); restartTest(); }}
                     className={clsx('px-4 py-2 rounded-xl text-sm font-medium transition-colors', mode === m ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600')}>
-                    {m === 'AVRO' ? 'Avro ফোনেটিক' : 'বিজয় কীবোর্ড'}
+                    {m === 'AVRO' ? 'Avro à¦«à§‹à¦¨à§‡à¦Ÿà¦¿à¦•' : 'à¦¬à¦¿à¦œà¦¯à¦¼ à¦•à§€à¦¬à§‹à¦°à§à¦¡'}
                   </button>
                 ))}
               </div>
@@ -467,13 +467,13 @@ export default function TypingTestPage() {
           {/* Duration + Custom Minutes (min >= 1 integer) */}
           <div className="flex items-center gap-3 flex-wrap">
             <span className="text-sm font-medium text-gray-600 dark:text-gray-400 font-bangla flex items-center gap-1">
-              <Clock size={15} /> {isEn ? 'Duration:' : 'সময়:'}
+              <Clock size={15} /> {isEn ? 'Duration:' : 'à¦¸à¦®à¦¯à¦¼:'}
             </span>
             <div className="flex gap-2 flex-wrap">
               {PRESET_MINUTES.map(m => (
                 <button key={m} onClick={() => { setMinutes(m); restartTest(); }}
                   className={clsx('px-3.5 py-2 rounded-xl text-sm font-medium transition-colors font-bangla', minutes === m ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600')}>
-                  {m} {isEn ? 'min' : 'মিনিট'}
+                  {m} {isEn ? 'min' : 'à¦®à¦¿à¦¨à¦¿à¦Ÿ'}
                 </button>
               ))}
             </div>
@@ -487,15 +487,15 @@ export default function TypingTestPage() {
                 value={customMinInput}
                 onChange={e => setCustomMinInput(e.target.value)}
                 className="input-field w-24 py-1.5 text-center"
-                placeholder={isEn ? 'Min' : 'মিনিট'}
-                aria-label={isEn ? 'Custom minutes' : 'কাস্টম মিনিট'}
+                placeholder={isEn ? 'Min' : 'à¦®à¦¿à¦¨à¦¿à¦Ÿ'}
+                aria-label={isEn ? 'Custom minutes' : 'à¦•à¦¾à¦¸à§à¦Ÿà¦® à¦®à¦¿à¦¨à¦¿à¦Ÿ'}
               />
               <button
                 type="button"
                 onClick={applyCustomMinutes}
                 className="btn-secondary text-xs py-2 px-3 font-bangla"
               >
-                {isEn ? 'Set Custom' : 'কাস্টম মিনিট সেট'}
+                {isEn ? 'Set Custom' : 'à¦•à¦¾à¦¸à§à¦Ÿà¦® à¦®à¦¿à¦¨à¦¿à¦Ÿ à¦¸à§‡à¦Ÿ'}
               </button>
             </div>
           </div>
@@ -504,14 +504,14 @@ export default function TypingTestPage() {
           <div className="space-y-2">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <span className="text-sm font-medium text-gray-600 dark:text-gray-400 font-bangla">
-                {isEn ? 'Topic' : 'টপিক'} ({activeTopic.category}): <strong className="text-indigo-600 dark:text-indigo-400">{isEn ? activeTopic.titleEn : activeTopic.titleBn}</strong>
+                {isEn ? 'Topic' : 'à¦Ÿà¦ªà¦¿à¦•'} ({activeTopic.category}): <strong className="text-indigo-600 dark:text-indigo-400">{isEn ? activeTopic.titleEn : activeTopic.titleBn}</strong>
               </span>
               <button
                 type="button"
                 onClick={pickRandomTopic}
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 hover:bg-amber-200 font-bangla"
               >
-                <Shuffle size={14} /> {isEn ? 'New Random Topic' : 'নতুন র‍্যান্ডম টপিক'}
+                <Shuffle size={14} /> {isEn ? 'New Random Topic' : 'à¦¨à¦¤à§à¦¨ à¦°â€à§à¦¯à¦¾à¦¨à§à¦¡à¦® à¦Ÿà¦ªà¦¿à¦•'}
               </button>
             </div>
 
@@ -526,7 +526,7 @@ export default function TypingTestPage() {
                     : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'
                 )}
               >
-                {isEn ? '🎲 Random (All Topics)' : '🎲 র‍্যান্ডম (সব টপিক)'}
+                {isEn ? 'ðŸŽ² Random (All Topics)' : 'ðŸŽ² à¦°â€à§à¦¯à¦¾à¦¨à§à¦¡à¦® (à¦¸à¦¬ à¦Ÿà¦ªà¦¿à¦•)'}
               </button>
               {topicsList.map(t => (
                 <button
@@ -583,10 +583,10 @@ export default function TypingTestPage() {
             <div className="text-center">
               <div className="inline-flex items-center gap-2 bg-white/15 px-4 py-1.5 rounded-full text-xs font-semibold mb-3">
                 <Award size={15} className="text-amber-300" />
-                {isEn ? `${minutes}-Minute Typing Test Completed` : `${minutes} মিনিটের টাইপিং টেস্ট সম্পন্ন`}
+                {isEn ? `${minutes}-Minute Typing Test Completed` : `${minutes} à¦®à¦¿à¦¨à¦¿à¦Ÿà§‡à¦° à¦Ÿà¦¾à¦‡à¦ªà¦¿à¦‚ à¦Ÿà§‡à¦¸à§à¦Ÿ à¦¸à¦®à§à¦ªà¦¨à§à¦¨`}
               </div>
               <h2 className="text-2xl font-bold font-bangla">
-                {isEn ? '🎉 Congratulations! Your Result is Ready' : '🎉 অভিনন্দন! আপনার ফলাফল প্রস্তুত'}
+                {isEn ? 'ðŸŽ‰ Congratulations! Your Result is Ready' : 'ðŸŽ‰ à¦…à¦­à¦¿à¦¨à¦¨à§à¦¦à¦¨! à¦†à¦ªà¦¨à¦¾à¦° à¦«à¦²à¦¾à¦«à¦² à¦ªà§à¦°à¦¸à§à¦¤à§à¦¤'}
               </h2>
               {issuedCode && (
                 <div className="text-xs text-indigo-200 font-mono mt-1">Certificate ID: {issuedCode}</div>
@@ -595,10 +595,10 @@ export default function TypingTestPage() {
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {[
-                { label: isEn ? 'Speed (WPM)' : 'গতি (WPM)', value: result.wpm, icon: '⚡' },
-                { label: isEn ? 'Accuracy' : 'নির্ভুলতা', value: `${result.accuracy}%`, icon: '🎯' },
-                { label: isEn ? 'Correct' : 'সঠিক অক্ষর', value: result.correct, icon: '✓' },
-                { label: isEn ? 'Errors' : 'ভুল অক্ষর', value: result.incorrect, icon: '✗' },
+                { label: isEn ? 'Speed (WPM)' : 'à¦—à¦¤à¦¿ (WPM)', value: result.wpm, icon: 'âš¡' },
+                { label: isEn ? 'Accuracy' : 'à¦¨à¦¿à¦°à§à¦­à§à¦²à¦¤à¦¾', value: `${result.accuracy}%`, icon: 'ðŸŽ¯' },
+                { label: isEn ? 'Correct' : 'à¦¸à¦ à¦¿à¦• à¦…à¦•à§à¦·à¦°', value: result.correct, icon: 'âœ“' },
+                { label: isEn ? 'Errors' : 'à¦­à§à¦² à¦…à¦•à§à¦·à¦°', value: result.incorrect, icon: 'âœ—' },
               ].map(s => (
                 <div key={s.label} className="bg-white/10 rounded-2xl p-4 text-center">
                   <div className="text-2xl mb-1">{s.icon}</div>
@@ -615,7 +615,7 @@ export default function TypingTestPage() {
                   type="text"
                   value={candidateName}
                   onChange={e => setCandidateName(e.target.value)}
-                  placeholder={isEn ? 'Full Name for Certificate' : 'সার্টিফিকেটের জন্য পূর্ণ নাম (Full Name)'}
+                  placeholder={isEn ? 'Full Name for Certificate' : 'à¦¸à¦¾à¦°à§à¦Ÿà¦¿à¦«à¦¿à¦•à§‡à¦Ÿà§‡à¦° à¦œà¦¨à§à¦¯ à¦ªà§‚à¦°à§à¦£ à¦¨à¦¾à¦® (Full Name)'}
                   className="px-4 py-2.5 rounded-xl bg-white text-gray-900 text-sm w-72 outline-none"
                 />
                 <button
@@ -623,14 +623,14 @@ export default function TypingTestPage() {
                   onClick={handleDownloadCertificate}
                   className="flex items-center gap-2 bg-amber-400 hover:bg-amber-500 text-gray-900 px-6 py-2.5 rounded-xl font-bold text-sm transition-colors font-bangla shadow"
                 >
-                  <Download size={16} /> {isEn ? 'Download Certificate PDF' : 'সার্টিফিকেট PDF ডাউনলোড'}
+                  <Download size={16} /> {isEn ? 'Download Certificate PDF' : 'à¦¸à¦¾à¦°à§à¦Ÿà¦¿à¦«à¦¿à¦•à§‡à¦Ÿ PDF à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡'}
                 </button>
                 <button
                   type="button"
                   onClick={restartTest}
                   className="flex items-center gap-2 bg-white/20 hover:bg-white/30 px-5 py-2.5 rounded-xl font-medium text-sm transition-colors font-bangla"
                 >
-                  <RotateCcw size={16} /> {isEn ? 'Take Test Again' : 'আবার টেস্ট দিন'}
+                  <RotateCcw size={16} /> {isEn ? 'Take Test Again' : 'à¦†à¦¬à¦¾à¦° à¦Ÿà§‡à¦¸à§à¦Ÿ à¦¦à¦¿à¦¨'}
                 </button>
               </div>
             ) : (
@@ -638,18 +638,18 @@ export default function TypingTestPage() {
                 <p className="text-amber-200 text-sm font-bangla font-semibold">
                   {minutes < 5 || result.timeSpent < 295
                     ? (isEn
-                        ? '⚠️ At least a 5-minute typing test is required to earn a certificate.'
-                        : '⚠️ সার্টিফিকেট পেতে কমপক্ষে ৫ মিনিট টাইপিং টেস্ট সম্পন্ন করতে হবে।')
+                        ? 'âš ï¸ At least a 5-minute typing test is required to earn a certificate.'
+                        : 'âš ï¸ à¦¸à¦¾à¦°à§à¦Ÿà¦¿à¦«à¦¿à¦•à§‡à¦Ÿ à¦ªà§‡à¦¤à§‡ à¦•à¦®à¦ªà¦•à§à¦·à§‡ à§« à¦®à¦¿à¦¨à¦¿à¦Ÿ à¦Ÿà¦¾à¦‡à¦ªà¦¿à¦‚ à¦Ÿà§‡à¦¸à§à¦Ÿ à¦¸à¦®à§à¦ªà¦¨à§à¦¨ à¦•à¦°à¦¤à§‡ à¦¹à¦¬à§‡à¥¤')
                     : (isEn
-                        ? `⚠️ At least 20 WPM is required to earn a certificate (Your speed: ${result.wpm} WPM).`
-                        : `⚠️ সার্টিফিকেট পেতে কমপক্ষে ২০ WPM গতি প্রয়োজন (আপনার গতি: ${result.wpm} WPM)।`)}
+                        ? `âš ï¸ At least 20 WPM is required to earn a certificate (Your speed: ${result.wpm} WPM).`
+                        : `âš ï¸ à¦¸à¦¾à¦°à§à¦Ÿà¦¿à¦«à¦¿à¦•à§‡à¦Ÿ à¦ªà§‡à¦¤à§‡ à¦•à¦®à¦ªà¦•à§à¦·à§‡ à§¨à§¦ WPM à¦—à¦¤à¦¿ à¦ªà§à¦°à¦¯à¦¼à§‹à¦œà¦¨ (à¦†à¦ªà¦¨à¦¾à¦° à¦—à¦¤à¦¿: ${result.wpm} WPM)à¥¤`)}
                 </p>
                 <button
                   type="button"
                   onClick={restartTest}
                   className="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-500 text-gray-900 px-6 py-2.5 rounded-xl font-bold text-sm transition-colors font-bangla"
                 >
-                  <RotateCcw size={16} /> {isEn ? 'Try Again' : 'আবার চেষ্টা করুন'}
+                  <RotateCcw size={16} /> {isEn ? 'Try Again' : 'à¦†à¦¬à¦¾à¦° à¦šà§‡à¦·à§à¦Ÿà¦¾ à¦•à¦°à§à¦¨'}
                 </button>
               </div>
             )}

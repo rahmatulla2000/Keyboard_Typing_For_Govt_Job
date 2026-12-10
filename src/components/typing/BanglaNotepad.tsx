@@ -1,8 +1,8 @@
-'use client';
+﻿'use client';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { convertAvroToUnicode } from '@/lib/avro-engine';
-import { getBijoyChar, composeBijoyInput } from '@/lib/bijoy-engine';
-import { getEnglishCharFromCode } from '@/lib/typing-utils';
+import { convertAvroToUnicode } from '@/lib/typing/avro-engine';
+import { getBijoyChar, composeBijoyInput } from '@/lib/typing/bijoy-engine';
+import { getEnglishCharFromCode } from '@/lib/typing/typing-utils';
 import { type VirtualKeyInput } from './TypingEngine';
 import { Copy, Download, Trash2, FileText } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -105,7 +105,7 @@ export default function BanglaNotepad({ mode, virtualKeyInput, onPressedKey }: B
   const handleCopy = () => {
     if (!text) return;
     navigator.clipboard.writeText(text);
-    toast.success(isEn ? 'Text copied!' : 'লেখা কপি হয়েছে!');
+    toast.success(isEn ? 'Text copied!' : 'à¦²à§‡à¦–à¦¾ à¦•à¦ªà¦¿ à¦¹à¦¯à¦¼à§‡à¦›à§‡!');
   };
 
   const handleDownload = () => {
@@ -117,7 +117,7 @@ export default function BanglaNotepad({ mode, virtualKeyInput, onPressedKey }: B
     a.download = `${isEn ? 'english-note' : 'bangla-note'}-${Date.now()}.txt`;
     a.click();
     URL.revokeObjectURL(url);
-    toast.success(isEn ? 'Note downloaded!' : 'নোট ডাউনলোড হয়েছে!');
+    toast.success(isEn ? 'Note downloaded!' : 'à¦¨à§‹à¦Ÿ à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡ à¦¹à¦¯à¦¼à§‡à¦›à§‡!');
   };
 
   const handleClear = () => {
@@ -134,21 +134,21 @@ export default function BanglaNotepad({ mode, virtualKeyInput, onPressedKey }: B
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-200 font-bangla">
           <FileText size={17} className="text-indigo-600" />
-          <span>{mode === 'ENGLISH' ? 'Free English Notepad' : `ফ্রি বাংলা নোটপ্যাড (${mode === 'AVRO' ? 'Avro ফোনেটিক' : 'বিজয় কীবোর্ড'})`}</span>
+          <span>{mode === 'ENGLISH' ? 'Free English Notepad' : `à¦«à§à¦°à¦¿ à¦¬à¦¾à¦‚à¦²à¦¾ à¦¨à§‹à¦Ÿà¦ªà§à¦¯à¦¾à¦¡ (${mode === 'AVRO' ? 'Avro à¦«à§‹à¦¨à§‡à¦Ÿà¦¿à¦•' : 'à¦¬à¦¿à¦œà¦¯à¦¼ à¦•à§€à¦¬à§‹à¦°à§à¦¡'})`}</span>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-xs text-gray-500 font-bangla px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-700">
-            {isEn ? `Words: ${wordCount} · Chars: ${charCount}` : `শব্দ: ${wordCount} · অক্ষর: ${charCount}`}
+            {isEn ? `Words: ${wordCount} Â· Chars: ${charCount}` : `à¦¶à¦¬à§à¦¦: ${wordCount} Â· à¦…à¦•à§à¦·à¦°: ${charCount}`}
           </span>
           <button type="button" onClick={handleCopy} disabled={!text} className="btn-secondary text-xs py-1.5 px-3 flex items-center gap-1 font-bangla">
-            <Copy size={13} /> {isEn ? 'Copy' : 'কপি'}
+            <Copy size={13} /> {isEn ? 'Copy' : 'à¦•à¦ªà¦¿'}
           </button>
           <button type="button" onClick={handleDownload} disabled={!text} className="btn-secondary text-xs py-1.5 px-3 flex items-center gap-1 font-bangla">
-            <Download size={13} /> {isEn ? 'Save (.txt)' : 'সেভ (.txt)'}
+            <Download size={13} /> {isEn ? 'Save (.txt)' : 'à¦¸à§‡à¦­ (.txt)'}
           </button>
           <button type="button" onClick={handleClear} disabled={!text} className="btn-secondary text-xs py-1.5 px-3 flex items-center gap-1 text-red-500 hover:text-red-600 font-bangla">
-            <Trash2 size={13} /> {isEn ? 'Clear' : 'মুছুন'}
+            <Trash2 size={13} /> {isEn ? 'Clear' : 'à¦®à§à¦›à§à¦¨'}
           </button>
         </div>
       </div>
@@ -163,8 +163,8 @@ export default function BanglaNotepad({ mode, virtualKeyInput, onPressedKey }: B
           mode === 'ENGLISH'
             ? 'Type anything freely in English...'
             : mode === 'AVRO'
-              ? 'এখানে যা খুশি বাংলায় টাইপ করুন... (যেমন: ami banglay likhchi.)'
-              : 'এখানে বিজয় কীবোর্ডে যা খুশি বাংলায় টাইপ করুন...'
+              ? 'à¦à¦–à¦¾à¦¨à§‡ à¦¯à¦¾ à¦–à§à¦¶à¦¿ à¦¬à¦¾à¦‚à¦²à¦¾à¦¯à¦¼ à¦Ÿà¦¾à¦‡à¦ª à¦•à¦°à§à¦¨... (à¦¯à§‡à¦®à¦¨: ami banglay likhchi.)'
+              : 'à¦à¦–à¦¾à¦¨à§‡ à¦¬à¦¿à¦œà¦¯à¦¼ à¦•à§€à¦¬à§‹à¦°à§à¦¡à§‡ à¦¯à¦¾ à¦–à§à¦¶à¦¿ à¦¬à¦¾à¦‚à¦²à¦¾à¦¯à¦¼ à¦Ÿà¦¾à¦‡à¦ª à¦•à¦°à§à¦¨...'
         }
         className="w-full p-5 rounded-2xl border-2 border-gray-200 dark:border-gray-700 focus:border-indigo-500 bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 font-bangla text-xl leading-relaxed outline-none resize-y"
       />

@@ -1,6 +1,6 @@
-import { NextRequest } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { getUserFromRequest, successResponse, errorResponse } from '@/lib/api';
+﻿import { NextRequest } from 'next/server';
+import { prisma } from '@/lib/server/prisma';
+import { getUserFromRequest, successResponse, errorResponse } from '@/lib/server/api';
 
 // GET /api/institution - Get institution profile, members, and classes
 export async function GET(req: NextRequest) {

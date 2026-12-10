@@ -1,12 +1,12 @@
-'use client';
+﻿'use client';
 import { useEffect, useState } from 'react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import TypingEngine, { type KeyGuidanceState, type VirtualKeyInput } from '@/components/typing/TypingEngine';
 import VirtualKeyboard from '@/components/typing/VirtualKeyboard';
 import { useAuthStore } from '@/store/auth-store';
 import { useTrackStore } from '@/store/track-store';
-import { formatTime, type TypingStats } from '@/lib/typing-utils';
-import { generateLessonScreens } from '@/lib/lesson-screens';
+import { formatTime, type TypingStats } from '@/lib/typing/typing-utils';
+import { generateLessonScreens } from '@/lib/typing/lesson-screens';
 import StreakCalendar from '@/components/dashboard/StreakCalendar';
 import UsernameGate from '@/components/auth/UsernameGate';
 import { Trophy, Play, RotateCcw, Keyboard, ArrowLeft, ArrowRight, Award, CheckCircle } from 'lucide-react';
@@ -154,7 +154,7 @@ export default function CoursesPage() {
       });
       const json = await res.json();
       if (!json.success) {
-        toast.error(json.error || (isEn ? 'Failed to load lessons' : 'লেসন লোড করতে সমস্যা হয়েছে'));
+        toast.error(json.error || (isEn ? 'Failed to load lessons' : 'à¦²à§‡à¦¸à¦¨ à¦²à§‹à¦¡ à¦•à¦°à¦¤à§‡ à¦¸à¦®à¦¸à§à¦¯à¦¾ à¦¹à¦¯à¦¼à§‡à¦›à§‡'));
       } else {
         setCourses(json.data);
         // Merge DB-saved completedScreens into local state
@@ -177,7 +177,7 @@ export default function CoursesPage() {
         }
       }
     } catch {
-      toast.error(isEn ? 'Failed to load lessons' : 'লেসন লোড করতে সমস্যা হয়েছে');
+      toast.error(isEn ? 'Failed to load lessons' : 'à¦²à§‡à¦¸à¦¨ à¦²à§‹à¦¡ à¦•à¦°à¦¤à§‡ à¦¸à¦®à¦¸à§à¦¯à¦¾ à¦¹à¦¯à¦¼à§‡à¦›à§‡');
     } finally {
       setLoading(false);
     }
@@ -258,24 +258,24 @@ export default function CoursesPage() {
         toast.success(
           isEn
             ? `Step completed! +${json.data.xpEarned} XP earned (Total: ${json.data.totalXp ?? ''} XP)`
-            : `ধাপ সম্পন্ন! +${json.data.xpEarned} XP অর্জিত (মোট: ${json.data.totalXp ?? ''} XP)`
+            : `à¦§à¦¾à¦ª à¦¸à¦®à§à¦ªà¦¨à§à¦¨! +${json.data.xpEarned} XP à¦…à¦°à§à¦œà¦¿à¦¤ (à¦®à§‹à¦Ÿ: ${json.data.totalXp ?? ''} XP)`
         );
         setStreakRefresh(r => r + 1);
         window.dispatchEvent(new Event('bt-xp-updated'));
         loadCourses();
       } else {
-        toast.error(json.error || (isEn ? 'Failed to save progress' : 'অগ্রগতি সেভ করতে সমস্যা হয়েছে'));
+        toast.error(json.error || (isEn ? 'Failed to save progress' : 'à¦…à¦—à§à¦°à¦—à¦¤à¦¿ à¦¸à§‡à¦­ à¦•à¦°à¦¤à§‡ à¦¸à¦®à¦¸à§à¦¯à¦¾ à¦¹à¦¯à¦¼à§‡à¦›à§‡'));
       }
     } catch {
       toast.success(
         isEn
           ? `Step completed! ${stats.wpm} WPM, ${stats.accuracy}% accuracy`
-          : `ধাপ সম্পন্ন! ${stats.wpm} WPM, ${stats.accuracy}% নির্ভুলতা`
+          : `à¦§à¦¾à¦ª à¦¸à¦®à§à¦ªà¦¨à§à¦¨! ${stats.wpm} WPM, ${stats.accuracy}% à¦¨à¦¿à¦°à§à¦­à§à¦²à¦¤à¦¾`
       );
     }
   };
 
-  // ─── ACTIVE LESSON / SCREEN VIEW ────────────────────────────────────────────
+  // â”€â”€â”€ ACTIVE LESSON / SCREEN VIEW â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   if (activeLesson) {
     const screens = generateLessonScreens(activeLesson.content, activeLesson.slug, isEn, activeLesson.screensJson);
     const currentScreen = screens[activeScreenIdx] ?? screens[0];
@@ -314,11 +314,11 @@ export default function CoursesPage() {
               onClick={() => setActiveLesson(null)}
               className="btn-secondary flex items-center gap-2 text-sm py-2 px-4 font-bangla"
             >
-              <ArrowLeft size={16} /> {isEn ? 'Back to Lessons' : 'লেসনে ফিরে যান'}
+              <ArrowLeft size={16} /> {isEn ? 'Back to Lessons' : 'à¦²à§‡à¦¸à¦¨à§‡ à¦«à¦¿à¦°à§‡ à¦¯à¦¾à¦¨'}
             </button>
 
             <div className="text-sm font-bold text-gray-700 dark:text-gray-200 font-bangla">
-              {isEn ? activeLesson.title : (activeLesson.titleBn ?? activeLesson.title)} — {isEn ? 'Step' : 'ধাপ'} {activeScreenIdx + 1} / {screens.length}
+              {isEn ? activeLesson.title : (activeLesson.titleBn ?? activeLesson.title)} â€” {isEn ? 'Step' : 'à¦§à¦¾à¦ª'} {activeScreenIdx + 1} / {screens.length}
             </div>
 
             <div className="flex items-center gap-2">
@@ -336,7 +336,7 @@ export default function CoursesPage() {
                       selectedMode === m ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600'
                     )}
                   >
-                    {m === 'BIJOY' ? 'বিজয় (Bijoy)' : 'Avro'}
+                    {m === 'BIJOY' ? 'à¦¬à¦¿à¦œà¦¯à¦¼ (Bijoy)' : 'Avro'}
                   </button>
                 ))
               )}
@@ -345,7 +345,7 @@ export default function CoursesPage() {
                 className={clsx('btn-secondary flex items-center gap-2 text-sm py-1.5 px-3', showKeyboard && 'bg-indigo-50 border-indigo-200 text-indigo-700')}
               >
                 <Keyboard size={16} />
-                <span className="font-bangla">{isEn ? 'Keyboard' : 'কীবোর্ড'}</span>
+                <span className="font-bangla">{isEn ? 'Keyboard' : 'à¦•à§€à¦¬à§‹à¦°à§à¦¡'}</span>
               </button>
             </div>
           </div>
@@ -354,7 +354,7 @@ export default function CoursesPage() {
           <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 border border-gray-100 dark:border-gray-700 space-y-2">
             <div className="flex items-center justify-between text-xs text-gray-500 font-bangla">
               <span>{currentScreen.label}</span>
-              <span>{doneForLesson.length}/{screens.length} {isEn ? 'steps completed' : 'ধাপ সম্পন্ন'}</span>
+              <span>{doneForLesson.length}/{screens.length} {isEn ? 'steps completed' : 'à¦§à¦¾à¦ª à¦¸à¦®à§à¦ªà¦¨à§à¦¨'}</span>
             </div>
             <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${screens.length}, minmax(0, 1fr))` }}>
               {screens.map((scr, idx) => {
@@ -401,7 +401,7 @@ export default function CoursesPage() {
                 onClick={handleRetry}
                 className="btn-secondary flex items-center gap-2 text-sm py-2.5 px-5 font-bangla"
               >
-                <RotateCcw size={15} /> {isEn ? 'Retry' : 'পুনরায় করুন (Retry)'}
+                <RotateCcw size={15} /> {isEn ? 'Retry' : 'à¦ªà§à¦¨à¦°à¦¾à¦¯à¦¼ à¦•à¦°à§à¦¨ (Retry)'}
               </button>
 
               {screenFinished ? (
@@ -412,10 +412,10 @@ export default function CoursesPage() {
                 >
                   <CheckCircle size={16} />
                   {hasNextScreen
-                    ? (isEn ? `Next Step (${activeScreenIdx + 2}/${screens.length}) · Enter ↵` : `পরবর্তী ধাপ (${activeScreenIdx + 2}/${screens.length}) · Enter ↵`)
+                    ? (isEn ? `Next Step (${activeScreenIdx + 2}/${screens.length}) Â· Enter â†µ` : `à¦ªà¦°à¦¬à¦°à§à¦¤à§€ à¦§à¦¾à¦ª (${activeScreenIdx + 2}/${screens.length}) Â· Enter â†µ`)
                     : nextLesson
-                      ? (isEn ? 'Next Lesson · Enter ↵' : 'পরবর্তী লেসন · Enter ↵')
-                      : (isEn ? 'Completed! Back to Lessons · Enter ↵' : 'সম্পন্ন! লেসন তালিকায় ফিরুন · Enter ↵')}
+                      ? (isEn ? 'Next Lesson Â· Enter â†µ' : 'à¦ªà¦°à¦¬à¦°à§à¦¤à§€ à¦²à§‡à¦¸à¦¨ Â· Enter â†µ')
+                      : (isEn ? 'Completed! Back to Lessons Â· Enter â†µ' : 'à¦¸à¦®à§à¦ªà¦¨à§à¦¨! à¦²à§‡à¦¸à¦¨ à¦¤à¦¾à¦²à¦¿à¦•à¦¾à¦¯à¦¼ à¦«à¦¿à¦°à§à¦¨ Â· Enter â†µ')}
                   <ArrowRight size={16} />
                 </button>
               ) : (
@@ -424,7 +424,7 @@ export default function CoursesPage() {
                   onClick={handleNext}
                   className="btn-secondary flex items-center gap-2 text-sm py-2.5 px-4 font-bangla"
                 >
-                  {isEn ? 'Next Step' : 'পরবর্তী ধাপ'} <ArrowRight size={15} />
+                  {isEn ? 'Next Step' : 'à¦ªà¦°à¦¬à¦°à§à¦¤à§€ à¦§à¦¾à¦ª'} <ArrowRight size={15} />
                 </button>
               )}
             </div>
@@ -449,7 +449,7 @@ export default function CoursesPage() {
     );
   }
 
-  // ─── UNIT & LESSON OVERVIEW ─────────────────────────────────────────────────
+  // â”€â”€â”€ UNIT & LESSON OVERVIEW â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const activeCourse = courses[selectedUnitIdx];
   const totalInUnit = activeCourse?.lessons.length ?? 0;
   const completedInUnit = activeCourse?.lessons.filter(l => l.progress?.[0]?.completed).length ?? 0;
@@ -462,12 +462,12 @@ export default function CoursesPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-bangla">
-              {track === 'EN' ? 'English Typing Lessons' : 'বাংলা টাইপিং লেসনসমূহ'}
+              {track === 'EN' ? 'English Typing Lessons' : 'à¦¬à¦¾à¦‚à¦²à¦¾ à¦Ÿà¦¾à¦‡à¦ªà¦¿à¦‚ à¦²à§‡à¦¸à¦¨à¦¸à¦®à§‚à¦¹'}
             </h1>
             <p className="text-gray-500 text-sm font-bangla mt-0.5">
               {track === 'EN'
                 ? 'Select any capsule below a lesson to practice step by step'
-                : 'প্রতিটি লেসনের নিচের ক্যাপসুলে ক্লিক করে আলাদা ধাপ অনুশীলন করুন'}
+                : 'à¦ªà§à¦°à¦¤à¦¿à¦Ÿà¦¿ à¦²à§‡à¦¸à¦¨à§‡à¦° à¦¨à¦¿à¦šà§‡à¦° à¦•à§à¦¯à¦¾à¦ªà¦¸à§à¦²à§‡ à¦•à§à¦²à¦¿à¦• à¦•à¦°à§‡ à¦†à¦²à¦¾à¦¦à¦¾ à¦§à¦¾à¦ª à¦…à¦¨à§à¦¶à§€à¦²à¦¨ à¦•à¦°à§à¦¨'}
             </p>
           </div>
 
@@ -479,8 +479,8 @@ export default function CoursesPage() {
           ) : (
             <div className="flex items-center gap-2 bg-white dark:bg-gray-800 p-1 rounded-xl border border-gray-200 dark:border-gray-700">
               {([
-                { value: 'BIJOY', label: 'বিজয় (Bijoy)' },
-                { value: 'AVRO', label: 'Avro ফোনেটিক' },
+                { value: 'BIJOY', label: 'à¦¬à¦¿à¦œà¦¯à¦¼ (Bijoy)' },
+                { value: 'AVRO', label: 'Avro à¦«à§‹à¦¨à§‡à¦Ÿà¦¿à¦•' },
               ] as const).map(m => (
                 <button
                   key={m.value}
@@ -502,15 +502,15 @@ export default function CoursesPage() {
         <StreakCalendar refreshTrigger={streakRefresh} />
 
         {loading ? (
-          <div className="stat-card text-center py-12 text-gray-500 font-bangla">{isEn ? 'Loading lessons...' : 'লেসন লোড হচ্ছে...'}</div>
+          <div className="stat-card text-center py-12 text-gray-500 font-bangla">{isEn ? 'Loading lessons...' : 'à¦²à§‡à¦¸à¦¨ à¦²à§‹à¦¡ à¦¹à¦šà§à¦›à§‡...'}</div>
         ) : courses.length === 0 ? (
-          <div className="stat-card text-center py-12 text-gray-500 font-bangla">{isEn ? 'No lessons found' : 'কোনো লেসন পাওয়া যায়নি'}</div>
+          <div className="stat-card text-center py-12 text-gray-500 font-bangla">{isEn ? 'No lessons found' : 'à¦•à§‹à¦¨à§‹ à¦²à§‡à¦¸à¦¨ à¦ªà¦¾à¦“à¦¯à¦¼à¦¾ à¦¯à¦¾à¦¯à¦¼à¦¨à¦¿'}</div>
         ) : (
           <div className="flex flex-col lg:flex-row items-stretch">
             {/* Left Unit Sidebar */}
             <div className="lg:w-72 flex-shrink-0 space-y-2.5 lg:pr-0 pb-4 lg:pb-0">
               <div className="text-xs font-semibold uppercase tracking-wider text-gray-400 px-2 pb-1 font-bangla">
-                {isEn ? 'Typing Units' : 'টাইপিং লেসন'}
+                {isEn ? 'Typing Units' : 'à¦Ÿà¦¾à¦‡à¦ªà¦¿à¦‚ à¦²à§‡à¦¸à¦¨'}
               </div>
               {courses.map((course, idx) => {
                 const isSelected = idx === selectedUnitIdx;
@@ -536,8 +536,8 @@ export default function CoursesPage() {
                       </div>
                       <div className={clsx('text-xs font-bangla mt-0.5', isSelected ? 'text-sky-100' : 'text-gray-400')}>
                         {isUnitComplete
-                          ? (isEn ? 'Unit Complete!' : 'লেসন সম্পন্ন!')
-                          : (isEn ? `${doneCount}/${totalCount} lessons done` : `${doneCount}/${totalCount} লেসন সম্পন্ন`)}
+                          ? (isEn ? 'Unit Complete!' : 'à¦²à§‡à¦¸à¦¨ à¦¸à¦®à§à¦ªà¦¨à§à¦¨!')
+                          : (isEn ? `${doneCount}/${totalCount} lessons done` : `${doneCount}/${totalCount} à¦²à§‡à¦¸à¦¨ à¦¸à¦®à§à¦ªà¦¨à§à¦¨`)}
                       </div>
                     </div>
 
@@ -559,17 +559,17 @@ export default function CoursesPage() {
 
               <div className="pt-4 space-y-2">
                 <div className="text-xs font-semibold uppercase tracking-wider text-gray-400 px-2 font-bangla">
-                  {isEn ? 'Extra Practice' : 'অতিরিক্ত অনুশীলন'}
+                  {isEn ? 'Extra Practice' : 'à¦…à¦¤à¦¿à¦°à¦¿à¦•à§à¦¤ à¦…à¦¨à§à¦¶à§€à¦²à¦¨'}
                 </div>
                 <Link
                   href={`/practice?mode=${effectiveMode}`}
                   className="block bg-white dark:bg-gray-800 rounded-xl p-3.5 border border-gray-200 dark:border-gray-700 hover:border-sky-300 transition-colors"
                 >
                   <div className="font-semibold text-sm text-gray-800 dark:text-gray-200 font-bangla">
-                    {isEn ? 'Free Practice & Notepad' : 'ফ্রি প্র্যাকটিস'}
+                    {isEn ? 'Free Practice & Notepad' : 'à¦«à§à¦°à¦¿ à¦ªà§à¦°à§à¦¯à¦¾à¦•à¦Ÿà¦¿à¦¸'}
                   </div>
                   <div className="text-xs text-gray-400 font-bangla">
-                    {isEn ? 'Letters, words, sentences & paragraphs' : 'বর্ণ, শব্দ, বাক্য ও অনুচ্ছেদ'}
+                    {isEn ? 'Letters, words, sentences & paragraphs' : 'à¦¬à¦°à§à¦£, à¦¶à¦¬à§à¦¦, à¦¬à¦¾à¦•à§à¦¯ à¦“ à¦…à¦¨à§à¦šà§à¦›à§‡à¦¦'}
                   </div>
                 </Link>
                 {!isEn && (
@@ -577,8 +577,8 @@ export default function CoursesPage() {
                     href="/guide"
                     className="block bg-white dark:bg-gray-800 rounded-xl p-3.5 border border-gray-200 dark:border-gray-700 hover:border-sky-300 transition-colors"
                   >
-                    <div className="font-semibold text-sm text-gray-800 dark:text-gray-200 font-bangla">বিজয় কীবোর্ড নির্দেশিকা</div>
-                    <div className="text-xs text-gray-400 font-bangla">যুক্তাক্ষর ও সম্পূর্ণ কী তালিকা</div>
+                    <div className="font-semibold text-sm text-gray-800 dark:text-gray-200 font-bangla">à¦¬à¦¿à¦œà¦¯à¦¼ à¦•à§€à¦¬à§‹à¦°à§à¦¡ à¦¨à¦¿à¦°à§à¦¦à§‡à¦¶à¦¿à¦•à¦¾</div>
+                    <div className="text-xs text-gray-400 font-bangla">à¦¯à§à¦•à§à¦¤à¦¾à¦•à§à¦·à¦° à¦“ à¦¸à¦®à§à¦ªà§‚à¦°à§à¦£ à¦•à§€ à¦¤à¦¾à¦²à¦¿à¦•à¦¾</div>
                   </Link>
                 )}
               </div>
@@ -595,7 +595,7 @@ export default function CoursesPage() {
                       style={{ width: `${unitPercent}%` }}
                     />
                     <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-sky-950 drop-shadow-sm font-bangla">
-                      {unitPercent}% {isEn ? 'Complete' : 'সম্পন্ন'} ({completedInUnit}/{totalInUnit})
+                      {unitPercent}% {isEn ? 'Complete' : 'à¦¸à¦®à§à¦ªà¦¨à§à¦¨'} ({completedInUnit}/{totalInUnit})
                     </span>
                   </div>
 
@@ -603,7 +603,7 @@ export default function CoursesPage() {
                     href="/certificates"
                     className="inline-flex items-center gap-1.5 bg-sky-600/80 hover:bg-sky-700 border border-sky-300/40 px-3.5 py-1.5 rounded-lg text-xs font-semibold font-bangla transition-colors"
                   >
-                    <Award size={14} /> {isEn ? 'View Certificates' : 'সার্টিফিকেট দেখুন'}
+                    <Award size={14} /> {isEn ? 'View Certificates' : 'à¦¸à¦¾à¦°à§à¦Ÿà¦¿à¦«à¦¿à¦•à§‡à¦Ÿ à¦¦à§‡à¦–à§à¦¨'}
                   </Link>
                 </div>
 
@@ -680,12 +680,12 @@ export default function CoursesPage() {
                               )}>
                                 {hasCompletedAnySubmodule ? (
                                   <>
-                                    <span>{isEn ? 'Avg Speed:' : 'গড় গতি:'} {avgWpm} WPM</span>
-                                    <span>{isEn ? 'Avg Accuracy:' : 'গড় নির্ভুলতা:'} {avgAcc}%</span>
-                                    <span>{isEn ? 'Total Time:' : 'মোট সময়:'} {timeStr}</span>
+                                    <span>{isEn ? 'Avg Speed:' : 'à¦—à¦¡à¦¼ à¦—à¦¤à¦¿:'} {avgWpm} WPM</span>
+                                    <span>{isEn ? 'Avg Accuracy:' : 'à¦—à¦¡à¦¼ à¦¨à¦¿à¦°à§à¦­à§à¦²à¦¤à¦¾:'} {avgAcc}%</span>
+                                    <span>{isEn ? 'Total Time:' : 'à¦®à§‹à¦Ÿ à¦¸à¦®à¦¯à¦¼:'} {timeStr}</span>
                                   </>
                                 ) : (
-                                  <span>{isEn ? `${screens.length} steps · Click to start` : `${screens.length}টি ধাপ · শুরু করতে ক্লিক করুন`}</span>
+                                  <span>{isEn ? `${screens.length} steps Â· Click to start` : `${screens.length}à¦Ÿà¦¿ à¦§à¦¾à¦ª Â· à¦¶à§à¦°à§ à¦•à¦°à¦¤à§‡ à¦•à§à¦²à¦¿à¦• à¦•à¦°à§à¦¨`}</span>
                                 )}
                               </div>
                             </div>
@@ -702,11 +702,11 @@ export default function CoursesPage() {
                             )}
                           >
                             {completed ? (
-                              <><RotateCcw size={14} /> {isEn ? 'Restart' : 'পুনরায় করুন'}</>
+                              <><RotateCcw size={14} /> {isEn ? 'Restart' : 'à¦ªà§à¦¨à¦°à¦¾à¦¯à¦¼ à¦•à¦°à§à¦¨'}</>
                             ) : doneScreens.length > 0 ? (
-                              <><Play size={14} className="fill-current" /> {isEn ? 'Resume' : 'চালিয়ে যান'}</>
+                              <><Play size={14} className="fill-current" /> {isEn ? 'Resume' : 'à¦šà¦¾à¦²à¦¿à¦¯à¦¼à§‡ à¦¯à¦¾à¦¨'}</>
                             ) : (
-                              <><Play size={14} className="fill-current" /> {isEn ? 'Start' : 'শুরু করুন'}</>
+                              <><Play size={14} className="fill-current" /> {isEn ? 'Start' : 'à¦¶à§à¦°à§ à¦•à¦°à§à¦¨'}</>
                             )}
                           </button>
                         </div>
@@ -722,7 +722,7 @@ export default function CoursesPage() {
                               <button
                                 key={scr.index}
                                 type="button"
-                                title={`${scr.label} — ${isEn ? 'Click to start' : 'ক্লিক করে শুরু করুন'}`}
+                                title={`${scr.label} â€” ${isEn ? 'Click to start' : 'à¦•à§à¦²à¦¿à¦• à¦•à¦°à§‡ à¦¶à§à¦°à§ à¦•à¦°à§à¦¨'}`}
                                 onClick={() => openLessonScreen(lesson, sIdx)}
                                 className={clsx(
                                   'h-2.5 rounded-full transition-all cursor-pointer hover:scale-y-150',

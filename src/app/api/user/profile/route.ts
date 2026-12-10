@@ -1,6 +1,6 @@
-import { NextRequest } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { resolveUserIdOrDevice, successResponse, errorResponse } from '@/lib/api';
+﻿import { NextRequest } from 'next/server';
+import { prisma } from '@/lib/server/prisma';
+import { resolveUserIdOrDevice, successResponse, errorResponse } from '@/lib/server/api';
 
 function countryNameFromCode(code: string): string {
   try {

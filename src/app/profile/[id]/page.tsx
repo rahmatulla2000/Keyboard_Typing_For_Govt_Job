@@ -4,7 +4,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { useTrackStore } from '@/store/track-store';
-import { formatTime } from '@/lib/typing-utils';
+import { formatTime } from '@/lib/typing/typing-utils';
 import {
   ArrowLeft, Globe, Award, Zap, Target, Flame, Clock, CheckCircle, History, User as UserIcon
 } from 'lucide-react';

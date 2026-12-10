@@ -1,10 +1,10 @@
-'use client';
+﻿'use client';
 import { useEffect, useRef, useState } from 'react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import UsernameGate from '@/components/auth/UsernameGate';
 import { useAuthStore } from '@/store/auth-store';
 import { useTrackStore } from '@/store/track-store';
-import { formatTime } from '@/lib/typing-utils';
+import { formatTime } from '@/lib/typing/typing-utils';
 import {
   Camera, Edit3, Globe, Award, Zap, Target, Flame, Clock,
   CheckCircle, Trash2, RefreshCw, History, User as UserIcon
@@ -50,7 +50,7 @@ interface RecentSession {
 }
 
 function countryFlag(code?: string | null): string {
-  if (!code || code.length !== 2) return '🌍';
+  if (!code || code.length !== 2) return 'ðŸŒ';
   const upper = code.toUpperCase();
   return String.fromCodePoint(...[...upper].map(c => 127397 + c.charCodeAt(0)));
 }
@@ -126,7 +126,7 @@ export default function ProfilePage() {
         setEditBio(json.data.user.bio ?? '');
       }
     } catch {
-      toast.error(isEn ? 'Failed to load profile' : 'প্রোফাইল লোড করতে সমস্যা হয়েছে');
+      toast.error(isEn ? 'Failed to load profile' : 'à¦ªà§à¦°à§‹à¦«à¦¾à¦‡à¦² à¦²à§‹à¦¡ à¦•à¦°à¦¤à§‡ à¦¸à¦®à¦¸à§à¦¯à¦¾ à¦¹à¦¯à¦¼à§‡à¦›à§‡');
     } finally {
       setLoading(false);
     }
@@ -140,7 +140,7 @@ export default function ProfilePage() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      toast.error(isEn ? 'Please select an image file' : 'অনুগ্রহ করে একটি ছবি সিলেক্ট করুন');
+      toast.error(isEn ? 'Please select an image file' : 'à¦…à¦¨à§à¦—à§à¦°à¦¹ à¦•à¦°à§‡ à¦à¦•à¦Ÿà¦¿ à¦›à¦¬à¦¿ à¦¸à¦¿à¦²à§‡à¦•à§à¦Ÿ à¦•à¦°à§à¦¨');
       return;
     }
     setUploadingAvatar(true);
@@ -153,14 +153,14 @@ export default function ProfilePage() {
       });
       const json = await res.json();
       if (!json.success) {
-        toast.error(json.error || (isEn ? 'Failed to upload picture' : 'ছবি আপলোড ব্যর্থ হয়েছে'));
+        toast.error(json.error || (isEn ? 'Failed to upload picture' : 'à¦›à¦¬à¦¿ à¦†à¦ªà¦²à§‹à¦¡ à¦¬à§à¦¯à¦°à§à¦¥ à¦¹à¦¯à¦¼à§‡à¦›à§‡'));
         return;
       }
       setUser(prev => (prev ? { ...prev, avatar: json.data.avatar } : prev));
       window.dispatchEvent(new Event('bt-xp-updated'));
-      toast.success(isEn ? 'Profile picture updated!' : 'প্রোফাইল ছবি আপডেট হয়েছে!');
+      toast.success(isEn ? 'Profile picture updated!' : 'à¦ªà§à¦°à§‹à¦«à¦¾à¦‡à¦² à¦›à¦¬à¦¿ à¦†à¦ªà¦¡à§‡à¦Ÿ à¦¹à¦¯à¦¼à§‡à¦›à§‡!');
     } catch {
-      toast.error(isEn ? 'Failed to process image' : 'ছবি প্রসেস করতে সমস্যা হয়েছে');
+      toast.error(isEn ? 'Failed to process image' : 'à¦›à¦¬à¦¿ à¦ªà§à¦°à¦¸à§‡à¦¸ à¦•à¦°à¦¤à§‡ à¦¸à¦®à¦¸à§à¦¯à¦¾ à¦¹à¦¯à¦¼à§‡à¦›à§‡');
     } finally {
       setUploadingAvatar(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -179,7 +179,7 @@ export default function ProfilePage() {
       if (json.success) {
         setUser(prev => (prev ? { ...prev, avatar: null } : prev));
         window.dispatchEvent(new Event('bt-xp-updated'));
-        toast.success(isEn ? 'Profile picture removed' : 'প্রোফাইল ছবি সরানো হয়েছে');
+        toast.success(isEn ? 'Profile picture removed' : 'à¦ªà§à¦°à§‹à¦«à¦¾à¦‡à¦² à¦›à¦¬à¦¿ à¦¸à¦°à¦¾à¦¨à§‹ à¦¹à¦¯à¦¼à§‡à¦›à§‡');
       }
     } finally {
       setUploadingAvatar(false);
@@ -201,15 +201,15 @@ export default function ProfilePage() {
       });
       const json = await res.json();
       if (!json.success) {
-        toast.error(json.error || (isEn ? 'Update failed' : 'আপডেট ব্যর্থ হয়েছে'));
+        toast.error(json.error || (isEn ? 'Update failed' : 'à¦†à¦ªà¦¡à§‡à¦Ÿ à¦¬à§à¦¯à¦°à§à¦¥ à¦¹à¦¯à¦¼à§‡à¦›à§‡'));
         return;
       }
       setUser(prev => (prev ? { ...prev, ...json.data } : prev));
       setEditing(false);
       window.dispatchEvent(new Event('bt-xp-updated'));
-      toast.success(isEn ? 'Profile updated!' : 'প্রোফাইল তথ্য আপডেট হয়েছে!');
+      toast.success(isEn ? 'Profile updated!' : 'à¦ªà§à¦°à§‹à¦«à¦¾à¦‡à¦² à¦¤à¦¥à§à¦¯ à¦†à¦ªà¦¡à§‡à¦Ÿ à¦¹à¦¯à¦¼à§‡à¦›à§‡!');
     } catch {
-      toast.error(isEn ? 'Server error' : 'সার্ভারে সমস্যা হয়েছে');
+      toast.error(isEn ? 'Server error' : 'à¦¸à¦¾à¦°à§à¦­à¦¾à¦°à§‡ à¦¸à¦®à¦¸à§à¦¯à¦¾ à¦¹à¦¯à¦¼à§‡à¦›à§‡');
     } finally {
       setSaving(false);
     }
@@ -223,11 +223,11 @@ export default function ProfilePage() {
         <div className="p-4 sm:p-6 max-w-5xl mx-auto space-y-6">
           {loading ? (
             <div className="stat-card text-center py-12 text-gray-500 font-bangla">
-              {isEn ? 'Loading profile...' : 'প্রোফাইল লোড হচ্ছে...'}
+              {isEn ? 'Loading profile...' : 'à¦ªà§à¦°à§‹à¦«à¦¾à¦‡à¦² à¦²à§‹à¦¡ à¦¹à¦šà§à¦›à§‡...'}
             </div>
           ) : !user || !stats ? (
             <div className="stat-card text-center py-12 text-gray-500 font-bangla">
-              {isEn ? 'Profile not found' : 'প্রোফাইল পাওয়া যায়নি'}
+              {isEn ? 'Profile not found' : 'à¦ªà§à¦°à§‹à¦«à¦¾à¦‡à¦² à¦ªà¦¾à¦“à¦¯à¦¼à¦¾ à¦¯à¦¾à¦¯à¦¼à¦¨à¦¿'}
             </div>
           ) : (
             <>
@@ -251,7 +251,7 @@ export default function ProfilePage() {
                         type="button"
                         disabled={uploadingAvatar}
                         onClick={() => fileInputRef.current?.click()}
-                        title={isEn ? 'Upload Profile Picture' : 'প্রোফাইল ছবি যোগ/পরিবর্তন করুন'}
+                        title={isEn ? 'Upload Profile Picture' : 'à¦ªà§à¦°à§‹à¦«à¦¾à¦‡à¦² à¦›à¦¬à¦¿ à¦¯à§‹à¦—/à¦ªà¦°à¦¿à¦¬à¦°à§à¦¤à¦¨ à¦•à¦°à§à¦¨'}
                         className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-amber-400 hover:bg-amber-300 text-gray-900 flex items-center justify-center shadow-md transition-transform hover:scale-105"
                       >
                         <Camera size={15} />
@@ -281,13 +281,13 @@ export default function ProfilePage() {
                           <span>{countryFlag(user.countryCode)}</span>
                           <span>
                             {user.country
-                              ? (isEn ? `Country: ${user.country}` : `দেশ: ${user.country}`)
-                              : (isEn ? 'Detecting country...' : 'দেশ শনাক্ত হচ্ছে...')}
+                              ? (isEn ? `Country: ${user.country}` : `à¦¦à§‡à¦¶: ${user.country}`)
+                              : (isEn ? 'Detecting country...' : 'à¦¦à§‡à¦¶ à¦¶à¦¨à¦¾à¦•à§à¦¤ à¦¹à¦šà§à¦›à§‡...')}
                           </span>
                           <button
                             type="button"
                             onClick={() => loadProfile(true)}
-                            title={isEn ? 'Refresh country from IP' : 'IP থেকে দেশ আপডেট করুন'}
+                            title={isEn ? 'Refresh country from IP' : 'IP à¦¥à§‡à¦•à§‡ à¦¦à§‡à¦¶ à¦†à¦ªà¦¡à§‡à¦Ÿ à¦•à¦°à§à¦¨'}
                             className="ml-1 opacity-75 hover:opacity-100"
                           >
                             <RefreshCw size={12} />
@@ -295,7 +295,7 @@ export default function ProfilePage() {
                         </span>
 
                         <span className="opacity-85">
-                          {isEn ? 'Joined' : 'যোগদান'}: {new Date(user.createdAt).toLocaleDateString()}
+                          {isEn ? 'Joined' : 'à¦¯à§‹à¦—à¦¦à¦¾à¦¨'}: {new Date(user.createdAt).toLocaleDateString()}
                         </span>
                       </div>
 
@@ -316,8 +316,8 @@ export default function ProfilePage() {
                     >
                       <Camera size={15} />
                       {uploadingAvatar
-                        ? (isEn ? 'Uploading...' : 'আপলোড হচ্ছে...')
-                        : (isEn ? 'Add / Change Photo' : 'ছবি যোগ করুন')}
+                        ? (isEn ? 'Uploading...' : 'à¦†à¦ªà¦²à§‹à¦¡ à¦¹à¦šà§à¦›à§‡...')
+                        : (isEn ? 'Add / Change Photo' : 'à¦›à¦¬à¦¿ à¦¯à§‹à¦— à¦•à¦°à§à¦¨')}
                     </button>
 
                     {user.avatar && (
@@ -327,7 +327,7 @@ export default function ProfilePage() {
                         disabled={uploadingAvatar}
                         className="px-3 py-2 rounded-xl bg-white/15 hover:bg-red-500/80 text-white text-xs sm:text-sm flex items-center gap-1 font-bangla transition-colors"
                       >
-                        <Trash2 size={14} /> {isEn ? 'Remove' : 'মুছুন'}
+                        <Trash2 size={14} /> {isEn ? 'Remove' : 'à¦®à§à¦›à§à¦¨'}
                       </button>
                     )}
 
@@ -336,7 +336,7 @@ export default function ProfilePage() {
                       onClick={() => setEditing(e => !e)}
                       className="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 font-bangla"
                     >
-                      <Edit3 size={15} /> {isEn ? 'Edit Profile' : 'তথ্য এডিট'}
+                      <Edit3 size={15} /> {isEn ? 'Edit Profile' : 'à¦¤à¦¥à§à¦¯ à¦à¦¡à¦¿à¦Ÿ'}
                     </button>
                   </div>
                 </div>
@@ -346,7 +346,7 @@ export default function ProfilePage() {
                   <form onSubmit={handleSaveInfo} className="mt-6 pt-5 border-t border-white/20 grid sm:grid-cols-3 gap-3">
                     <div>
                       <label className="block text-xs text-sky-100 mb-1 font-bangla">
-                        {isEn ? 'Full Name (for Certificate)' : 'পূর্ণ নাম (সার্টিফিকেটের জন্য)'}
+                        {isEn ? 'Full Name (for Certificate)' : 'à¦ªà§‚à¦°à§à¦£ à¦¨à¦¾à¦® (à¦¸à¦¾à¦°à§à¦Ÿà¦¿à¦«à¦¿à¦•à§‡à¦Ÿà§‡à¦° à¦œà¦¨à§à¦¯)'}
                       </label>
                       <input
                         value={editName}
@@ -357,7 +357,7 @@ export default function ProfilePage() {
                     </div>
                     <div>
                       <label className="block text-xs text-sky-100 mb-1 font-bangla">
-                        {isEn ? 'Username' : 'ইউজারনেম'}
+                        {isEn ? 'Username' : 'à¦‡à¦‰à¦œà¦¾à¦°à¦¨à§‡à¦®'}
                       </label>
                       <input
                         value={editUsername}
@@ -370,12 +370,12 @@ export default function ProfilePage() {
                     </div>
                     <div>
                       <label className="block text-xs text-sky-100 mb-1 font-bangla">
-                        {isEn ? 'Short Bio (Optional)' : 'সংক্ষিপ্ত পরিচিতি (ঐচ্ছিক)'}
+                        {isEn ? 'Short Bio (Optional)' : 'à¦¸à¦‚à¦•à§à¦·à¦¿à¦ªà§à¦¤ à¦ªà¦°à¦¿à¦šà¦¿à¦¤à¦¿ (à¦à¦šà§à¦›à¦¿à¦•)'}
                       </label>
                       <input
                         value={editBio}
                         onChange={e => setEditBio(e.target.value)}
-                        placeholder={isEn ? 'e.g. Govt Job Aspirant' : 'যেমন: সরকারি চাকরি পরীক্ষার্থী'}
+                        placeholder={isEn ? 'e.g. Govt Job Aspirant' : 'à¦¯à§‡à¦®à¦¨: à¦¸à¦°à¦•à¦¾à¦°à¦¿ à¦šà¦¾à¦•à¦°à¦¿ à¦ªà¦°à§€à¦•à§à¦·à¦¾à¦°à§à¦¥à§€'}
                         className="w-full px-3 py-2 rounded-xl bg-white text-gray-900 text-sm outline-none font-bangla"
                       />
                     </div>
@@ -385,14 +385,14 @@ export default function ProfilePage() {
                         onClick={() => setEditing(false)}
                         className="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold font-bangla"
                       >
-                        {isEn ? 'Cancel' : 'বাতিল'}
+                        {isEn ? 'Cancel' : 'à¦¬à¦¾à¦¤à¦¿à¦²'}
                       </button>
                       <button
                         type="submit"
                         disabled={saving}
                         className="px-5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-gray-900 text-xs font-bold font-bangla"
                       >
-                        {saving ? (isEn ? 'Saving...' : 'সেভ হচ্ছে...') : (isEn ? 'Save Changes' : 'সেভ করুন')}
+                        {saving ? (isEn ? 'Saving...' : 'à¦¸à§‡à¦­ à¦¹à¦šà§à¦›à§‡...') : (isEn ? 'Save Changes' : 'à¦¸à§‡à¦­ à¦•à¦°à§à¦¨')}
                       </button>
                     </div>
                   </form>
@@ -404,11 +404,11 @@ export default function ProfilePage() {
                 <div className="bg-sky-50 dark:bg-gray-800 border border-sky-100 dark:border-gray-700 rounded-2xl p-5 flex items-center justify-between">
                   <div>
                     <div className="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 font-bangla">
-                      {isEn ? 'TOTAL SESSIONS' : 'মোট সেশন'}
+                      {isEn ? 'TOTAL SESSIONS' : 'à¦®à§‹à¦Ÿ à¦¸à§‡à¦¶à¦¨'}
                     </div>
                     <div className="text-3xl font-extrabold text-sky-700 dark:text-white mt-1">{stats.totalSessions}</div>
                     <div className="text-xs text-sky-600 dark:text-gray-400 mt-1 font-bangla">
-                      {isEn ? `${stats.testCount} Typing Tests · ${stats.lessonsCompleted} Lessons` : `${stats.testCount} টেস্ট · ${stats.lessonsCompleted} লেসন সম্পন্ন`}
+                      {isEn ? `${stats.testCount} Typing Tests Â· ${stats.lessonsCompleted} Lessons` : `${stats.testCount} à¦Ÿà§‡à¦¸à§à¦Ÿ Â· ${stats.lessonsCompleted} à¦²à§‡à¦¸à¦¨ à¦¸à¦®à§à¦ªà¦¨à§à¦¨`}
                     </div>
                   </div>
                   <CheckCircle size={32} className="text-sky-500 opacity-80" />
@@ -417,13 +417,13 @@ export default function ProfilePage() {
                 <div className="bg-sky-50 dark:bg-gray-800 border border-sky-100 dark:border-gray-700 rounded-2xl p-5 flex items-center justify-between">
                   <div>
                     <div className="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 font-bangla">
-                      {isEn ? 'SPEED (AVG.)' : 'গড় গতি (WPM)'}
+                      {isEn ? 'SPEED (AVG.)' : 'à¦—à¦¡à¦¼ à¦—à¦¤à¦¿ (WPM)'}
                     </div>
                     <div className="text-3xl font-extrabold text-sky-700 dark:text-white mt-1">
                       {stats.avgWpm} <span className="text-lg font-bold">WPM</span>
                     </div>
                     <div className="text-xs text-sky-600 dark:text-gray-400 mt-1 font-bangla">
-                      {isEn ? `Best ${stats.bestWpm} WPM` : `সর্বোচ্চ ${stats.bestWpm} WPM`}
+                      {isEn ? `Best ${stats.bestWpm} WPM` : `à¦¸à¦°à§à¦¬à§‹à¦šà§à¦š ${stats.bestWpm} WPM`}
                     </div>
                   </div>
                   <Zap size={32} className="text-indigo-500 opacity-80" />
@@ -432,13 +432,13 @@ export default function ProfilePage() {
                 <div className="bg-sky-50 dark:bg-gray-800 border border-sky-100 dark:border-gray-700 rounded-2xl p-5 flex items-center justify-between">
                   <div>
                     <div className="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 font-bangla">
-                      {isEn ? 'ACCURACY (AVG.)' : 'গড় নির্ভুলতা'}
+                      {isEn ? 'ACCURACY (AVG.)' : 'à¦—à¦¡à¦¼ à¦¨à¦¿à¦°à§à¦­à§à¦²à¦¤à¦¾'}
                     </div>
                     <div className="text-3xl font-extrabold text-sky-700 dark:text-white mt-1">
                       {stats.avgAccuracy}%
                     </div>
                     <div className="text-xs text-sky-600 dark:text-gray-400 mt-1 font-bangla">
-                      {isEn ? `Best ${stats.bestAccuracy}%` : `সর্বোচ্চ ${stats.bestAccuracy}%`}
+                      {isEn ? `Best ${stats.bestAccuracy}%` : `à¦¸à¦°à§à¦¬à§‹à¦šà§à¦š ${stats.bestAccuracy}%`}
                     </div>
                   </div>
                   <Target size={32} className="text-emerald-500 opacity-80" />
@@ -447,7 +447,7 @@ export default function ProfilePage() {
                 <div className="bg-sky-50 dark:bg-gray-800 border border-sky-100 dark:border-gray-700 rounded-2xl p-5 space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 font-bangla">
-                      {isEn ? 'XP LEVEL' : 'XP লেভেল'}
+                      {isEn ? 'XP LEVEL' : 'XP à¦²à§‡à¦­à§‡à¦²'}
                     </div>
                     <UserIcon size={22} className="text-purple-500 opacity-80" />
                   </div>
@@ -462,13 +462,13 @@ export default function ProfilePage() {
                 <div className="bg-sky-50 dark:bg-gray-800 border border-sky-100 dark:border-gray-700 rounded-2xl p-5 flex items-center justify-between">
                   <div>
                     <div className="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 font-bangla">
-                      {isEn ? 'STREAK & TIME' : 'স্ট্রিক ও সময়'}
+                      {isEn ? 'STREAK & TIME' : 'à¦¸à§à¦Ÿà§à¦°à¦¿à¦• à¦“ à¦¸à¦®à¦¯à¦¼'}
                     </div>
                     <div className="text-3xl font-extrabold text-sky-700 dark:text-white mt-1">
-                      {user.streak} <span className="text-base font-bold font-bangla">{isEn ? 'days' : 'দিন'}</span>
+                      {user.streak} <span className="text-base font-bold font-bangla">{isEn ? 'days' : 'à¦¦à¦¿à¦¨'}</span>
                     </div>
                     <div className="text-xs text-sky-600 dark:text-gray-400 mt-1 font-bangla flex items-center gap-1">
-                      <Clock size={12} /> {isEn ? 'Total:' : 'মোট:'} {formatTime(stats.totalTime)}
+                      <Clock size={12} /> {isEn ? 'Total:' : 'à¦®à§‹à¦Ÿ:'} {formatTime(stats.totalTime)}
                     </div>
                   </div>
                   <Flame size={32} className="text-orange-500 opacity-80" />
@@ -477,14 +477,14 @@ export default function ProfilePage() {
                 <div className="bg-sky-50 dark:bg-gray-800 border border-sky-100 dark:border-gray-700 rounded-2xl p-5 flex items-center justify-between">
                   <div>
                     <div className="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 font-bangla">
-                      {isEn ? 'COUNTRY & CERTS' : 'দেশ ও সার্টিফিকেট'}
+                      {isEn ? 'COUNTRY & CERTS' : 'à¦¦à§‡à¦¶ à¦“ à¦¸à¦¾à¦°à§à¦Ÿà¦¿à¦«à¦¿à¦•à§‡à¦Ÿ'}
                     </div>
                     <div className="text-xl font-extrabold text-sky-700 dark:text-white mt-1 flex items-center gap-1.5">
                       <span>{countryFlag(user.countryCode)}</span>
-                      <span>{user.country ?? (isEn ? 'Unknown' : 'অজানা')}</span>
+                      <span>{user.country ?? (isEn ? 'Unknown' : 'à¦…à¦œà¦¾à¦¨à¦¾')}</span>
                     </div>
                     <div className="text-xs text-sky-600 dark:text-gray-400 mt-1 font-bangla flex items-center gap-1">
-                      <Award size={12} /> {stats.certificatesCount} {isEn ? 'Certificates Earned' : 'টি সার্টিফিকেট'}
+                      <Award size={12} /> {stats.certificatesCount} {isEn ? 'Certificates Earned' : 'à¦Ÿà¦¿ à¦¸à¦¾à¦°à§à¦Ÿà¦¿à¦«à¦¿à¦•à§‡à¦Ÿ'}
                     </div>
                   </div>
                   <Globe size={32} className="text-sky-600 opacity-80" />
@@ -496,25 +496,25 @@ export default function ProfilePage() {
                 <div className="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center gap-2">
                   <History size={18} className="text-sky-600" />
                   <h2 className="font-bold text-gray-900 dark:text-white font-bangla">
-                    {isEn ? 'Recent Typing History' : 'সাম্প্রতিক টাইপিং হিস্ট্রি'}
+                    {isEn ? 'Recent Typing History' : 'à¦¸à¦¾à¦®à§à¦ªà§à¦°à¦¤à¦¿à¦• à¦Ÿà¦¾à¦‡à¦ªà¦¿à¦‚ à¦¹à¦¿à¦¸à§à¦Ÿà§à¦°à¦¿'}
                   </h2>
                 </div>
 
                 {sessions.length === 0 ? (
                   <div className="p-8 text-center text-sm text-gray-500 font-bangla">
-                    {isEn ? 'No typing sessions recorded yet.' : 'এখনো কোনো টাইপিং সেশন রেকর্ড হয়নি।'}
+                    {isEn ? 'No typing sessions recorded yet.' : 'à¦à¦–à¦¨à§‹ à¦•à§‹à¦¨à§‹ à¦Ÿà¦¾à¦‡à¦ªà¦¿à¦‚ à¦¸à§‡à¦¶à¦¨ à¦°à§‡à¦•à¦°à§à¦¡ à¦¹à¦¯à¦¼à¦¨à¦¿à¥¤'}
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm text-left">
                       <thead className="bg-sky-600 text-white text-xs uppercase font-bangla">
                         <tr>
-                          <th className="px-5 py-3">{isEn ? 'Date & Time' : 'তারিখ ও সময়'}</th>
-                          <th className="px-5 py-3">{isEn ? 'Category' : 'ধরন'}</th>
-                          <th className="px-5 py-3">{isEn ? 'Mode' : 'পদ্ধতি'}</th>
-                          <th className="px-5 py-3">{isEn ? 'Speed' : 'গতি'}</th>
-                          <th className="px-5 py-3">{isEn ? 'Accuracy' : 'নির্ভুলতা'}</th>
-                          <th className="px-5 py-3">{isEn ? 'Time' : 'সময়'}</th>
+                          <th className="px-5 py-3">{isEn ? 'Date & Time' : 'à¦¤à¦¾à¦°à¦¿à¦– à¦“ à¦¸à¦®à¦¯à¦¼'}</th>
+                          <th className="px-5 py-3">{isEn ? 'Category' : 'à¦§à¦°à¦¨'}</th>
+                          <th className="px-5 py-3">{isEn ? 'Mode' : 'à¦ªà¦¦à§à¦§à¦¤à¦¿'}</th>
+                          <th className="px-5 py-3">{isEn ? 'Speed' : 'à¦—à¦¤à¦¿'}</th>
+                          <th className="px-5 py-3">{isEn ? 'Accuracy' : 'à¦¨à¦¿à¦°à§à¦­à§à¦²à¦¤à¦¾'}</th>
+                          <th className="px-5 py-3">{isEn ? 'Time' : 'à¦¸à¦®à¦¯à¦¼'}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
@@ -539,8 +539,8 @@ export default function ProfilePage() {
                                 )}
                               >
                                 {s.isTest
-                                  ? (isEn ? 'Typing Test' : 'টাইপিং টেস্ট')
-                                  : (isEn ? 'Lesson / Practice' : 'লেসন / অনুশীলন')}
+                                  ? (isEn ? 'Typing Test' : 'à¦Ÿà¦¾à¦‡à¦ªà¦¿à¦‚ à¦Ÿà§‡à¦¸à§à¦Ÿ')
+                                  : (isEn ? 'Lesson / Practice' : 'à¦²à§‡à¦¸à¦¨ / à¦…à¦¨à§à¦¶à§€à¦²à¦¨')}
                               </span>
                             </td>
                             <td className="px-5 py-3 font-mono text-xs text-gray-600 dark:text-gray-400">

@@ -1,6 +1,6 @@
-import { NextRequest } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { resolveUserIdOrDevice, successResponse, errorResponse } from '@/lib/api';
+﻿import { NextRequest } from 'next/server';
+import { prisma } from '@/lib/server/prisma';
+import { resolveUserIdOrDevice, successResponse, errorResponse } from '@/lib/server/api';
 
 // GET /api/user/streak - Daily practice time & 35-day streak calendar
 export async function GET(req: NextRequest) {

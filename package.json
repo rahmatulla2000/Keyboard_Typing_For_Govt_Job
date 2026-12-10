@@ -7,10 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push",
     "seed": "ts-node --project tsconfig.json -e \"require('ts-node').register({transpileOnly:true}); require('./prisma/seed.ts')\"",
+    "seed:top100": "ts-node --project tsconfig.json prisma/seed-top100.ts",
     "db:studio": "prisma studio"
   },
   "prisma": {

@@ -1,6 +1,6 @@
-import { NextRequest } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { resolveUserIdOrDevice, successResponse, errorResponse } from '@/lib/api';
+﻿import { NextRequest } from 'next/server';
+import { prisma } from '@/lib/server/prisma';
+import { resolveUserIdOrDevice, successResponse, errorResponse } from '@/lib/server/api';
 
 // GET /api/courses - List published courses filtered by ?track=bn|en
 export async function GET(req: NextRequest) {

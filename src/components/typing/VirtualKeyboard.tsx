@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 /**
  * Virtual Keyboard Component (Typing.com-inspired Bangla Guidance)
  * - Displays physical QWERTY key + Bangla Bijoy/Avro mapping
@@ -13,7 +13,7 @@ import {
   FINGER_COLORS,
   FINGER_LABELS_BN,
   type Finger,
-} from '@/lib/bijoy-engine';
+} from '@/lib/typing/bijoy-engine';
 import { clsx } from 'clsx';
 import { useEffect, useState } from 'react';
 import BijoyGuide from './BijoyGuide';
@@ -45,29 +45,29 @@ const KEY_WIDTH: Record<string, number> = {
 };
 
 const SPECIAL_KEYS: Record<string, { label: string }> = {
-  Backspace: { label: '⌫ Back' },
-  Tab: { label: 'Tab ⇥' },
+  Backspace: { label: 'âŒ« Back' },
+  Tab: { label: 'Tab â‡¥' },
   CapsLock: { label: 'Caps' },
-  Enter: { label: 'Enter ↵' },
-  ShiftLeft: { label: '⇧ Shift' },
-  ShiftRight: { label: 'Shift ⇧' },
-  Space: { label: 'Space (স্পেস)' },
+  Enter: { label: 'Enter â†µ' },
+  ShiftLeft: { label: 'â‡§ Shift' },
+  ShiftRight: { label: 'Shift â‡§' },
+  Space: { label: 'Space (à¦¸à§à¦ªà§‡à¦¸)' },
   ControlLeft: { label: 'Ctrl' },
   AltLeft: { label: 'Alt' },
 };
 
 const AVRO_KEY_LABELS: Record<string, { main: string; shift?: string }> = {
-  KeyQ: { main: 'ক' }, KeyW: { main: 'ও' }, KeyE: { main: 'এ', shift: 'ে' },
-  KeyR: { main: 'র', shift: 'ড়' }, KeyT: { main: 'ত', shift: 'ট' }, KeyY: { main: 'য়' },
-  KeyU: { main: 'উ', shift: 'ঊ' }, KeyI: { main: 'ই', shift: 'ঈ' }, KeyO: { main: 'ও', shift: 'ো' },
-  KeyP: { main: 'প' },
-  KeyA: { main: 'আ', shift: 'া' }, KeyS: { main: 'স', shift: 'শ' }, KeyD: { main: 'দ', shift: 'ড' },
-  KeyF: { main: 'ফ' }, KeyG: { main: 'গ' }, KeyH: { main: 'হ' },
-  KeyJ: { main: 'জ' }, KeyK: { main: 'ক' }, KeyL: { main: 'ল' },
-  KeyZ: { main: 'য' }, KeyX: { main: 'ক্স' }, KeyC: { main: 'চ' },
-  KeyV: { main: 'ভ' }, KeyB: { main: 'ব' }, KeyN: { main: 'ন', shift: 'ণ' },
-  KeyM: { main: 'ম' },
-  Period: { main: '।' }, Comma: { main: ',' }, Slash: { main: '/', shift: '?' },
+  KeyQ: { main: 'à¦•' }, KeyW: { main: 'à¦“' }, KeyE: { main: 'à¦', shift: 'à§‡' },
+  KeyR: { main: 'à¦°', shift: 'à¦¡à¦¼' }, KeyT: { main: 'à¦¤', shift: 'à¦Ÿ' }, KeyY: { main: 'à¦¯à¦¼' },
+  KeyU: { main: 'à¦‰', shift: 'à¦Š' }, KeyI: { main: 'à¦‡', shift: 'à¦ˆ' }, KeyO: { main: 'à¦“', shift: 'à§‹' },
+  KeyP: { main: 'à¦ª' },
+  KeyA: { main: 'à¦†', shift: 'à¦¾' }, KeyS: { main: 'à¦¸', shift: 'à¦¶' }, KeyD: { main: 'à¦¦', shift: 'à¦¡' },
+  KeyF: { main: 'à¦«' }, KeyG: { main: 'à¦—' }, KeyH: { main: 'à¦¹' },
+  KeyJ: { main: 'à¦œ' }, KeyK: { main: 'à¦•' }, KeyL: { main: 'à¦²' },
+  KeyZ: { main: 'à¦¯' }, KeyX: { main: 'à¦•à§à¦¸' }, KeyC: { main: 'à¦š' },
+  KeyV: { main: 'à¦­' }, KeyB: { main: 'à¦¬' }, KeyN: { main: 'à¦¨', shift: 'à¦£' },
+  KeyM: { main: 'à¦®' },
+  Period: { main: 'à¥¤' }, Comma: { main: ',' }, Slash: { main: '/', shift: '?' },
 };
 
 function getEnglishLabel(code: string): string {
@@ -146,7 +146,7 @@ export default function VirtualKeyboard({
     const engUpper = isLetter ? (capsLock !== shiftActive) : shiftActive;
 
     if (isSpecial) {
-      mainLabel = code === 'CapsLock' ? (capsLock ? 'Caps ●' : 'Caps') : SPECIAL_KEYS[code].label;
+      mainLabel = code === 'CapsLock' ? (capsLock ? 'Caps â—' : 'Caps') : SPECIAL_KEYS[code].label;
     } else if (mode === 'ENGLISH') {
       mainLabel = engUpper ? engLabel.toUpperCase() : engLabel.toLowerCase();
       subLabel = '';
@@ -209,7 +209,7 @@ export default function VirtualKeyboard({
         <span className={clsx(
           isSpecial ? 'text-[11px] font-mono' : mode === 'ENGLISH' ? 'text-base font-mono font-bold' : 'text-base font-bangla font-semibold mt-1'
         )}>
-          {mainLabel || <span className="opacity-30">·</span>}
+          {mainLabel || <span className="opacity-30">Â·</span>}
         </span>
       </button>
     );
@@ -236,12 +236,12 @@ export default function VirtualKeyboard({
                 ? 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-400'
                 : 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-400'
           )}>
-            {mode === 'ENGLISH' ? 'English QWERTY' : mode === 'AVRO' ? 'Avro ফোনেটিক কীবোর্ড' : 'বিজয় কীবোর্ড লেআউট'}
+            {mode === 'ENGLISH' ? 'English QWERTY' : mode === 'AVRO' ? 'Avro à¦«à§‹à¦¨à§‡à¦Ÿà¦¿à¦• à¦•à§€à¦¬à§‹à¦°à§à¦¡' : 'à¦¬à¦¿à¦œà¦¯à¦¼ à¦•à§€à¦¬à§‹à¦°à§à¦¡ à¦²à§‡à¦†à¦‰à¦Ÿ'}
           </span>
 
           {nextKey && (
             <div className="flex items-center gap-2 bg-sky-50 dark:bg-sky-900/30 border border-sky-200 dark:border-sky-700 px-3 py-1 rounded-full text-xs">
-              <span className="text-gray-600 dark:text-gray-300 font-bangla">{mode === 'ENGLISH' ? 'Press:' : 'চাপুন:'}</span>
+              <span className="text-gray-600 dark:text-gray-300 font-bangla">{mode === 'ENGLISH' ? 'Press:' : 'à¦šà¦¾à¦ªà§à¦¨:'}</span>
               {nextShift && (
                 <span className="px-1.5 py-0.5 bg-amber-500 text-white rounded font-mono font-bold">Shift +</span>
               )}
@@ -250,12 +250,12 @@ export default function VirtualKeyboard({
               </span>
               {nextChar && (
                 <span className="font-bangla font-bold text-sky-700 dark:text-sky-300">
-                  (&ldquo;{nextChar === ' ' ? (mode === 'ENGLISH' ? 'Space' : 'স্পেস') : nextChar}&rdquo;{hint && hint !== nextEngLabel.toLowerCase() ? ` · ${hint}` : ''})
+                  (&ldquo;{nextChar === ' ' ? (mode === 'ENGLISH' ? 'Space' : 'à¦¸à§à¦ªà§‡à¦¸') : nextChar}&rdquo;{hint && hint !== nextEngLabel.toLowerCase() ? ` Â· ${hint}` : ''})
                 </span>
               )}
               {nextFinger && (
                 <span className="hidden sm:inline-flex items-center gap-1 text-gray-500 dark:text-gray-400 font-bangla">
-                  · <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: FINGER_COLORS[nextFinger] }} />
+                  Â· <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: FINGER_COLORS[nextFinger] }} />
                   {mode === 'ENGLISH'
                     ? (FINGER_LABELS_BN[nextFinger].match(/\(([^)]+)\)/)?.[1] ?? FINGER_LABELS_BN[nextFinger])
                     : FINGER_LABELS_BN[nextFinger]}
@@ -277,7 +277,7 @@ export default function VirtualKeyboard({
                   : 'border-purple-300 dark:border-purple-700 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 hover:bg-purple-100'
               )}
             >
-              <BookOpen size={13} /> বিজয় নির্দেশিকা
+              <BookOpen size={13} /> à¦¬à¦¿à¦œà¦¯à¦¼ à¦¨à¦¿à¦°à§à¦¦à§‡à¦¶à¦¿à¦•à¦¾
             </button>
           )}
           <button
@@ -290,7 +290,7 @@ export default function VirtualKeyboard({
                 : 'border-gray-300 dark:border-gray-600 text-gray-500 hover:border-gray-400'
             )}
           >
-            Shift {shiftActive ? '↑ ON' : 'OFF'}
+            Shift {shiftActive ? 'â†‘ ON' : 'OFF'}
           </button>
         </div>
       </div>
@@ -314,10 +314,10 @@ export default function VirtualKeyboard({
       {showFingers && (
         <div className="pt-1 space-y-1.5">
           <div className="flex flex-wrap gap-3 justify-center text-[11px] font-bangla text-gray-600 dark:text-gray-400">
-            <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded bg-blue-600 inline-block" /> {mode === 'ENGLISH' ? 'Next Key' : 'এখন চাপুন (Next Key)'}</span>
-            <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded bg-amber-500 inline-block" /> {mode === 'ENGLISH' ? 'Hold Shift' : 'Shift ধরে রাখুন'}</span>
-            <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded bg-amber-200 border border-amber-400 inline-block" /> {mode === 'ENGLISH' ? 'Upcoming Key' : 'পরবর্তী কী'}</span>
-            <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded bg-emerald-500 inline-block" /> {mode === 'ENGLISH' ? 'Pressed' : 'চাপা হয়েছে'}</span>
+            <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded bg-blue-600 inline-block" /> {mode === 'ENGLISH' ? 'Next Key' : 'à¦à¦–à¦¨ à¦šà¦¾à¦ªà§à¦¨ (Next Key)'}</span>
+            <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded bg-amber-500 inline-block" /> {mode === 'ENGLISH' ? 'Hold Shift' : 'Shift à¦§à¦°à§‡ à¦°à¦¾à¦–à§à¦¨'}</span>
+            <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded bg-amber-200 border border-amber-400 inline-block" /> {mode === 'ENGLISH' ? 'Upcoming Key' : 'à¦ªà¦°à¦¬à¦°à§à¦¤à§€ à¦•à§€'}</span>
+            <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded bg-emerald-500 inline-block" /> {mode === 'ENGLISH' ? 'Pressed' : 'à¦šà¦¾à¦ªà¦¾ à¦¹à¦¯à¦¼à§‡à¦›à§‡'}</span>
           </div>
           <div className="flex flex-wrap gap-3 justify-center">
             {(['left-pinky', 'left-ring', 'left-middle', 'left-index', 'left-thumb', 'right-index', 'right-middle', 'right-ring', 'right-pinky'] as Finger[]).map(finger => {

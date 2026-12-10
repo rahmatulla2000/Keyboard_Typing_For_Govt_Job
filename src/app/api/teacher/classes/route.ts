@@ -1,7 +1,7 @@
-import { NextRequest } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { getUserFromRequest, successResponse, errorResponse } from '@/lib/api';
-import { generateEnrollCode } from '@/lib/auth';
+﻿import { NextRequest } from 'next/server';
+import { prisma } from '@/lib/server/prisma';
+import { getUserFromRequest, successResponse, errorResponse } from '@/lib/server/api';
+import { generateEnrollCode } from '@/lib/server/auth';
 
 // GET /api/teacher/classes - List classes owned by teacher
 export async function GET(req: NextRequest) {

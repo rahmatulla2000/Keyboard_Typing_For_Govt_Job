@@ -1,11 +1,11 @@
-'use client';
+﻿'use client';
 import { useEffect, useMemo, useState } from 'react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import UsernameGate from '@/components/auth/UsernameGate';
 import { useAuthStore } from '@/store/auth-store';
 import { useTrackStore } from '@/store/track-store';
-import { formatTime } from '@/lib/typing-utils';
-import { KEYBOARD_ROWS } from '@/lib/bijoy-engine';
+import { formatTime } from '@/lib/typing/typing-utils';
+import { KEYBOARD_ROWS } from '@/lib/typing/bijoy-engine';
 import {
   getProblemKeysMap,
   resetProblemKeys,
@@ -15,7 +15,7 @@ import {
   resetBanglaCharStats,
   type KeyStat,
   type BanglaCharStat,
-} from '@/lib/problem-keys';
+} from '@/lib/typing/problem-keys';
 import {
   Star, Zap, Target, Clock, Flame, ChevronLeft, ChevronRight,
   RotateCcw, Keyboard, TrendingUp, BookOpen
@@ -151,7 +151,7 @@ export default function MyProgressPage() {
       .then(json => {
         if (json.success) setData(json.data);
       })
-      .catch(() => toast.error(isEn ? 'Failed to load progress' : 'অগ্রগতি লোড করতে সমস্যা হয়েছে'))
+      .catch(() => toast.error(isEn ? 'Failed to load progress' : 'à¦…à¦—à§à¦°à¦—à¦¤à¦¿ à¦²à§‹à¦¡ à¦•à¦°à¦¤à§‡ à¦¸à¦®à¦¸à§à¦¯à¦¾ à¦¹à¦¯à¦¼à§‡à¦›à§‡'))
       .finally(() => setLoading(false));
   }, [token, track, daysRange, isEn]);
 
@@ -251,12 +251,12 @@ export default function MyProgressPage() {
       resetBanglaCharStats();
       setBanglaCharMap({});
     }
-    toast.success(isEn ? 'Problem keys reset!' : 'প্রবলেম কী রিসেট করা হয়েছে!');
+    toast.success(isEn ? 'Problem keys reset!' : 'à¦ªà§à¦°à¦¬à¦²à§‡à¦® à¦•à§€ à¦°à¦¿à¦¸à§‡à¦Ÿ à¦•à¦°à¦¾ à¦¹à¦¯à¦¼à§‡à¦›à§‡!');
   };
 
   const saveDailyGoal = (mins: number) => {
     if (!Number.isInteger(mins) || mins < 1 || mins > 180) {
-      toast.error(isEn ? 'Daily goal must be between 1 and 180 minutes' : 'দৈনিক লক্ষ্য ১ থেকে ১৮০ মিনিটের মধ্যে হতে হবে');
+      toast.error(isEn ? 'Daily goal must be between 1 and 180 minutes' : 'à¦¦à§ˆà¦¨à¦¿à¦• à¦²à¦•à§à¦·à§à¦¯ à§§ à¦¥à§‡à¦•à§‡ à§§à§®à§¦ à¦®à¦¿à¦¨à¦¿à¦Ÿà§‡à¦° à¦®à¦§à§à¦¯à§‡ à¦¹à¦¤à§‡ à¦¹à¦¬à§‡');
       return;
     }
     setDailyGoalMinutes(mins);
@@ -267,7 +267,7 @@ export default function MyProgressPage() {
       // ignore
     }
     setGoalModalOpen(false);
-    toast.success(isEn ? `Daily goal set to ${mins} min!` : `দৈনিক লক্ষ্য ${mins} মিনিট সেট করা হয়েছে!`);
+    toast.success(isEn ? `Daily goal set to ${mins} min!` : `à¦¦à§ˆà¦¨à¦¿à¦• à¦²à¦•à§à¦·à§à¦¯ ${mins} à¦®à¦¿à¦¨à¦¿à¦Ÿ à¦¸à§‡à¦Ÿ à¦•à¦°à¦¾ à¦¹à¦¯à¦¼à§‡à¦›à§‡!`);
   };
 
   const perf = data?.performance;
@@ -336,7 +336,7 @@ export default function MyProgressPage() {
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-3">
                     <h1 className="text-2xl sm:text-3xl font-bold font-bangla">
-                      {isEn ? 'English Progress' : 'বাংলা অগ্রগতি (My Progress)'}
+                      {isEn ? 'English Progress' : 'à¦¬à¦¾à¦‚à¦²à¦¾ à¦…à¦—à§à¦°à¦—à¦¤à¦¿ (My Progress)'}
                     </h1>
                     <div className="inline-flex bg-white/15 p-0.5 rounded-xl border border-white/25">
                       <button
@@ -347,7 +347,7 @@ export default function MyProgressPage() {
                           track === 'BN' ? 'bg-amber-400 text-gray-900' : 'text-white/80 hover:text-white'
                         )}
                       >
-                        বাংলা
+                        à¦¬à¦¾à¦‚à¦²à¦¾
                       </button>
                       <button
                         type="button"
@@ -366,7 +366,7 @@ export default function MyProgressPage() {
                       <div className="h-full bg-amber-400 rounded-full transition-all" style={{ width: `${xpLevelPct}%` }} />
                     </div>
                     <span className="text-xs font-bold">
-                      {isEn ? `Level ${perf?.level ?? 1}` : `লেভেল ${perf?.level ?? 1}`} ({perf?.xpPoints ?? 0} XP)
+                      {isEn ? `Level ${perf?.level ?? 1}` : `à¦²à§‡à¦­à§‡à¦² ${perf?.level ?? 1}`} ({perf?.xpPoints ?? 0} XP)
                     </span>
                   </div>
                 </div>
@@ -377,7 +377,7 @@ export default function MyProgressPage() {
                 <button
                   type="button"
                   onClick={() => setGoalModalOpen(o => !o)}
-                  title={isEn ? 'Click to set your daily goal' : 'দৈনিক লক্ষ্য পরিবর্তন করতে ক্লিক করুন'}
+                  title={isEn ? 'Click to set your daily goal' : 'à¦¦à§ˆà¦¨à¦¿à¦• à¦²à¦•à§à¦·à§à¦¯ à¦ªà¦°à¦¿à¦¬à¦°à§à¦¤à¦¨ à¦•à¦°à¦¤à§‡ à¦•à§à¦²à¦¿à¦• à¦•à¦°à§à¦¨'}
                   className="flex items-center gap-3 bg-white text-gray-900 px-4 py-2.5 rounded-2xl shadow-lg hover:ring-2 hover:ring-amber-300 transition-all text-left"
                 >
                   <div
@@ -388,16 +388,16 @@ export default function MyProgressPage() {
                   >
                     <div className="w-11 h-11 rounded-full bg-white flex flex-col items-center justify-center text-[10px] font-bold leading-tight">
                       <span className={goalPct >= 100 ? 'text-emerald-600 uppercase' : 'text-amber-500 uppercase'}>
-                        {goalPct >= 100 ? '✓' : (isEn ? 'Goal' : 'লক্ষ্য')}
+                        {goalPct >= 100 ? 'âœ“' : (isEn ? 'Goal' : 'à¦²à¦•à§à¦·à§à¦¯')}
                       </span>
                       <span>{formatTime(perf?.todaySeconds ?? 0)}</span>
                     </div>
                   </div>
                   <div className="text-xs">
                     <div className="font-bold text-gray-800 font-bangla flex items-center gap-1.5">
-                      <span>{isEn ? 'DAILY GOAL' : 'দৈনিক লক্ষ্য'}</span>
+                      <span>{isEn ? 'DAILY GOAL' : 'à¦¦à§ˆà¦¨à¦¿à¦• à¦²à¦•à§à¦·à§à¦¯'}</span>
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 font-semibold">
-                        {isEn ? 'Edit' : 'সেট'}
+                        {isEn ? 'Edit' : 'à¦¸à§‡à¦Ÿ'}
                       </span>
                     </div>
                     <div className="text-gray-500 font-mono">
@@ -411,18 +411,18 @@ export default function MyProgressPage() {
                     <div className="absolute -right-2 top-1/2 -translate-y-1/2 w-0 h-0 border-y-8 border-y-transparent border-l-8 border-l-neutral-700" />
                     <div className="flex items-center justify-between">
                       <h4 className="text-base font-bold font-bangla">
-                        {isEn ? 'Set Your Daily Goal!' : 'আপনার দৈনিক লক্ষ্য সেট করুন!'}
+                        {isEn ? 'Set Your Daily Goal!' : 'à¦†à¦ªà¦¨à¦¾à¦° à¦¦à§ˆà¦¨à¦¿à¦• à¦²à¦•à§à¦·à§à¦¯ à¦¸à§‡à¦Ÿ à¦•à¦°à§à¦¨!'}
                       </h4>
                       <button
                         type="button"
                         onClick={() => setGoalModalOpen(false)}
                         className="text-neutral-300 hover:text-white text-lg leading-none"
                       >
-                        ×
+                        Ã—
                       </button>
                     </div>
                     <div className="flex items-center gap-2 text-sm font-bangla flex-wrap">
-                      <span>{isEn ? 'I will type for' : 'আজ আমি'}</span>
+                      <span>{isEn ? 'I will type for' : 'à¦†à¦œ à¦†à¦®à¦¿'}</span>
                       <select
                         value={customGoalInput}
                         onChange={e => setCustomGoalInput(e.target.value)}
@@ -430,11 +430,11 @@ export default function MyProgressPage() {
                       >
                         {[5, 10, 15, 20, 30, 45, 60].map(m => (
                           <option key={m} value={m} className="text-gray-900">
-                            {isEn ? `${m} minutes` : `${m} মিনিট`}
+                            {isEn ? `${m} minutes` : `${m} à¦®à¦¿à¦¨à¦¿à¦Ÿ`}
                           </option>
                         ))}
                       </select>
-                      <span>{isEn ? 'today.' : 'টাইপ করব।'}</span>
+                      <span>{isEn ? 'today.' : 'à¦Ÿà¦¾à¦‡à¦ª à¦•à¦°à¦¬à¥¤'}</span>
                     </div>
                     <div className="flex justify-end">
                       <button
@@ -442,7 +442,7 @@ export default function MyProgressPage() {
                         onClick={() => saveDailyGoal(Number(customGoalInput))}
                         className="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-gray-900 font-bold text-xs shadow font-bangla transition-colors"
                       >
-                        {isEn ? 'Update Goal' : 'লক্ষ্য আপডেট করুন'}
+                        {isEn ? 'Update Goal' : 'à¦²à¦•à§à¦·à§à¦¯ à¦†à¦ªà¦¡à§‡à¦Ÿ à¦•à¦°à§à¦¨'}
                       </button>
                     </div>
                   </div>
@@ -454,7 +454,7 @@ export default function MyProgressPage() {
           <div className="p-4 sm:p-6 max-w-6xl mx-auto space-y-8">
             {loading ? (
               <div className="stat-card text-center py-12 text-gray-500 font-bangla">
-                {isEn ? 'Loading progress...' : 'অগ্রগতি লোড হচ্ছে...'}
+                {isEn ? 'Loading progress...' : 'à¦…à¦—à§à¦°à¦—à¦¤à¦¿ à¦²à§‹à¦¡ à¦¹à¦šà§à¦›à§‡...'}
               </div>
             ) : (
               <>
@@ -463,39 +463,39 @@ export default function MyProgressPage() {
                   {/* Left: My Performance */}
                   <div className="lg:col-span-4 space-y-3">
                     <h2 className="text-lg font-bold text-gray-900 dark:text-white font-bangla">
-                      {isEn ? 'My Performance' : 'আমার পারফরম্যান্স'}
+                      {isEn ? 'My Performance' : 'à¦†à¦®à¦¾à¦° à¦ªà¦¾à¦°à¦«à¦°à¦®à§à¦¯à¦¾à¦¨à§à¦¸'}
                     </h2>
                     <div className="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-gray-100 dark:border-gray-700 shadow-sm space-y-4">
                       {[
                         {
                           icon: <Star size={20} className="text-amber-500 fill-amber-400" />,
                           bg: 'bg-indigo-50 dark:bg-indigo-900/30',
-                          label: isEn ? 'XP Points' : 'অর্জিত XP',
+                          label: isEn ? 'XP Points' : 'à¦…à¦°à§à¦œà¦¿à¦¤ XP',
                           val: `${perf?.xpPoints ?? 0} XP`,
                         },
                         {
                           icon: <Zap size={20} className="text-amber-500" />,
                           bg: 'bg-amber-50 dark:bg-amber-900/30',
-                          label: isEn ? 'Average Speed' : 'গড় গতি',
+                          label: isEn ? 'Average Speed' : 'à¦—à¦¡à¦¼ à¦—à¦¤à¦¿',
                           val: `${perf?.avgWpm ?? 0} WPM`,
                         },
                         {
                           icon: <Target size={20} className="text-rose-500" />,
                           bg: 'bg-rose-50 dark:bg-rose-900/30',
-                          label: isEn ? 'Average Accuracy' : 'গড় নির্ভুলতা',
+                          label: isEn ? 'Average Accuracy' : 'à¦—à¦¡à¦¼ à¦¨à¦¿à¦°à§à¦­à§à¦²à¦¤à¦¾',
                           val: `${perf?.avgAccuracy ?? 0}%`,
                         },
                         {
                           icon: <Clock size={20} className="text-yellow-600" />,
                           bg: 'bg-yellow-50 dark:bg-yellow-900/30',
-                          label: isEn ? 'Time Spent Typing' : 'মোট টাইপিং সময়',
+                          label: isEn ? 'Time Spent Typing' : 'à¦®à§‹à¦Ÿ à¦Ÿà¦¾à¦‡à¦ªà¦¿à¦‚ à¦¸à¦®à¦¯à¦¼',
                           val: formatHMS(perf?.totalTimeSeconds ?? 0),
                         },
                         {
                           icon: <Flame size={20} className="text-orange-500" />,
                           bg: 'bg-orange-50 dark:bg-orange-900/30',
-                          label: isEn ? 'Active Streak' : 'ধারাবাহিক স্ট্রিক',
-                          val: isEn ? `${perf?.streak ?? 0} Days` : `${perf?.streak ?? 0} দিন`,
+                          label: isEn ? 'Active Streak' : 'à¦§à¦¾à¦°à¦¾à¦¬à¦¾à¦¹à¦¿à¦• à¦¸à§à¦Ÿà§à¦°à¦¿à¦•',
+                          val: isEn ? `${perf?.streak ?? 0} Days` : `${perf?.streak ?? 0} à¦¦à¦¿à¦¨`,
                         },
                       ].map(row => (
                         <div key={row.label} className="flex items-center gap-3.5">
@@ -515,7 +515,7 @@ export default function MyProgressPage() {
                   <div className="lg:col-span-8 space-y-3 flex flex-col">
                     <div className="flex items-center justify-between">
                       <h2 className="text-lg font-bold text-gray-900 dark:text-white font-bangla">
-                        {isEn ? 'Activity Tracker' : 'অ্যাক্টিভিটি ট্র্যাকার'}
+                        {isEn ? 'Activity Tracker' : 'à¦…à§à¦¯à¦¾à¦•à§à¦Ÿà¦¿à¦­à¦¿à¦Ÿà¦¿ à¦Ÿà§à¦°à§à¦¯à¦¾à¦•à¦¾à¦°'}
                       </h2>
                       <div className="flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-200">
                         <button
@@ -569,7 +569,7 @@ export default function MyProgressPage() {
                                   {String(cell.dayNum).padStart(2, '0')}
                                   {active && (
                                     <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-amber-400 text-[9px] flex items-center justify-center text-gray-900 shadow">
-                                      ⚡
+                                      âš¡
                                     </span>
                                   )}
                                 </div>
@@ -581,11 +581,11 @@ export default function MyProgressPage() {
                         <div className="pt-2 border-t border-gray-100 dark:border-gray-700 flex flex-wrap gap-4 justify-center text-xs text-gray-600 dark:text-gray-300 font-bangla">
                           <span className="flex items-center gap-1.5">
                             <span className="w-3 h-3 rounded-full bg-sky-500 inline-block" />
-                            <strong>{perf?.streak ?? 0} {isEn ? 'Days' : 'দিন'}</strong> {isEn ? 'Active Streak' : 'অ্যাক্টিভ স্ট্রিক'}
+                            <strong>{perf?.streak ?? 0} {isEn ? 'Days' : 'à¦¦à¦¿à¦¨'}</strong> {isEn ? 'Active Streak' : 'à¦…à§à¦¯à¦¾à¦•à§à¦Ÿà¦¿à¦­ à¦¸à§à¦Ÿà§à¦°à¦¿à¦•'}
                           </span>
                           <span className="flex items-center gap-1.5">
                             <Clock size={13} className="text-sky-500" />
-                            {isEn ? 'Today:' : 'আজ:'} <strong>{formatTime(perf?.todaySeconds ?? 0)}</strong>
+                            {isEn ? 'Today:' : 'à¦†à¦œ:'} <strong>{formatTime(perf?.todaySeconds ?? 0)}</strong>
                           </span>
                         </div>
                       </div>
@@ -593,14 +593,14 @@ export default function MyProgressPage() {
                       {/* Right Blue Streak Column */}
                       <div className="hidden sm:flex w-20 bg-sky-500 text-white flex-col items-center justify-center p-3 text-center space-y-2">
                         <div className="text-[11px] font-bold uppercase tracking-wide opacity-90">
-                          {isEn ? 'Streak' : 'স্ট্রিক'}
+                          {isEn ? 'Streak' : 'à¦¸à§à¦Ÿà§à¦°à¦¿à¦•'}
                         </div>
                         <div className="w-10 h-10 rounded-full bg-white text-orange-500 flex items-center justify-center shadow">
                           <Flame size={20} />
                         </div>
                         <div className="text-xl font-extrabold">{perf?.streak ?? 0}</div>
                         <div className="text-[11px] opacity-90 font-bangla">
-                          {isEn ? 'Days' : 'দিন'}
+                          {isEn ? 'Days' : 'à¦¦à¦¿à¦¨'}
                         </div>
                       </div>
                     </div>
@@ -611,16 +611,16 @@ export default function MyProgressPage() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <h2 className="text-lg font-bold text-gray-900 dark:text-white font-bangla">
-                      {isEn ? 'Weekly Performance' : 'সাপ্তাহিক পারফরম্যান্স'}
+                      {isEn ? 'Weekly Performance' : 'à¦¸à¦¾à¦ªà§à¦¤à¦¾à¦¹à¦¿à¦• à¦ªà¦¾à¦°à¦«à¦°à¦®à§à¦¯à¦¾à¦¨à§à¦¸'}
                     </h2>
                     <select
                       value={daysRange}
                       onChange={e => setDaysRange(Number(e.target.value) as 30 | 90 | 180)}
                       className="text-xs text-sky-600 dark:text-sky-400 font-semibold bg-transparent border border-sky-200 dark:border-sky-800 rounded-lg px-2.5 py-1 outline-none cursor-pointer font-bangla"
                     >
-                      <option value={30}>{isEn ? 'Last 30 Days' : 'গত ৩০ দিন'}</option>
-                      <option value={90}>{isEn ? 'Last 90 Days' : 'গত ৯০ দিন'}</option>
-                      <option value={180}>{isEn ? 'Last 180 Days' : 'গত ১৮০ দিন'}</option>
+                      <option value={30}>{isEn ? 'Last 30 Days' : 'à¦—à¦¤ à§©à§¦ à¦¦à¦¿à¦¨'}</option>
+                      <option value={90}>{isEn ? 'Last 90 Days' : 'à¦—à¦¤ à§¯à§¦ à¦¦à¦¿à¦¨'}</option>
+                      <option value={180}>{isEn ? 'Last 180 Days' : 'à¦—à¦¤ à§§à§®à§¦ à¦¦à¦¿à¦¨'}</option>
                     </select>
                   </div>
 
@@ -628,10 +628,10 @@ export default function MyProgressPage() {
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="inline-flex bg-gray-100 dark:bg-gray-700 p-1 rounded-full gap-1 flex-wrap">
                         {[
-                          { id: 'wpm', label: isEn ? 'Speed (WPM)' : 'গতি (WPM)' },
-                          { id: 'accuracy', label: isEn ? 'Accuracy (%)' : 'নির্ভুলতা (%)' },
-                          { id: 'words', label: isEn ? 'Words Typed' : 'টাইপকৃত শব্দ' },
-                          { id: 'time', label: isEn ? 'Time Spent Typing' : 'টাইপিং সময়' },
+                          { id: 'wpm', label: isEn ? 'Speed (WPM)' : 'à¦—à¦¤à¦¿ (WPM)' },
+                          { id: 'accuracy', label: isEn ? 'Accuracy (%)' : 'à¦¨à¦¿à¦°à§à¦­à§à¦²à¦¤à¦¾ (%)' },
+                          { id: 'words', label: isEn ? 'Words Typed' : 'à¦Ÿà¦¾à¦‡à¦ªà¦•à§ƒà¦¤ à¦¶à¦¬à§à¦¦' },
+                          { id: 'time', label: isEn ? 'Time Spent Typing' : 'à¦Ÿà¦¾à¦‡à¦ªà¦¿à¦‚ à¦¸à¦®à¦¯à¦¼' },
                         ].map(t => (
                           <button
                             key={t.id}
@@ -658,7 +658,7 @@ export default function MyProgressPage() {
                               : 'bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300'
                           )}
                         >
-                          {trendGrowthPct >= 0 ? '▲' : '▼'} {Math.abs(trendGrowthPct)}%
+                          {trendGrowthPct >= 0 ? 'â–²' : 'â–¼'} {Math.abs(trendGrowthPct)}%
                         </span>
                       )}
                     </div>
@@ -667,7 +667,7 @@ export default function MyProgressPage() {
                       <div className="py-12 text-center text-sm text-gray-400 font-bangla">
                         {isEn
                           ? 'Complete lessons or typing tests to see your weekly chart!'
-                          : 'সাপ্তাহিক গ্রাফ দেখতে লেসন বা টাইপিং টেস্ট সম্পন্ন করুন!'}
+                          : 'à¦¸à¦¾à¦ªà§à¦¤à¦¾à¦¹à¦¿à¦• à¦—à§à¦°à¦¾à¦« à¦¦à§‡à¦–à¦¤à§‡ à¦²à§‡à¦¸à¦¨ à¦¬à¦¾ à¦Ÿà¦¾à¦‡à¦ªà¦¿à¦‚ à¦Ÿà§‡à¦¸à§à¦Ÿ à¦¸à¦®à§à¦ªà¦¨à§à¦¨ à¦•à¦°à§à¦¨!'}
                       </div>
                     ) : (
                       <div className="relative">
@@ -760,14 +760,14 @@ export default function MyProgressPage() {
                 {/* 3. TOP PROBLEM KEYS + KEYBOARD ACCURACY BREAKDOWN */}
                 <div className="space-y-3">
                   <h2 className="text-lg font-bold text-gray-900 dark:text-white font-bangla">
-                    {isEn ? 'Your Top Problem Keys' : 'আপনার সমস্যাযুক্ত কীসমূহ (Problem Keys)'}
+                    {isEn ? 'Your Top Problem Keys' : 'à¦†à¦ªà¦¨à¦¾à¦° à¦¸à¦®à¦¸à§à¦¯à¦¾à¦¯à§à¦•à§à¦¤ à¦•à§€à¦¸à¦®à§‚à¦¹ (Problem Keys)'}
                   </h2>
 
                   <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-gray-100 dark:border-gray-700 shadow-sm space-y-6">
                     {!isEn ? (
                       topBanglaChars.length === 0 ? (
                         <p className="text-sm text-gray-500 font-bangla">
-                          এখনো কোনো সমস্যাযুক্ত বাংলা বর্ণ রেকর্ড হয়নি। টাইপিং অনুশীলন করলে যেসব বর্ণ (যেমন: স, অ, ক) ভুল হচ্ছে তার সংখ্যা ও শতাংশ এখানে দেখাবে।
+                          à¦à¦–à¦¨à§‹ à¦•à§‹à¦¨à§‹ à¦¸à¦®à¦¸à§à¦¯à¦¾à¦¯à§à¦•à§à¦¤ à¦¬à¦¾à¦‚à¦²à¦¾ à¦¬à¦°à§à¦£ à¦°à§‡à¦•à¦°à§à¦¡ à¦¹à¦¯à¦¼à¦¨à¦¿à¥¤ à¦Ÿà¦¾à¦‡à¦ªà¦¿à¦‚ à¦…à¦¨à§à¦¶à§€à¦²à¦¨ à¦•à¦°à¦²à§‡ à¦¯à§‡à¦¸à¦¬ à¦¬à¦°à§à¦£ (à¦¯à§‡à¦®à¦¨: à¦¸, à¦…, à¦•) à¦­à§à¦² à¦¹à¦šà§à¦›à§‡ à¦¤à¦¾à¦° à¦¸à¦‚à¦–à§à¦¯à¦¾ à¦“ à¦¶à¦¤à¦¾à¦‚à¦¶ à¦à¦–à¦¾à¦¨à§‡ à¦¦à§‡à¦–à¦¾à¦¬à§‡à¥¤
                         </p>
                       ) : (
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -778,10 +778,10 @@ export default function MyProgressPage() {
                               </div>
                               <div className="text-xs min-w-0">
                                 <div className="text-gray-700 dark:text-gray-300 font-bangla font-semibold truncate">
-                                  &ldquo;{bc.char}&rdquo; ({bc.misses} বার ভুল)
+                                  &ldquo;{bc.char}&rdquo; ({bc.misses} à¦¬à¦¾à¦° à¦­à§à¦²)
                                 </div>
                                 <div className="font-bold text-red-600 text-sm">
-                                  {bc.missPct}% {bc.keyHint ? <span className="text-[11px] font-mono text-gray-400 font-normal">· {bc.keyHint}</span> : null}
+                                  {bc.missPct}% {bc.keyHint ? <span className="text-[11px] font-mono text-gray-400 font-normal">Â· {bc.keyHint}</span> : null}
                                 </div>
                               </div>
                             </div>
@@ -907,7 +907,7 @@ export default function MyProgressPage() {
                           onClick={handleResetProblemKeys}
                           className="text-xs font-semibold text-red-500 hover:text-red-600 flex items-center gap-1 font-bangla"
                         >
-                          <RotateCcw size={13} /> {isEn ? 'Reset Problem Keys' : 'প্রবলেম কী রিসেট করুন'}
+                          <RotateCcw size={13} /> {isEn ? 'Reset Problem Keys' : 'à¦ªà§à¦°à¦¬à¦²à§‡à¦® à¦•à§€ à¦°à¦¿à¦¸à§‡à¦Ÿ à¦•à¦°à§à¦¨'}
                         </button>
 
                         <Link
@@ -916,7 +916,7 @@ export default function MyProgressPage() {
                             : '/practice'}
                           className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-gray-900 font-bold text-xs flex items-center gap-1.5 shadow font-bangla"
                         >
-                          <Keyboard size={14} /> {isEn ? 'Practice Problem Keys' : 'প্রবলেম কী অনুশীলন করুন'}
+                          <Keyboard size={14} /> {isEn ? 'Practice Problem Keys' : 'à¦ªà§à¦°à¦¬à¦²à§‡à¦® à¦•à§€ à¦…à¦¨à§à¦¶à§€à¦²à¦¨ à¦•à¦°à§à¦¨'}
                         </Link>
                       </div>
                     </div>
@@ -927,7 +927,7 @@ export default function MyProgressPage() {
                 <div className="space-y-4">
                   <h2 className="text-lg font-bold text-gray-900 dark:text-white font-bangla flex items-center gap-2">
                     <BookOpen size={20} className="text-sky-600" />
-                    {isEn ? 'Lesson Progress' : 'লেসন অগ্রগতি (Lesson Progress)'}
+                    {isEn ? 'Lesson Progress' : 'à¦²à§‡à¦¸à¦¨ à¦…à¦—à§à¦°à¦—à¦¤à¦¿ (Lesson Progress)'}
                   </h2>
 
                   {(data?.units ?? []).map(unit => (
@@ -935,7 +935,7 @@ export default function MyProgressPage() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5">
                           <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-bold">
-                            {unit.language === 'en' ? 'English' : 'বাংলা'}
+                            {unit.language === 'en' ? 'English' : 'à¦¬à¦¾à¦‚à¦²à¦¾'}
                           </span>
                           <h3 className="text-xl font-bold font-bangla">
                             {unit.language === 'en' ? unit.title : (unit.titleBn ?? unit.title)}
@@ -944,7 +944,7 @@ export default function MyProgressPage() {
                         <div className="text-xs sm:text-sm font-semibold bg-white/15 px-3.5 py-1 rounded-full">
                           {isEn
                             ? `Avg Speed: ${unit.avgWpm} WPM / Avg Accuracy: ${unit.avgAccuracy}%`
-                            : `গড় গতি: ${unit.avgWpm} WPM / গড় নির্ভুলতা: ${unit.avgAccuracy}%`}
+                            : `à¦—à¦¡à¦¼ à¦—à¦¤à¦¿: ${unit.avgWpm} WPM / à¦—à¦¡à¦¼ à¦¨à¦¿à¦°à§à¦­à§à¦²à¦¤à¦¾: ${unit.avgAccuracy}%`}
                         </div>
                       </div>
 
@@ -952,11 +952,11 @@ export default function MyProgressPage() {
                         <table className="w-full text-sm text-left">
                           <thead className="border-b border-gray-100 dark:border-gray-800 text-xs text-gray-500 font-bangla">
                             <tr>
-                              <th className="px-5 py-3">{isEn ? 'Lesson' : 'লেসন'}</th>
-                              <th className="px-5 py-3">{isEn ? 'Completion' : 'সম্পন্ন'}</th>
-                              <th className="px-5 py-3">{isEn ? 'Speed' : 'গতি'}</th>
-                              <th className="px-5 py-3">{isEn ? 'Accuracy' : 'নির্ভুলতা'}</th>
-                              <th className="px-5 py-3">{isEn ? 'Time' : 'সময়'}</th>
+                              <th className="px-5 py-3">{isEn ? 'Lesson' : 'à¦²à§‡à¦¸à¦¨'}</th>
+                              <th className="px-5 py-3">{isEn ? 'Completion' : 'à¦¸à¦®à§à¦ªà¦¨à§à¦¨'}</th>
+                              <th className="px-5 py-3">{isEn ? 'Speed' : 'à¦—à¦¤à¦¿'}</th>
+                              <th className="px-5 py-3">{isEn ? 'Accuracy' : 'à¦¨à¦¿à¦°à§à¦­à§à¦²à¦¤à¦¾'}</th>
+                              <th className="px-5 py-3">{isEn ? 'Time' : 'à¦¸à¦®à¦¯à¦¼'}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-gray-100 dark:divide-gray-800">

@@ -1,7 +1,7 @@
-import { NextRequest } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { hashPassword, signToken } from '@/lib/auth';
-import { successResponse, errorResponse } from '@/lib/api';
+﻿import { NextRequest } from 'next/server';
+import { prisma } from '@/lib/server/prisma';
+import { hashPassword, signToken } from '@/lib/server/auth';
+import { successResponse, errorResponse } from '@/lib/server/api';
 
 export async function POST(req: NextRequest) {
   try {

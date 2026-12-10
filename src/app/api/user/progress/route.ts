@@ -1,7 +1,7 @@
-import { NextRequest } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { resolveUserIdOrDevice, successResponse, errorResponse } from '@/lib/api';
-import { generateLessonScreens } from '@/lib/lesson-screens';
+﻿import { NextRequest } from 'next/server';
+import { prisma } from '@/lib/server/prisma';
+import { resolveUserIdOrDevice, successResponse, errorResponse } from '@/lib/server/api';
+import { generateLessonScreens } from '@/lib/typing/lesson-screens';
 
 // GET /api/user/progress?track=bn|en&days=30|90|180
 export async function GET(req: NextRequest) {

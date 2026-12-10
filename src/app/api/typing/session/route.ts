@@ -1,7 +1,7 @@
-import { NextRequest } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { resolveUserIdOrDevice, successResponse, errorResponse } from '@/lib/api';
-import { calculateXP } from '@/lib/typing-utils';
+﻿import { NextRequest } from 'next/server';
+import { prisma } from '@/lib/server/prisma';
+import { resolveUserIdOrDevice, successResponse, errorResponse } from '@/lib/server/api';
+import { calculateXP } from '@/lib/typing/typing-utils';
 
 // POST /api/typing/session - Save a completed typing session (supports logged-in OR deviceId guest)
 export async function POST(req: NextRequest) {

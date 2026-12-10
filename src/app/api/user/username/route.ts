@@ -1,6 +1,6 @@
-import { NextRequest } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { getUserFromRequest, getDeviceIdFromRequest, successResponse, errorResponse } from '@/lib/api';
+﻿import { NextRequest } from 'next/server';
+import { prisma } from '@/lib/server/prisma';
+import { getUserFromRequest, getDeviceIdFromRequest, successResponse, errorResponse } from '@/lib/server/api';
 
 // GET /api/user/username - Check if current user or deviceId has a unique username
 export async function GET(req: NextRequest) {
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
     const cleanUsername = String(username ?? '').trim().toLowerCase();
 
     if (!/^[a-z0-9]{3,24}$/.test(cleanUsername) || !/[a-z]/.test(cleanUsername)) {
-      return errorResponse('ইউজারনেম ৩-২৪ অক্ষরের হতে হবে (শুধু ইংরেজি অক্ষর a-z ও সংখ্যা 0-9)');
+      return errorResponse('à¦‡à¦‰à¦œà¦¾à¦°à¦¨à§‡à¦® à§©-à§¨à§ª à¦…à¦•à§à¦·à¦°à§‡à¦° à¦¹à¦¤à§‡ à¦¹à¦¬à§‡ (à¦¶à§à¦§à§ à¦‡à¦‚à¦°à§‡à¦œà¦¿ à¦…à¦•à§à¦·à¦° a-z à¦“ à¦¸à¦‚à¦–à§à¦¯à¦¾ 0-9)');
     }
 
     const authUser = getUserFromRequest(req);
@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
     });
 
     if (taken && taken.id !== currentUserId) {
-      return errorResponse('এই ইউজারনেমটি ইতিমধ্যে ব্যবহৃত হয়েছে। অন্য একটি ইউনিক ইউজারনেম দিন।', 409);
+      return errorResponse('à¦à¦‡ à¦‡à¦‰à¦œà¦¾à¦°à¦¨à§‡à¦®à¦Ÿà¦¿ à¦‡à¦¤à¦¿à¦®à¦§à§à¦¯à§‡ à¦¬à§à¦¯à¦¬à¦¹à§ƒà¦¤ à¦¹à¦¯à¦¼à§‡à¦›à§‡à¥¤ à¦…à¦¨à§à¦¯ à¦à¦•à¦Ÿà¦¿ à¦‡à¦‰à¦¨à¦¿à¦• à¦‡à¦‰à¦œà¦¾à¦°à¦¨à§‡à¦® à¦¦à¦¿à¦¨à¥¤', 409);
     }
 
     if (currentUserId) {
@@ -93,6 +93,6 @@ export async function POST(req: NextRequest) {
     return successResponse(created, 201);
   } catch (error) {
     console.error('Set username error:', error);
-    return errorResponse('ইউজারনেম সেভ করতে সমস্যা হয়েছে', 500);
+    return errorResponse('à¦‡à¦‰à¦œà¦¾à¦°à¦¨à§‡à¦® à¦¸à§‡à¦­ à¦•à¦°à¦¤à§‡ à¦¸à¦®à¦¸à§à¦¯à¦¾ à¦¹à¦¯à¦¼à§‡à¦›à§‡', 500);
   }
 }

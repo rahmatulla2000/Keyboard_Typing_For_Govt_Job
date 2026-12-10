@@ -1,6 +1,6 @@
-import { NextRequest } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { getUserFromRequest, resolveUserIdOrDevice, successResponse, errorResponse } from '@/lib/api';
+﻿import { NextRequest } from 'next/server';
+import { prisma } from '@/lib/server/prisma';
+import { getUserFromRequest, resolveUserIdOrDevice, successResponse, errorResponse } from '@/lib/server/api';
 
 // GET /api/support - Super Admin gets all messages; User/Device gets their own messages
 export async function GET(req: NextRequest) {

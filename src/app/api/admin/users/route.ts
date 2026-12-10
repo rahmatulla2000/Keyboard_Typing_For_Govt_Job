@@ -1,6 +1,6 @@
-import { NextRequest } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { getUserFromRequest, successResponse, errorResponse } from '@/lib/api';
+﻿import { NextRequest } from 'next/server';
+import { prisma } from '@/lib/server/prisma';
+import { getUserFromRequest, successResponse, errorResponse } from '@/lib/server/api';
 
 function requireSuperAdmin(req: NextRequest) {
   const user = getUserFromRequest(req);

@@ -1,9 +1,9 @@
-'use client';
+﻿'use client';
 import { useEffect, useState } from 'react';
 import { Flame, Clock, Zap, Target, Settings } from 'lucide-react';
 import { useAuthStore } from '@/store/auth-store';
 import { useTrackStore } from '@/store/track-store';
-import { formatTime } from '@/lib/typing-utils';
+import { formatTime } from '@/lib/typing/typing-utils';
 import toast from 'react-hot-toast';
 import { clsx } from 'clsx';
 
@@ -75,7 +75,7 @@ export default function StreakCalendar({ refreshTrigger = 0 }: { refreshTrigger?
 
   const saveGoal = (mins: number) => {
     if (!Number.isInteger(mins) || mins < 1 || mins > 180) {
-      toast.error(isEn ? 'Enter 1 to 180 minutes' : '১ থেকে ১৮০ মিনিটের মধ্যে দিন');
+      toast.error(isEn ? 'Enter 1 to 180 minutes' : 'à§§ à¦¥à§‡à¦•à§‡ à§§à§®à§¦ à¦®à¦¿à¦¨à¦¿à¦Ÿà§‡à¦° à¦®à¦§à§à¦¯à§‡ à¦¦à¦¿à¦¨');
       return;
     }
     setDailyGoalMinutes(mins);
@@ -86,7 +86,7 @@ export default function StreakCalendar({ refreshTrigger = 0 }: { refreshTrigger?
       // ignore
     }
     setGoalOpen(false);
-    toast.success(isEn ? `Daily goal set to ${mins} min` : `দৈনিক লক্ষ্য ${mins} মিনিট সেট হয়েছে`);
+    toast.success(isEn ? `Daily goal set to ${mins} min` : `à¦¦à§ˆà¦¨à¦¿à¦• à¦²à¦•à§à¦·à§à¦¯ ${mins} à¦®à¦¿à¦¨à¦¿à¦Ÿ à¦¸à§‡à¦Ÿ à¦¹à¦¯à¦¼à§‡à¦›à§‡`);
   };
 
   const goalSeconds = dailyGoalMinutes * 60;
@@ -104,7 +104,7 @@ export default function StreakCalendar({ refreshTrigger = 0 }: { refreshTrigger?
               style={{ width: `${Math.max(12, xpPct)}%` }}
             />
             <span className="absolute inset-0 flex items-center px-3 text-xs font-bold text-white drop-shadow font-bangla">
-              {isEn ? `Level ${level} (${xpPoints} XP)` : `লেভেল ${level} (${xpPoints} XP)`}
+              {isEn ? `Level ${level} (${xpPoints} XP)` : `à¦²à§‡à¦­à§‡à¦² ${level} (${xpPoints} XP)`}
             </span>
           </div>
         </div>
@@ -117,7 +117,7 @@ export default function StreakCalendar({ refreshTrigger = 0 }: { refreshTrigger?
             </div>
             <div>
               <div className="text-[11px] text-gray-400 font-bangla">
-                {isEn ? 'Avg. Speed' : 'গড় গতি'}
+                {isEn ? 'Avg. Speed' : 'à¦—à¦¡à¦¼ à¦—à¦¤à¦¿'}
               </div>
               <div className="text-lg font-extrabold text-gray-800 dark:text-white leading-tight">
                 {avgWpm} <span className="text-xs font-semibold text-gray-500">WPM</span>
@@ -131,7 +131,7 @@ export default function StreakCalendar({ refreshTrigger = 0 }: { refreshTrigger?
             </div>
             <div>
               <div className="text-[11px] text-gray-400 font-bangla">
-                {isEn ? 'Avg. Acc.' : 'গড় নির্ভুলতা'}
+                {isEn ? 'Avg. Acc.' : 'à¦—à¦¡à¦¼ à¦¨à¦¿à¦°à§à¦­à§à¦²à¦¤à¦¾'}
               </div>
               <div className="text-lg font-extrabold text-gray-800 dark:text-white leading-tight">
                 {avgAccuracy}<span className="text-xs font-semibold text-gray-500">%</span>
@@ -145,7 +145,7 @@ export default function StreakCalendar({ refreshTrigger = 0 }: { refreshTrigger?
             </div>
             <div>
               <div className="text-[11px] text-gray-400 font-bangla">
-                {isEn ? 'Typing Time' : 'মোট সময়'}
+                {isEn ? 'Typing Time' : 'à¦®à§‹à¦Ÿ à¦¸à¦®à¦¯à¦¼'}
               </div>
               <div className="text-lg font-extrabold text-gray-800 dark:text-white leading-tight font-mono">
                 {formatHMS(totalSeconds)}
@@ -159,7 +159,7 @@ export default function StreakCalendar({ refreshTrigger = 0 }: { refreshTrigger?
           <button
             type="button"
             onClick={() => setGoalOpen(o => !o)}
-            title={isEn ? 'Set Daily Goal' : 'দৈনিক লক্ষ্য সেট করুন'}
+            title={isEn ? 'Set Daily Goal' : 'à¦¦à§ˆà¦¨à¦¿à¦• à¦²à¦•à§à¦·à§à¦¯ à¦¸à§‡à¦Ÿ à¦•à¦°à§à¦¨'}
             className="flex items-center gap-3 px-2 py-1 rounded-2xl hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
           >
             <div
@@ -170,7 +170,7 @@ export default function StreakCalendar({ refreshTrigger = 0 }: { refreshTrigger?
             >
               <div className="w-[54px] h-[54px] rounded-full bg-white dark:bg-gray-800 flex flex-col items-center justify-center leading-tight">
                 <span className="text-[8px] font-bold text-amber-600 uppercase tracking-tight">
-                  ⚡ {isEn ? 'Goal' : 'লক্ষ্য'}
+                  âš¡ {isEn ? 'Goal' : 'à¦²à¦•à§à¦·à§à¦¯'}
                 </span>
                 <span className="text-xs font-extrabold text-gray-800 dark:text-white font-mono">
                   {formatTime(todaySeconds)}
@@ -188,18 +188,18 @@ export default function StreakCalendar({ refreshTrigger = 0 }: { refreshTrigger?
               <div className="absolute -right-2 top-1/2 -translate-y-1/2 w-0 h-0 border-y-8 border-y-transparent border-l-8 border-l-neutral-700" />
               <div className="flex items-center justify-between">
                 <h4 className="text-base font-bold font-bangla">
-                  {isEn ? 'Set Your Daily Goal!' : 'আপনার দৈনিক লক্ষ্য সেট করুন!'}
+                  {isEn ? 'Set Your Daily Goal!' : 'à¦†à¦ªà¦¨à¦¾à¦° à¦¦à§ˆà¦¨à¦¿à¦• à¦²à¦•à§à¦·à§à¦¯ à¦¸à§‡à¦Ÿ à¦•à¦°à§à¦¨!'}
                 </h4>
                 <button
                   type="button"
                   onClick={() => setGoalOpen(false)}
                   className="text-neutral-300 hover:text-white text-lg leading-none"
                 >
-                  ×
+                  Ã—
                 </button>
               </div>
               <div className="flex items-center gap-2 text-sm font-bangla flex-wrap">
-                <span>{isEn ? 'I will type for' : 'আজ আমি'}</span>
+                <span>{isEn ? 'I will type for' : 'à¦†à¦œ à¦†à¦®à¦¿'}</span>
                 <select
                   value={customMin}
                   onChange={e => setCustomMin(e.target.value)}
@@ -207,11 +207,11 @@ export default function StreakCalendar({ refreshTrigger = 0 }: { refreshTrigger?
                 >
                   {[5, 10, 15, 20, 30, 45, 60].map(m => (
                     <option key={m} value={m} className="text-gray-900">
-                      {isEn ? `${m} minutes` : `${m} মিনিট`}
+                      {isEn ? `${m} minutes` : `${m} à¦®à¦¿à¦¨à¦¿à¦Ÿ`}
                     </option>
                   ))}
                 </select>
-                <span>{isEn ? 'today.' : 'টাইপ করব।'}</span>
+                <span>{isEn ? 'today.' : 'à¦Ÿà¦¾à¦‡à¦ª à¦•à¦°à¦¬à¥¤'}</span>
               </div>
               <div className="flex justify-end">
                 <button
@@ -219,7 +219,7 @@ export default function StreakCalendar({ refreshTrigger = 0 }: { refreshTrigger?
                   onClick={() => saveGoal(Number(customMin))}
                   className="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-gray-900 font-bold text-xs shadow font-bangla transition-colors"
                 >
-                  {isEn ? 'Update Goal' : 'লক্ষ্য আপডেট করুন'}
+                  {isEn ? 'Update Goal' : 'à¦²à¦•à§à¦·à§à¦¯ à¦†à¦ªà¦¡à§‡à¦Ÿ à¦•à¦°à§à¦¨'}
                 </button>
               </div>
             </div>
@@ -233,7 +233,7 @@ export default function StreakCalendar({ refreshTrigger = 0 }: { refreshTrigger?
           <span className="w-5 h-5 rounded-full bg-sky-500 text-white inline-flex items-center justify-center">
             <Flame size={12} />
           </span>
-          {streak} {isEn ? 'Day Active Streak' : 'দিন অ্যাক্টিভ স্ট্রিক'}
+          {streak} {isEn ? 'Day Active Streak' : 'à¦¦à¦¿à¦¨ à¦…à§à¦¯à¦¾à¦•à§à¦Ÿà¦¿à¦­ à¦¸à§à¦Ÿà§à¦°à¦¿à¦•'}
         </span>
       </div>
     </div>

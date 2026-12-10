@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { successResponse, errorResponse } from '@/lib/api';
+import { prisma } from '@/lib/server/prisma';
+import { successResponse, errorResponse } from '@/lib/server/api';
 
 // GET /api/user/profile/[id] - Public profile lookup by username or userId
 export async function GET(
