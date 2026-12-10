@@ -2,9 +2,9 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { convertAvroToUnicode } from '@/lib/typing/avro-engine';
 import { getBijoyChar, composeBijoyInput } from '@/lib/typing/bijoy-engine';
-import { getEnglishCharFromCode } from '@/lib/typing/typing-utils';
+import { getEnglishCharFromCode, formatTime } from '@/lib/typing/typing-utils';
 import { type VirtualKeyInput } from './TypingEngine';
-import { Copy, Download, Trash2, FileText } from 'lucide-react';
+import { Copy, Download, Trash2, FileText, Zap, Clock } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 interface BanglaNotepadProps {
@@ -16,11 +16,23 @@ interface BanglaNotepadProps {
 export default function BanglaNotepad({ mode, virtualKeyInput, onPressedKey }: BanglaNotepadProps) {
   const [text, setText] = useState('');
   const [avroBuffer, setAvroBuffer] = useState('');
+  const [startTime, setStartTime] = useState<number | null>(null);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const boxRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     boxRef.current?.focus();
+    setStartTime(null);
+    setElapsedSeconds(0);
   }, [mode]);
+
+  useEffect(() => {
+    if (!startTime) return;
+    const timer = setInterval(() => {
+      setElapsedSeconds(Math.max(1, Math.floor((Date.now() - startTime) / 1000)));
+    }, 500);
+    return () => clearInterval(timer);
+  }, [startTime]);
 
   const handleInputKey = useCallback(
     (code: string, keyChar: string, shiftKey: boolean) => {
@@ -62,8 +74,10 @@ export default function BanglaNotepad({ mode, virtualKeyInput, onPressedKey }: B
       }
 
       if (mode === 'ENGLISH') {
+        setStartTime(prev => prev ?? Date.now());
         setText(prev => prev + keyChar);
       } else if (mode === 'AVRO') {
+        setStartTime(prev => prev ?? Date.now());
         setAvroBuffer(prev => {
           const nextBuf = prev + keyChar;
           setText(convertAvroToUnicode(nextBuf));
@@ -72,6 +86,7 @@ export default function BanglaNotepad({ mode, virtualKeyInput, onPressedKey }: B
       } else {
         const bn = getBijoyChar(code, shiftKey);
         if (bn) {
+          setStartTime(prev => prev ?? Date.now());
           setText(prev => composeBijoyInput(prev, bn));
         }
       }
@@ -123,11 +138,17 @@ export default function BanglaNotepad({ mode, virtualKeyInput, onPressedKey }: B
   const handleClear = () => {
     setText('');
     setAvroBuffer('');
+    setStartTime(null);
+    setElapsedSeconds(0);
     boxRef.current?.focus();
   };
 
   const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
   const charCount = [...text].length;
+  const liveWpm =
+    startTime && elapsedSeconds > 0 && charCount > 0
+      ? Math.round((charCount / 5) / (elapsedSeconds / 60))
+      : 0;
 
   return (
     <div className="space-y-4">
@@ -138,6 +159,12 @@ export default function BanglaNotepad({ mode, virtualKeyInput, onPressedKey }: B
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
+          <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-700 dark:text-amber-300 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700">
+            <Zap size={13} className="text-amber-500" /> {liveWpm} WPM
+          </span>
+          <span className="inline-flex items-center gap-1 text-xs font-mono text-indigo-700 dark:text-indigo-300 px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-700">
+            <Clock size={13} /> {formatTime(elapsedSeconds)}
+          </span>
           <span className="text-xs text-gray-500 font-bangla px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-700">
             {isEn ? `Words: ${wordCount} · Chars: ${charCount}` : `শব্দ: ${wordCount} · অক্ষর: ${charCount}`}
           </span>
